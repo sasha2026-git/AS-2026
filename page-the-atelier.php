@@ -6,8 +6,8 @@ get_header();
 
 // ===== ACF fields (header + CTA) =====
 $t_eyebrow = allscented_field('allscented_atelier_eyebrow', 'THE ATELIER');
-$t_title   = allscented_field('allscented_atelier_title', 'Shop the Collection');
-$t_desc    = allscented_field('allscented_atelier_desc', 'Each fragrance is AI-synthesized and hand-finished. Free shipping on all orders.');
+$t_title   = allscented_field('allscented_atelier_title', '');
+$t_desc    = allscented_field('allscented_atelier_desc', '');
 
 // ===== Products: WooCommerce primary, ACF defaults fallback =====
 $products = array();
@@ -19,6 +19,9 @@ $cta_desc    = allscented_field('allscented_atelier_cta_desc', 'Curate a signatu
 $cta_btn     = allscented_field('allscented_atelier_cta_btn', 'Request Consultation');
 ?>
 <div id="page-the-atelier">
+    <section class="atelier-promo-bar" aria-label="Shipping promotion">
+        <p>Enjoy free shipping with purchases over $79 — it's just $10 otherwise.</p>
+    </section>
     <?php
     // ── Product data: WooCommerce → ACF fallback ──
     if ($use_woo) :
@@ -41,11 +44,23 @@ $cta_btn     = allscented_field('allscented_atelier_cta_btn', 'Request Consultat
                 $cat = 'commercial';
             }
 
-            // Price: hide element when empty
-            $price_raw = get_post_meta($pitem->ID, '_regular_price', true);
+            // Price: WC API is the source of truth; meta fallbacks cover partial product data
             $price = '';
-            if ($price_raw !== '' && $price_raw !== false && $price_raw !== null) {
-                $price = '$' . number_format((float)$price_raw, 2);
+            $wc_product = function_exists('wc_get_product') ? wc_get_product($pitem->ID) : false;
+            if ($wc_product) {
+                $wc_price = $wc_product->get_price();
+                if ($wc_price !== '' && $wc_price !== false && $wc_price !== null) {
+                    $price = '$' . number_format((float)$wc_price, 2);
+                }
+            }
+            if ($price === '') {
+                foreach (array('_regular_price', '_price', '_sale_price') as $price_meta) {
+                    $price_raw = get_post_meta($pitem->ID, $price_meta, true);
+                    if ($price_raw !== '' && $price_raw !== false && $price_raw !== null) {
+                        $price = '$' . number_format((float)$price_raw, 2);
+                        break;
+                    }
+                }
             }
 
             // Featured image: hide block when absent
@@ -54,9 +69,11 @@ $cta_btn     = allscented_field('allscented_atelier_cta_btn', 'Request Consultat
 
             $link = get_permalink($pitem->ID);
 
+            $sub_raw = trim((string) $pitem->post_excerpt);
+            $sub = $sub_raw !== '' ? wp_trim_words(wp_strip_all_tags($sub_raw), 20, '...') : '';
             $products[] = array(
                 'name'  => $pitem->post_title,
-                'sub'   => $pitem->post_excerpt,
+                'sub'   => $sub,
                 'price' => $price,
                 'img'   => $img,
                 'cat'   => $cat,
@@ -116,8 +133,8 @@ $cta_btn     = allscented_field('allscented_atelier_cta_btn', 'Request Consultat
     <section class="px-margin-desktop container-max" style="padding-top:24px;padding-bottom:12px">
         <div class="max-w-2xl">
             <span class="font-label-caps text-label-caps text-secondary block" style="margin-bottom:4px"><?php echo esc_html($t_eyebrow); ?></span>
-            <h1 class="font-headline-xl text-headline-xl" style="margin-bottom:4px"><?php echo esc_html($t_title); ?></h1>
-            <p class="font-body-lg text-on-surface-variant" style="font-size:14px"><?php echo esc_html($t_desc); ?></p>
+            <?php if (!empty($t_title)) : ?><h1 class="font-headline-xl text-headline-xl" style="margin-bottom:4px"><?php echo esc_html($t_title); ?></h1><?php else : ?><h1 class="sr-only"><?php echo esc_html($t_eyebrow ? $t_eyebrow : 'The Atelier'); ?></h1><?php endif; ?>
+            <?php if (!empty($t_desc)) : ?><p class="font-body-lg text-on-surface-variant" style="font-size:14px"><?php echo esc_html($t_desc); ?></p><?php endif; ?>
         </div>
     </section>
     <section class="px-margin-desktop container-max" style="padding-bottom:36px">
@@ -132,26 +149,24 @@ $cta_btn     = allscented_field('allscented_atelier_cta_btn', 'Request Consultat
             <?php foreach ($products as $pitem) :
                 $has_link = !empty($pitem['link']);
             ?>
-            <<?php echo $has_link ? 'a href="' . esc_url($pitem['link']) . '" style="text-decoration:none;color:inherit;display:block"' : 'div'; ?> class="shop-item" data-category="<?php echo esc_attr($pitem['cat']); ?>" style="text-align:center">
+            <<?php echo $has_link ? 'a href="' . esc_url($pitem['link']) . '" class="shop-item" data-category="' . esc_attr($pitem['cat']) . '" style="text-decoration:none;color:inherit;display:block;text-align:center"' : 'div class="shop-item" data-category="' . esc_attr($pitem['cat']) . '" style="text-align:center"'; ?>>
                 <?php if (!empty($pitem['img'])) : ?>
                 <div class="aura-glass" style="aspect-ratio:1;border-radius:12px;margin-bottom:8px;overflow:hidden;display:flex;align-items:center;justify-content:center">
-                    <img src="<?php echo esc_url($pitem['img']); ?>" alt="<?php echo esc_attr($pitem['name']); ?>" style="width:66%;height:66%;object-fit:contain;transition:transform .5s" loading="lazy">
+                    <img src="<?php echo esc_url($pitem['img']); ?>" alt="<?php echo esc_attr($pitem['name']); ?>" style="width:73%;height:73%;object-fit:contain;transition:transform .5s" loading="lazy">
                 </div>
                 <?php endif; ?>
-                <h4 class="font-headline-md" style="font-size:15px;margin-bottom:2px;font-style:italic"><?php echo esc_html($pitem['name']); ?></h4>
+                <h4 class="font-headline-md atelier-product-title" style="font-size:15px;font-style:italic"><?php echo esc_html($pitem['name']); ?></h4>
                 <?php if (!empty($pitem['sub'])) : ?>
-                <p class="font-label-caps text-label-caps" style="color:var(--secondary);font-size:11px;margin-bottom:4px"><?php echo esc_html($pitem['sub']); ?></p>
+                <p class="sr-only font-label-caps text-label-caps" style="color:var(--secondary);font-size:11px;margin-bottom:4px"><?php echo esc_html($pitem['sub']); ?></p>
                 <?php endif; ?>
-                <?php if ($pitem['price'] !== '') : ?>
-                <span class="font-body-md" style="color:var(--on-surface);font-size:13px"><?php echo esc_html($pitem['price']); ?></span>
-                <?php endif; ?>
+                <span class="font-body-md atelier-product-price"><?php echo esc_html($pitem['price']); ?></span>
             </<?php echo $has_link ? 'a' : 'div'; ?>>
             <?php endforeach; ?>
             <?php if (empty($products)) : ?>
             <!-- Graceful empty state when no products exist at all -->
             <div class="shop-item" data-category="home" style="text-align:center;grid-column:1/-1;padding:40px 16px">
                 <div class="aura-glass" style="aspect-ratio:1;border-radius:12px;margin-bottom:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;opacity:.4">
-                    <img src="https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?w=400&q=80" alt="Coming Soon" style="width:66%;height:66%;object-fit:contain" loading="lazy">
+                    <img src="https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?w=400&q=80" alt="Coming Soon" style="width:73%;height:73%;object-fit:contain" loading="lazy">
                 </div>
                 <h4 class="font-headline-md" style="font-size:15px;margin-bottom:2px;font-style:italic">Coming Soon</h4>
                 <p class="font-label-caps text-label-caps" style="color:var(--secondary);font-size:11px;margin-bottom:4px">New products are on the way</p>
@@ -171,7 +186,7 @@ $cta_btn     = allscented_field('allscented_atelier_cta_btn', 'Request Consultat
             <span class="font-label-caps text-label-caps" style="color:var(--secondary-fixed);margin-bottom:4px;display:block"><?php echo esc_html($cta_eyebrow); ?></span>
             <h2 class="font-headline-lg text-headline-lg" style="margin-bottom:6px;font-style:italic"><?php echo esc_html($cta_title); ?></h2>
             <p class="font-body-md" style="margin-bottom:12px;color:var(--surface-variant);font-size:13px"><?php echo esc_html($cta_desc); ?></p>
-            <a class="iridescent-btn font-label-caps text-label-caps" style="padding:10px 24px;border-radius:999px;font-size:12px" href="<?php echo esc_url(home_url('/ai-synthesis/')); ?>"><?php echo esc_html($cta_btn); ?></a>
+            <a class="iridescent-btn font-label-caps text-label-caps" style="padding:10px 24px;border-radius:999px;font-size:12px" href="<?php echo esc_url(home_url('/contact/')); ?>"><?php echo esc_html($cta_btn); ?></a>
         </div>
     </section>
 </div>

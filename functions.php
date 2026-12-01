@@ -1,4 +1,7 @@
 <?php
+// 防御 WooCommerce 后台设置页 PHP memory_limit 过低导致的 Fatal error
+if (function_exists('ini_set')) { @ini_set('memory_limit', '512M'); }
+
 /**
  * Allscented Child Theme Functions
  * Parent: Hello Elementor
@@ -20,13 +23,18 @@ $allscented_update_checker = PucFactory::buildUpdateChecker(
 );
 
 // ============================================
+// AI Advisor stack (server-side only)
+// ============================================
+require_once __DIR__ . '/inc/as-ai/bootstrap.php';
+
+// ============================================
 // Enqueue Styles
 // ============================================
 function allscented_enqueue_styles() {
     // Parent style
     wp_enqueue_style(
         'hello-elementor',
-        get_template_directory_uri() . '/style.min.css'
+        get_template_directory_uri() . '/style.css'
     );
 
     // Child theme style (all CSS in one file)
@@ -765,6 +773,16 @@ if (function_exists('acf_add_local_field_group')) {
                 'wrapper' => array('width' => 50),
             ),
             array(
+                'key' => 'field_h_arc1_link',
+                'label' => '卡片 1 链接(URL)',
+                'name' => 'allscented_home_arc1_link',
+                'type' => 'url',
+                'default_value' => '',
+                'placeholder' => 'https:// 或 /journal/xxx 文章链接',
+                'instructions' => '点击卡片跳转的文章链接；留空则跳到 Journal 列表页',
+                'wrapper' => array('width' => 50),
+            ),
+            array(
                 'key' => 'field_h_arc2_img',
                 'label' => '卡片 2 图片',
                 'name' => 'allscented_home_arc2_img',
@@ -802,6 +820,16 @@ if (function_exists('acf_add_local_field_group')) {
                 'wrapper' => array('width' => 50),
             ),
             array(
+                'key' => 'field_h_arc2_link',
+                'label' => '卡片 2 链接(URL)',
+                'name' => 'allscented_home_arc2_link',
+                'type' => 'url',
+                'default_value' => '',
+                'placeholder' => 'https:// 或 /journal/xxx 文章链接',
+                'instructions' => '点击卡片跳转的文章链接；留空则跳到 Journal 列表页',
+                'wrapper' => array('width' => 50),
+            ),
+            array(
                 'key' => 'field_h_arc3_img',
                 'label' => '卡片 3 图片',
                 'name' => 'allscented_home_arc3_img',
@@ -836,6 +864,16 @@ if (function_exists('acf_add_local_field_group')) {
                 'default_value' => 'Architectural scenting for luxury retail.',
                 'rows' => 2,
                 'new_lines' => 'br',
+                'wrapper' => array('width' => 50),
+            ),
+            array(
+                'key' => 'field_h_arc3_link',
+                'label' => '卡片 3 链接(URL)',
+                'name' => 'allscented_home_arc3_link',
+                'type' => 'url',
+                'default_value' => '',
+                'placeholder' => 'https:// 或 /journal/xxx 文章链接',
+                'instructions' => '点击卡片跳转的文章链接；留空则跳到 Journal 列表页',
                 'wrapper' => array('width' => 50),
             ),
             array(
@@ -887,6 +925,16 @@ if (function_exists('acf_add_local_field_group')) {
                 'wrapper' => array('width' => 50),
             ),
             array(
+                'key' => 'field_h_col_main_link',
+                'label' => '左侧大图链接(URL)',
+                'name' => 'allscented_home_col_main_link',
+                'type' => 'url',
+                'default_value' => '',
+                'placeholder' => 'https:// 或 /the-atelier/',
+                'instructions' => '点击大图跳转的链接；留空则跳到 THE ATELIER 页',
+                'wrapper' => array('width' => 50),
+            ),
+            array(
                 'key' => 'field_h_colp1_img',
                 'label' => '右侧产品 1 图片',
                 'name' => 'allscented_home_colp1_img',
@@ -927,6 +975,16 @@ if (function_exists('acf_add_local_field_group')) {
                 'name' => 'allscented_home_colp1_price',
                 'type' => 'text',
                 'default_value' => '$185.00',
+                'wrapper' => array('width' => 50),
+            ),
+            array(
+                'key' => 'field_h_colp1_link',
+                'label' => '产品 1 链接(URL)',
+                'name' => 'allscented_home_colp1_link',
+                'type' => 'url',
+                'default_value' => '',
+                'placeholder' => 'https:// 或 /product/xxx 产品链接',
+                'instructions' => '点击产品卡片跳转的产品链接；留空则跳到 THE ATELIER 页',
                 'wrapper' => array('width' => 50),
             ),
             array(
@@ -973,6 +1031,16 @@ if (function_exists('acf_add_local_field_group')) {
                 'wrapper' => array('width' => 50),
             ),
             array(
+                'key' => 'field_h_colp2_link',
+                'label' => '产品 2 链接(URL)',
+                'name' => 'allscented_home_colp2_link',
+                'type' => 'url',
+                'default_value' => '',
+                'placeholder' => 'https:// 或 /product/xxx 产品链接',
+                'instructions' => '点击产品卡片跳转的产品链接；留空则跳到 THE ATELIER 页',
+                'wrapper' => array('width' => 50),
+            ),
+            array(
                 'key' => 'field_h_col_cta',
                 'label' => 'COLLECTION 按钮文字',
                 'name' => 'allscented_home_col_cta',
@@ -1015,10 +1083,10 @@ if (function_exists('acf_add_local_field_group')) {
 
     acf_add_local_field_group(array(
         'key' => 'group_allscented_archive',
-        'title' => '🗂️ Archive 页内容',
+        'title' => '🗂️ Journal 页内容',
         'fields' => array(
             array(
-                'key' => 'tab_页面标题区',
+                'key' => 'tab_archive_页面标题区',
                 'label' => '页面标题区',
                 'type' => 'tab',
             ),
@@ -1334,7 +1402,7 @@ if (function_exists('acf_add_local_field_group')) {
                 'wrapper' => array('width' => 25),
             ),
             array(
-                'key' => 'tab_底部_cta',
+                'key' => 'tab_archive_底部_cta',
                 'label' => '底部 CTA',
                 'type' => 'tab',
             ),
@@ -1402,7 +1470,7 @@ if (function_exists('acf_add_local_field_group')) {
         'title' => '🛍️ The Atelier 页内容',
         'fields' => array(
             array(
-                'key' => 'tab_页面标题区',
+                'key' => 'tab_atelier_页面标题区',
                 'label' => '页面标题区',
                 'type' => 'tab',
             ),
@@ -1427,7 +1495,7 @@ if (function_exists('acf_add_local_field_group')) {
                 'label' => '描述文字',
                 'name' => 'allscented_atelier_desc',
                 'type' => 'textarea',
-                'default_value' => 'Each fragrance is AI-synthesized and hand-finished. Free shipping on all orders.',
+                'default_value' => '',
                 'rows' => 2,
                 'new_lines' => 'br',
                 'wrapper' => array('width' => 100),
@@ -2823,7 +2891,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
 
             array(
-                'key' => 'tab_底部_cta',
+                'key' => 'tab_atelier_底部_cta',
                 'label' => '底部 CTA',
                 'type' => 'tab',
             ),
@@ -2891,7 +2959,7 @@ if (function_exists('acf_add_local_field_group')) {
         'title' => '✨ AI Synthesis 页内容',
         'fields' => array(
             array(
-                'key' => 'tab_页面标题区',
+                'key' => 'tab_ai_页面标题区',
                 'label' => '页面标题区',
                 'type' => 'tab',
             ),
@@ -3491,7 +3559,7 @@ if (function_exists('acf_add_local_field_group')) {
                 'wrapper' => array('width' => 50),
             ),
             array(
-                'key' => 'tab_底部_cta',
+                'key' => 'tab_ai_底部_cta',
                 'label' => '底部 CTA',
                 'type' => 'tab',
             ),
@@ -3909,29 +3977,82 @@ if (function_exists('acf_add_local_field_group')) {
                 'wrapper' => array('width' => 100),
             ),
             array(
-                'key' => 'field_product_journey_repeater',
-                'label' => 'Journey Stages',
-                'name' => 'product_journey',
-                'type' => 'repeater',
-                'default_value' => array(),
-                'layout' => 'block',
-                'button_label' => 'Add Stage',
-                'instructions' => 'Add one card per stage in Top / Heart / Base order. Example: stage "Top Notes", notes "Ozone\\nWhite Iris". The section stays hidden when this list is empty.',
-                'sub_fields' => array(
-                    array(
-                        'key' => 'field_product_journey_stage',
-                        'label' => 'Stage Label',
-                        'name' => 'stage',
-                        'type' => 'text',
-                    ),
-                    array(
-                        'key' => 'field_product_journey_notes',
-                        'label' => 'Notes',
-                        'name' => 'notes',
-                        'type' => 'textarea',
-                        'rows' => 4,
-                    ),
-                ),
+                'key' => 'field_product_journey_stage_1',
+                'label' => 'Stage 1 — Label',
+                'name' => 'product_journey_stage_1',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_journey_notes_1',
+                'label' => 'Stage 1 — Notes',
+                'name' => 'product_journey_notes_1',
+                'type' => 'textarea',
+                'rows' => 4,
+            ),
+            array(
+                'key' => 'field_product_journey_icon_1',
+                'label' => 'Stage 1 — Icon',
+                'name' => 'product_journey_icon_1',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_journey_label_1',
+                'label' => 'Stage 1 — Notes Label',
+                'name' => 'product_journey_label_1',
+                'type' => 'text',
+                'instructions' => 'Leave stage + notes empty to hide this card.',
+            ),
+            array(
+                'key' => 'field_product_journey_stage_2',
+                'label' => 'Stage 2 — Label',
+                'name' => 'product_journey_stage_2',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_journey_notes_2',
+                'label' => 'Stage 2 — Notes',
+                'name' => 'product_journey_notes_2',
+                'type' => 'textarea',
+                'rows' => 4,
+            ),
+            array(
+                'key' => 'field_product_journey_icon_2',
+                'label' => 'Stage 2 — Icon',
+                'name' => 'product_journey_icon_2',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_journey_label_2',
+                'label' => 'Stage 2 — Notes Label',
+                'name' => 'product_journey_label_2',
+                'type' => 'text',
+                'instructions' => 'Leave stage + notes empty to hide this card.',
+            ),
+            array(
+                'key' => 'field_product_journey_stage_3',
+                'label' => 'Stage 3 — Label',
+                'name' => 'product_journey_stage_3',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_journey_notes_3',
+                'label' => 'Stage 3 — Notes',
+                'name' => 'product_journey_notes_3',
+                'type' => 'textarea',
+                'rows' => 4,
+            ),
+            array(
+                'key' => 'field_product_journey_icon_3',
+                'label' => 'Stage 3 — Icon',
+                'name' => 'product_journey_icon_3',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_journey_label_3',
+                'label' => 'Stage 3 — Notes Label',
+                'name' => 'product_journey_label_3',
+                'type' => 'text',
+                'instructions' => 'Leave stage + notes empty to hide this card.',
             ),
             array(
                 'key' => 'tab_product_scenarios',
@@ -3956,37 +4077,46 @@ if (function_exists('acf_add_local_field_group')) {
                 'wrapper' => array('width' => 100),
             ),
             array(
-                'key' => 'field_product_scenarios_repeater',
-                'label' => 'Scenarios',
-                'name' => 'product_scenarios',
-                'type' => 'repeater',
-                'default_value' => array(),
-                'layout' => 'block',
-                'button_label' => 'Add Scenario',
-                'instructions' => 'One image card per scenario. Example: image = atmospheric scene, title "Deep Focus", description = when to wear it. The section stays hidden when this list is empty.',
-                'sub_fields' => array(
-                    array(
-                        'key' => 'field_product_scenarios_image',
-                        'label' => 'Image',
-                        'name' => 'image',
-                        'type' => 'image',
-                        'return_format' => 'array',
-                        'preview_size' => 'medium',
-                    ),
-                    array(
-                        'key' => 'field_product_scenarios_title',
-                        'label' => 'Title',
-                        'name' => 'title',
-                        'type' => 'text',
-                    ),
-                    array(
-                        'key' => 'field_product_scenarios_desc',
-                        'label' => 'Description',
-                        'name' => 'desc',
-                        'type' => 'textarea',
-                        'rows' => 4,
-                    ),
-                ),
+                'key' => 'field_product_scenarios_image_1',
+                'label' => 'Scenario 1 — Image',
+                'name' => 'product_scenarios_image_1',
+                'type' => 'image',
+                'return_format' => 'array',
+                'preview_size' => 'medium',
+            ),
+            array(
+                'key' => 'field_product_scenarios_title_1',
+                'label' => 'Scenario 1 — Title',
+                'name' => 'product_scenarios_title_1',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_scenarios_desc_1',
+                'label' => 'Scenario 1 — Description',
+                'name' => 'product_scenarios_desc_1',
+                'type' => 'textarea',
+                'rows' => 4,
+            ),
+            array(
+                'key' => 'field_product_scenarios_image_2',
+                'label' => 'Scenario 2 — Image',
+                'name' => 'product_scenarios_image_2',
+                'type' => 'image',
+                'return_format' => 'array',
+                'preview_size' => 'medium',
+            ),
+            array(
+                'key' => 'field_product_scenarios_title_2',
+                'label' => 'Scenario 2 — Title',
+                'name' => 'product_scenarios_title_2',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_scenarios_desc_2',
+                'label' => 'Scenario 2 — Description',
+                'name' => 'product_scenarios_desc_2',
+                'type' => 'textarea',
+                'rows' => 4,
             ),
             array(
                 'key' => 'tab_product_dna',
@@ -4011,35 +4141,61 @@ if (function_exists('acf_add_local_field_group')) {
                 'wrapper' => array('width' => 100),
             ),
             array(
-                'key' => 'field_product_dna_repeater',
-                'label' => 'DNA Cards',
-                'name' => 'product_dna',
-                'type' => 'repeater',
-                'default_value' => array(),
-                'layout' => 'block',
-                'button_label' => 'Add DNA Card',
-                'instructions' => 'Optional icon name (Material Symbols), title, and description. Example: icon "memory", title "AI-Synthesized Precision". The section stays hidden when this list is empty.',
-                'sub_fields' => array(
-                    array(
-                        'key' => 'field_product_dna_icon',
-                        'label' => 'Icon (Material Symbol Name)',
-                        'name' => 'icon',
-                        'type' => 'text',
-                    ),
-                    array(
-                        'key' => 'field_product_dna_title',
-                        'label' => 'Title',
-                        'name' => 'title',
-                        'type' => 'text',
-                    ),
-                    array(
-                        'key' => 'field_product_dna_desc',
-                        'label' => 'Description',
-                        'name' => 'desc',
-                        'type' => 'textarea',
-                        'rows' => 3,
-                    ),
-                ),
+                'key' => 'field_product_dna_icon_1',
+                'label' => 'DNA 1 — Icon',
+                'name' => 'product_dna_icon_1',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_dna_title_1',
+                'label' => 'DNA 1 — Title',
+                'name' => 'product_dna_title_1',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_dna_desc_1',
+                'label' => 'DNA 1 — Description',
+                'name' => 'product_dna_desc_1',
+                'type' => 'textarea',
+                'rows' => 3,
+            ),
+            array(
+                'key' => 'field_product_dna_icon_2',
+                'label' => 'DNA 2 — Icon',
+                'name' => 'product_dna_icon_2',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_dna_title_2',
+                'label' => 'DNA 2 — Title',
+                'name' => 'product_dna_title_2',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_dna_desc_2',
+                'label' => 'DNA 2 — Description',
+                'name' => 'product_dna_desc_2',
+                'type' => 'textarea',
+                'rows' => 3,
+            ),
+            array(
+                'key' => 'field_product_dna_icon_3',
+                'label' => 'DNA 3 — Icon',
+                'name' => 'product_dna_icon_3',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_dna_title_3',
+                'label' => 'DNA 3 — Title',
+                'name' => 'product_dna_title_3',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_dna_desc_3',
+                'label' => 'DNA 3 — Description',
+                'name' => 'product_dna_desc_3',
+                'type' => 'textarea',
+                'rows' => 3,
             ),
             array(
                 'key' => 'tab_product_specs',
@@ -4055,28 +4211,128 @@ if (function_exists('acf_add_local_field_group')) {
                 'wrapper' => array('width' => 100),
             ),
             array(
-                'key' => 'field_product_specs_repeater',
-                'label' => 'Specs',
-                'name' => 'product_specs',
-                'type' => 'repeater',
-                'default_value' => array(),
-                'layout' => 'block',
-                'button_label' => 'Add Spec',
-                'instructions' => 'Label and value rows. Example: label "Persistence", value "24h Linear". The section stays hidden when this list is empty.',
-                'sub_fields' => array(
-                    array(
-                        'key' => 'field_product_specs_label',
-                        'label' => 'Label',
-                        'name' => 'label',
-                        'type' => 'text',
-                    ),
-                    array(
-                        'key' => 'field_product_specs_value',
-                        'label' => 'Value',
-                        'name' => 'value',
-                        'type' => 'text',
-                    ),
-                ),
+                'key' => 'field_product_specs_label_1',
+                'label' => 'Spec 1 — Label',
+                'name' => 'product_specs_label_1',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_specs_value_1',
+                'label' => 'Spec 1 — Value',
+                'name' => 'product_specs_value_1',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_specs_label_2',
+                'label' => 'Spec 2 — Label',
+                'name' => 'product_specs_label_2',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_specs_value_2',
+                'label' => 'Spec 2 — Value',
+                'name' => 'product_specs_value_2',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_specs_label_3',
+                'label' => 'Spec 3 — Label',
+                'name' => 'product_specs_label_3',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_specs_value_3',
+                'label' => 'Spec 3 — Value',
+                'name' => 'product_specs_value_3',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_specs_label_4',
+                'label' => 'Spec 4 — Label',
+                'name' => 'product_specs_label_4',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_specs_value_4',
+                'label' => 'Spec 4 — Value',
+                'name' => 'product_specs_value_4',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_specs_label_5',
+                'label' => 'Spec 5 — Label',
+                'name' => 'product_specs_label_5',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'field_product_specs_value_5',
+                'label' => 'Spec 5 — Value',
+                'name' => 'product_specs_value_5',
+                'type' => 'text',
+            ),
+            array(
+                'key' => 'tab_product_stitch',
+                'label' => 'Stitch 版专属',
+                'type' => 'tab',
+            ),
+            array(
+                'key' => 'field_product_use_stitch',
+                'label' => '详情页使用 Stitch 模板',
+                'name' => 'product_use_stitch',
+                'type' => 'true_false',
+                'instructions' => '开启后，该商品自己的详情页 URL 将以 Stitch 设计渲染（不再使用默认单商品模板）',
+                'default_value' => 0,
+                'ui' => 1,
+                'wrapper' => array('width' => 100),
+            ),
+            array(
+                'key' => 'field_product_size_note',
+                'label' => 'Size Note',
+                'name' => 'product_size_note',
+                'type' => 'text',
+                'instructions' => 'Optional text shown beside the price, e.g. / 50ml Extrait de Parfum.',
+                'wrapper' => array('width' => 100),
+            ),
+            array(
+                'key' => 'field_product_philosophy_title',
+                'label' => 'Brand Philosophy Title',
+                'name' => 'product_philosophy_title',
+                'type' => 'text',
+                'default_value' => 'Brand Philosophy',
+                'wrapper' => array('width' => 50),
+            ),
+            array(
+                'key' => 'field_product_philosophy_text',
+                'label' => 'Brand Philosophy Text',
+                'name' => 'product_philosophy_text',
+                'type' => 'textarea',
+                'rows' => 4,
+                'wrapper' => array('width' => 100),
+            ),
+            array(
+                'key' => 'field_product_soul_title',
+                'label' => 'The Soul Title',
+                'name' => 'product_soul_title',
+                'type' => 'text',
+                'instructions' => 'Leave empty to use "The Soul of [product name]".',
+                'wrapper' => array('width' => 50),
+            ),
+            array(
+                'key' => 'field_product_soul_text',
+                'label' => 'The Soul Text',
+                'name' => 'product_soul_text',
+                'type' => 'textarea',
+                'rows' => 4,
+                'wrapper' => array('width' => 100),
+            ),
+            array(
+                'key' => 'field_product_specs_footer',
+                'label' => 'Technical Specs Footer',
+                'name' => 'product_specs_footer',
+                'type' => 'text',
+                'default_value' => '',
+                'instructions' => 'Optional caption below Technical Specs, e.g. Matched via AuraNet. Hidden when empty.',
+                'wrapper' => array('width' => 100),
             ),
         ),
         'location' => array(
@@ -4158,6 +4414,15 @@ if (function_exists('acf_add_local_field_group')) {
                 'wrapper' => array('width' => 100),
             ),
             array(
+                'key' => 'field_contact_image',
+                'label' => 'Contact Image',
+                'name' => 'allscented_contact_image',
+                'type' => 'image',
+                'return_format' => 'url',
+                'preview_size' => 'medium',
+                'wrapper' => array('width' => 100),
+            ),
+            array(
                 'key' => 'field_contact_form_label',
                 'label' => 'Form Heading',
                 'name' => 'allscented_contact_form_label',
@@ -4170,7 +4435,7 @@ if (function_exists('acf_add_local_field_group')) {
                 'label' => 'Form Intro',
                 'name' => 'allscented_contact_form_intro',
                 'type' => 'textarea',
-                'default_value' => 'We usually reply within 24 hours.',
+                'default_value' => '',
                 'rows' => 2,
                 'wrapper' => array('width' => 100),
             ),
@@ -4286,16 +4551,27 @@ function allscented_handle_contact_form() {
         allscented_contact_redirect('failed');
     }
 
-    $admin_email = get_option('admin_email');
-    $subject = 'AllScented Contact: ' . $name;
+    $to = 'info@allscented.com';
+    $subject = '[AllScented 官网] 新表单提交 - ' . $name;
     $body = "Name: " . $name . "\nEmail: " . $email . "\n\nMessage:\n" . $message;
     $headers = array(
         'Reply-To: ' . $name . ' <' . $email . '>',
         'Content-Type: text/plain; charset=UTF-8',
     );
 
-    $sent = wp_mail($admin_email, $subject, $body, $headers);
+    $GLOBALS['allscented_contact_mail_context'] = 'wp_mail failed for info@allscented.com';
+    $sent = wp_mail($to, $subject, $body, $headers);
+    unset($GLOBALS['allscented_contact_mail_context']);
     allscented_contact_redirect($sent ? 'success' : 'failed');
+}
+
+add_action('wp_mail_failed', 'allscented_log_contact_mail_failure');
+function allscented_log_contact_mail_failure($wp_error) {
+    if (empty($GLOBALS['allscented_contact_mail_context'])) {
+        return;
+    }
+
+    error_log('[AllScented Contact Form] ' . $GLOBALS['allscented_contact_mail_context'] . ': ' . $wp_error->get_error_message());
 }
 
 function allscented_contact_redirect($status) {
@@ -4314,7 +4590,7 @@ function allscented_contact_redirect($status) {
 function allscented_page_templates($templates) {
     $templates['page-the-atelier.php'] = 'The Atelier';
     $templates['page-ai-synthesis.php'] = 'AI Synthesis';
-    $templates['page-archive.php'] = 'Archive';
+    $templates['page-archive.php'] = 'Journal';
     $templates['page-contact.php'] = 'Contact';
     return $templates;
 }
@@ -4327,6 +4603,10 @@ function allscented_template_include($template) {
     }
     if (is_page_template('page-ai-synthesis.php')) {
         $new = locate_template(array('page-ai-synthesis.php'));
+        if ($new) return $new;
+    }
+    if (is_home() && !is_front_page()) {
+        $new = locate_template(array('page-archive.php'));
         if ($new) return $new;
     }
     if (is_page_template('page-archive.php')) {
@@ -4395,7 +4675,7 @@ function allscented_customize_register($wp_customize) {
         'section'     => 'allscented_footer_settings',
     )));
     $wp_customize->add_setting('allscented_footer_tagline', array(
-        'default'           => 'Sensory intelligence, bottled. AI-synthesized fragrances from your most intimate narratives.',
+        'default'           => 'Digital Whisper with Fragrance',
         'sanitize_callback' => 'sanitize_textarea_field',
     ));
     $wp_customize->add_control('allscented_footer_tagline', array(
@@ -4497,3 +4777,573 @@ if (function_exists('acf_add_local_field_group')) {
         'active' => true,
     ));
 }
+
+
+if (function_exists('acf_add_local_field_group')) {
+
+    acf_add_local_field_group(array(
+        'key' => 'group_allscented_stitch_page',
+        'title' => 'Stitch Product Page',
+        'fields' => array(
+            array(
+                'key' => 'field_stitch_product',
+                'label' => 'Product',
+                'name' => 'stitch_product',
+                'type' => 'post_object',
+                'post_type' => array('product'),
+                'return_format' => 'id',
+                'allow_null' => 1,
+                'instructions' => 'Select the product this page displays, or append ?product=ID to the URL.',
+                'wrapper' => array('width' => 100),
+            ),
+        ),
+        'location' => array(
+            array(
+                array(
+                    'param' => 'post_type',
+                    'operator' => '==',
+                    'value' => 'page',
+                ),
+            ),
+        ),
+        'menu_order' => 7,
+        'position' => 'acf_after_title',
+        'style' => 'default',
+        'label_placement' => 'top',
+        'instruction_placement' => 'label',
+        'active' => true,
+    ));
+}
+
+
+
+// ============================================
+// AI Synthesis v2.0 Conversation Engine ACF
+// ============================================
+if (function_exists('acf_add_local_field_group')) {
+
+    $ai_conv_luna_defaults = array(
+        'name' => 'Luná The Healer',
+        'role' => 'Clinical Aromatherapist · Intake',
+        'greeting' => "Hi, I'm Luná. No formalities here — let's just begin wherever you are. Think of this as a gentle chat over tea: a few easy questions, no right or wrong answers, and together we'll find the scent that truly feels like you.",
+        'safety_note' => 'For general wellness use only — please consult a professional if you have specific health concerns.',
+        'summary_template' => 'Your synthesis reads {state} energy that peaks {time}. You are craving {craving}, delivered as {format}, with {sensitivity} as your boundary. I am narrowing the shortlist toward a scent ritual that supports your nervous system rather than overpowering it.',
+        'why_lines' => "Your {state} state maps to olfactory notes that support regulation instead of overstimulation.\nThe {time} timing tells us this needs to integrate with your daily rhythm, not fight it.\nCraving {craving} and choosing {format} points to {sensitivity} as the guiding constraint.",
+        'closing' => 'Your intake is complete. I have translated the five signals into a synthesis and product direction.',
+        'rounds' => array(
+            array(
+                'question' => 'Intake one: where is your energy right now?',
+                'options' => "Racing (overstimulated)\nDragging (depleted)\nNumb (shut down)\nRestless (can't settle)\nEven (balanced)\nCurious (open)",
+                'knowledge' => 'Scent reaches the limbic system before your thinking brain gets a vote — that is why a single note can shift your state in seconds. (What the Nose Knows)',
+            ),
+            array(
+                'question' => 'When does this state hit you hardest?',
+                'options' => "Morning\nMidday\nLate afternoon\nEvening\nNight\nAll day",
+                'knowledge' => 'Your body runs on a circadian rhythm; the same note can read as wake at 8am and calm at 10pm.',
+            ),
+            array(
+                'question' => 'What are you craving more of right now?',
+                'options' => "Calm\nFocus\nEnergy\nComfort\nGrounding\nEscape\nClarity",
+                'knowledge' => 'In clinical aromatherapy, calming and uplifting oils work through different pathways — matching the craving matters. (Clinical Aromatherapy)',
+            ),
+            array(
+                'question' => 'How do you want this scent to live with you?',
+                'options' => "A candle ritual\nA constant diffuser\nClose to skin\nIn my space\nOn the go\nA mix",
+                'knowledge' => 'Format changes the experience: a candle is a ceremony, a diffuser is an atmosphere, a roller is a companion.',
+            ),
+            array(
+                'question' => 'Last check — any sensitivities or preferences?',
+                'options' => "Sensitive to strong scents\nPrefer sweet\nPrefer fresh\nPrefer woody\nNo limits\nSurprise me",
+                'knowledge' => 'Good — I will keep it gentle. Essential oils are potent; we always respect your boundaries. (safety guardrail)',
+            ),
+        ),
+        'mapping' => array(
+            'keywords' => 'racing, restless, overstimulated, calm, grounding, comfort, diffuser, constant, candle ritual, evening, night',
+            'product' => 'Leopard Glass Candle, Dessert Candle, Leopard Diffuser Vessel, Steel Diffuser Bottle',
+            'categories' => 'home, personal',
+            'reason' => 'A contained ritual or continuous diffusion supports the nervous system with a gentle, non-demanding scent.',
+        ),
+    );
+
+    $ai_conv_round_fields = array();
+    foreach ($ai_conv_luna_defaults['rounds'] as $ai_i => $ai_round) {
+        $ai_conv_round_fields[] = array(
+            'key' => 'field_ai_conv_round_num_' . $ai_i,
+            'label' => 'Round Number',
+            'name' => 'ai_conv_round_num',
+            'type' => 'number',
+            'default_value' => $ai_i + 1,
+            'min' => 1,
+            'max' => 10,
+            'wrapper' => array('width' => 20),
+        );
+        $ai_conv_round_fields[] = array(
+            'key' => 'field_ai_conv_round_question_' . $ai_i,
+            'label' => 'Question',
+            'name' => 'ai_conv_round_question',
+            'type' => 'textarea',
+            'default_value' => $ai_round['question'],
+            'rows' => 2,
+            'wrapper' => array('width' => 80),
+        );
+        $ai_conv_round_fields[] = array(
+            'key' => 'field_ai_conv_round_options_' . $ai_i,
+            'label' => 'Options (one per line)',
+            'name' => 'ai_conv_round_options',
+            'type' => 'textarea',
+            'default_value' => $ai_round['options'],
+            'rows' => 5,
+            'instructions' => 'One option pill per line. Minimum 2 options per round.',
+            'wrapper' => array('width' => 50),
+        );
+        $ai_conv_round_fields[] = array(
+            'key' => 'field_ai_conv_round_knowledge_' . $ai_i,
+            'label' => 'Knowledge Drop',
+            'name' => 'ai_conv_round_knowledge',
+            'type' => 'textarea',
+            'default_value' => $ai_round['knowledge'],
+            'rows' => 3,
+            'wrapper' => array('width' => 50),
+        );
+    }
+
+    acf_add_local_field_group(array(
+        'key' => 'group_ai_conversation_engine',
+        'title' => 'AI Synthesis v2.0 Conversation Engine',
+        'fields' => array(
+            array(
+                'key' => 'field_ai_conv_tab_personas',
+                'label' => 'Personas & Rounds',
+                'type' => 'tab',
+            ),
+            array(
+                'key' => 'field_ai_conv_personas',
+                'label' => 'Digital Humans / Personas',
+                'name' => 'ai_conv_personas',
+                'type' => 'repeater',
+                'button_label' => 'Add Persona',
+                'layout' => 'block',
+                'instructions' => 'Leave empty to use built-in v2.0 defaults. Add one row per persona, choose the ID, then edit rounds and mapping rows.',
+                'sub_fields' => array(
+                    array(
+                        'key' => 'field_ai_conv_persona_id',
+                        'label' => 'Persona ID',
+                        'name' => 'ai_conv_persona_id',
+                        'type' => 'select',
+                        'choices' => array(
+                            'luna' => 'Luná',
+                            'echo' => 'Echo',
+                            'sage' => 'Sage',
+                        ),
+                        'default_value' => 'luna',
+                        'wrapper' => array('width' => 30),
+                    ),
+                    array(
+                        'key' => 'field_ai_conv_persona_name',
+                        'label' => 'Display Name',
+                        'name' => 'ai_conv_persona_name',
+                        'type' => 'text',
+                        'default_value' => $ai_conv_luna_defaults['name'],
+                        'wrapper' => array('width' => 35),
+                    ),
+                    array(
+                        'key' => 'field_ai_conv_persona_role',
+                        'label' => 'Role Label',
+                        'name' => 'ai_conv_persona_role',
+                        'type' => 'text',
+                        'default_value' => $ai_conv_luna_defaults['role'],
+                        'wrapper' => array('width' => 35),
+                    ),
+                    array(
+                        'key' => 'field_ai_conv_persona_greeting',
+                        'label' => 'Greeting',
+                        'name' => 'ai_conv_persona_greeting',
+                        'type' => 'textarea',
+                        'default_value' => $ai_conv_luna_defaults['greeting'],
+                        'rows' => 3,
+                        'new_lines' => 'br',
+                    ),
+                    array(
+                        'key' => 'field_ai_conv_persona_safety_note',
+                        'label' => 'Safety / Boundary Note',
+                        'name' => 'ai_conv_persona_safety_note',
+                        'type' => 'textarea',
+                        'default_value' => $ai_conv_luna_defaults['safety_note'],
+                        'rows' => 2,
+                        'new_lines' => 'br',
+                    ),
+                    array(
+                        'key' => 'field_ai_conv_persona_summary_template',
+                        'label' => 'Summary Template',
+                        'name' => 'ai_conv_persona_summary_template',
+                        'type' => 'textarea',
+                        'default_value' => $ai_conv_luna_defaults['summary_template'],
+                        'rows' => 4,
+                        'new_lines' => 'br',
+                    ),
+                    array(
+                        'key' => 'field_ai_conv_persona_why_lines',
+                        'label' => 'Why This Match (one per line)',
+                        'name' => 'ai_conv_persona_why_lines',
+                        'type' => 'textarea',
+                        'default_value' => $ai_conv_luna_defaults['why_lines'],
+                        'rows' => 4,
+                        'new_lines' => 'br',
+                    ),
+                    array(
+                        'key' => 'field_ai_conv_persona_closing',
+                        'label' => 'Closing Line',
+                        'name' => 'ai_conv_persona_closing',
+                        'type' => 'textarea',
+                        'default_value' => $ai_conv_luna_defaults['closing'],
+                        'rows' => 2,
+                        'new_lines' => 'br',
+                    ),
+                    array(
+                        'key' => 'field_ai_conv_rounds',
+                        'label' => 'Rounds',
+                        'name' => 'ai_conv_rounds',
+                        'type' => 'repeater',
+                        'button_label' => 'Add Round',
+                        'layout' => 'block',
+                        'sub_fields' => $ai_conv_round_fields,
+                    ),
+                    array(
+                        'key' => 'field_ai_conv_mappings',
+                        'label' => 'Keyword → Product Mapping',
+                        'name' => 'ai_conv_mappings',
+                        'type' => 'repeater',
+                        'button_label' => 'Add Mapping',
+                        'layout' => 'block',
+                        'instructions' => 'Add mapping rows after the built-in fallback is active. The first row prefills Luná default mapping values.',
+                        'sub_fields' => array(
+                            array(
+                                'key' => 'field_ai_conv_mapping_keywords',
+                                'label' => 'Keywords (comma-separated)',
+                                'name' => 'ai_conv_mapping_keywords',
+                                'type' => 'text',
+                                'default_value' => $ai_conv_luna_defaults['mapping']['keywords'],
+                                'wrapper' => array('width' => 50),
+                            ),
+                            array(
+                                'key' => 'field_ai_conv_mapping_product',
+                                'label' => 'Product Name / Slug (comma-separated)',
+                                'name' => 'ai_conv_mapping_product',
+                                'type' => 'text',
+                                'default_value' => $ai_conv_luna_defaults['mapping']['product'],
+                                'wrapper' => array('width' => 50),
+                            ),
+                            array(
+                                'key' => 'field_ai_conv_mapping_categories',
+                                'label' => 'Fallback Categories (comma-separated)',
+                                'name' => 'ai_conv_mapping_categories',
+                                'type' => 'text',
+                                'default_value' => $ai_conv_luna_defaults['mapping']['categories'],
+                                'wrapper' => array('width' => 50),
+                            ),
+                            array(
+                                'key' => 'field_ai_conv_mapping_reason',
+                                'label' => 'Recommendation Reason',
+                                'name' => 'ai_conv_mapping_reason',
+                                'type' => 'textarea',
+                                'default_value' => $ai_conv_luna_defaults['mapping']['reason'],
+                                'rows' => 2,
+                                'wrapper' => array('width' => 50),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+            array(
+                'key' => 'field_ai_conv_tab_affiliates',
+                'label' => 'Affiliate Picks',
+                'type' => 'tab',
+            ),
+            array(
+                'key' => 'field_ai_conv_affiliates',
+                'label' => 'Affiliate Products',
+                'name' => 'ai_conv_affiliates',
+                'type' => 'repeater',
+                'button_label' => 'Add Affiliate',
+                'layout' => 'block',
+                'instructions' => 'When empty, the result card shows the affiliate empty-state placeholder. All affiliate links open in a new tab with rel noopener nofollow.',
+                'sub_fields' => array(
+                    array(
+                        'key' => 'field_ai_conv_affiliate_name',
+                        'label' => 'Name',
+                        'name' => 'ai_conv_affiliate_name',
+                        'type' => 'text',
+                        'wrapper' => array('width' => 50),
+                    ),
+                    array(
+                        'key' => 'field_ai_conv_affiliate_image',
+                        'label' => 'Image',
+                        'name' => 'ai_conv_affiliate_image',
+                        'type' => 'image',
+                        'return_format' => 'array',
+                        'preview_size' => 'medium',
+                        'wrapper' => array('width' => 50),
+                    ),
+                    array(
+                        'key' => 'field_ai_conv_affiliate_price',
+                        'label' => 'Price',
+                        'name' => 'ai_conv_affiliate_price',
+                        'type' => 'text',
+                        'wrapper' => array('width' => 33),
+                    ),
+                    array(
+                        'key' => 'field_ai_conv_affiliate_url',
+                        'label' => 'Affiliate URL',
+                        'name' => 'ai_conv_affiliate_url',
+                        'type' => 'url',
+                        'wrapper' => array('width' => 67),
+                    ),
+                    array(
+                        'key' => 'field_ai_conv_affiliate_note',
+                        'label' => 'Note',
+                        'name' => 'ai_conv_affiliate_note',
+                        'type' => 'textarea',
+                        'rows' => 2,
+                    ),
+                ),
+            ),
+        ),
+        'location' => array(
+            array(
+                array(
+                    'param' => 'page_template',
+                    'operator' => '==',
+                    'value' => 'page-ai-synthesis.php',
+                ),
+            ),
+            array(
+                array(
+                    'param' => 'page',
+                    'operator' => '==',
+                    'value' => 'ai-synthesis',
+                ),
+            ),
+        ),
+        'menu_order' => 0,
+        'position' => 'acf_after_title',
+        'style' => 'default',
+        'label_placement' => 'top',
+        'instruction_placement' => 'label',
+        'active' => true,
+    ));
+}
+
+/**
+ * v1.10.9: 新订单邮件收件人写死为 info@allscented.com
+ * Sasha 2026-08-09 要求：有订单后自动邮件通知 info@allscented.com，
+ * 收件人直接写入代码，不受 WooCommerce 后台设置影响，无需邮箱密码。
+ */
+add_filter('woocommerce_email_recipient_new_order', 'allscented_new_order_recipient', 10, 2);
+function allscented_new_order_recipient($recipient, $order) {
+    return 'info@allscented.com';
+}
+
+/**
+ * v1.10.12 迁移兼容：历史遗留的 IP 地址链接（/allscented/ 路径）
+ * 自动替换为当前站点地址。只匹配 IP 形式的 host，不在仓库写死任何地址。
+ * 覆盖 ACF 全部字段（含 repeater/link 数组）与文章正文。
+ */
+function as_legacy_ip_host_pattern(): string {
+    return '#^https?://(?:\d{1,3}\.){3}\d{1,3}/allscented(?=/|$)#i';
+}
+
+function as_norm_legacy_url($url) {
+    if (!is_string($url) || preg_match(as_legacy_ip_host_pattern(), $url) !== 1) {
+        return $url;
+    }
+    $path = preg_replace(as_legacy_ip_host_pattern(), '', $url);
+    if (!is_string($path)) {
+        return $url;
+    }
+    return home_url($path);
+}
+
+add_filter('acf/load_value', function ($value) {
+    if (is_string($value) && preg_match(as_legacy_ip_host_pattern(), $value) === 1) {
+        return as_norm_legacy_url($value);
+    }
+    if (is_array($value)) {
+        array_walk_recursive($value, function (&$v) {
+            if (is_string($v) && preg_match(as_legacy_ip_host_pattern(), $v) === 1) {
+                $v = as_norm_legacy_url($v);
+            }
+        });
+    }
+    return $value;
+}, 10, 1);
+
+add_filter('the_content', function ($content) {
+    return preg_replace('#https?://(?:\d{1,3}\.){3}\d{1,3}/allscented(?=/|$)#i', home_url(), $content);
+});
+
+/**
+ * v1.10.21: Point legacy /shop/ URLs to The Atelier.
+ * Shop feeds and admin requests stay untouched.
+ */
+add_action('template_redirect', 'allscented_redirect_shop_to_atelier');
+function allscented_redirect_shop_to_atelier() {
+    if (is_admin() || is_feed() || !function_exists('is_shop') || !is_shop()) {
+        return;
+    }
+    wp_safe_redirect(home_url('/the-atelier/'), 301);
+    exit;
+}
+
+/**
+ * v1.10.21: Normalize legacy IP GUIDs in feeds without touching stored data.
+ */
+add_filter('the_guid', 'allscented_norm_legacy_guid');
+add_filter('get_the_guid', 'allscented_norm_legacy_guid');
+function allscented_norm_legacy_guid($guid) {
+    if (!is_string($guid) || preg_match(as_legacy_ip_host_pattern(), $guid) !== 1) {
+        return $guid;
+    }
+    $normalized = preg_replace(as_legacy_ip_host_pattern(), 'https://allscented.com', $guid);
+    return is_string($normalized) ? $normalized : $guid;
+}
+
+/**
+ * v1.10.21: English /shop/ title fallback.
+ * Rank Math keeps priority when it supplies a title; this only fills the gap.
+ */
+add_filter('pre_get_document_title', 'allscented_shop_document_title', 99);
+function allscented_shop_document_title($title) {
+    if (!function_exists('is_shop') || !is_shop()) {
+        return $title;
+    }
+    if (class_exists('RankMath') && trim((string) $title) !== '') {
+        return $title;
+    }
+    return 'Shop - Allscented';
+}
+
+add_filter('woocommerce_page_title', 'allscented_shop_page_title');
+function allscented_shop_page_title($page_title) {
+    if (function_exists('is_shop') && is_shop()) {
+        return 'Shop';
+    }
+    return $page_title;
+}
+
+/**
+ * v1.10.21: Homepage description and Open Graph fallback.
+ * Buffers wp_head only on the front page so Rank Math output is not duplicated.
+ */
+add_action('wp_head', 'allscented_homepage_meta_start', 0);
+add_action('wp_head', 'allscented_homepage_meta_finish', 999);
+function allscented_homepage_meta_start() {
+    if (is_admin() || !is_front_page()) {
+        return;
+    }
+    $GLOBALS['allscented_homepage_meta_buffer'] = ob_start();
+}
+
+function allscented_homepage_meta_finish() {
+    if (empty($GLOBALS['allscented_homepage_meta_buffer'])) {
+        return;
+    }
+    $head_output = ob_get_clean();
+    unset($GLOBALS['allscented_homepage_meta_buffer']);
+    if (!is_string($head_output)) {
+        return;
+    }
+
+    $has_standard_description = (bool) preg_match(
+        '#<meta\b[^>]*(?:name|property)\s*=\s*["\']description["\'][^>]*>#i',
+        $head_output
+    );
+    $has_og_description = (bool) preg_match(
+        '#<meta\b[^>]*property\s*=\s*["\']og:description["\'][^>]*>#i',
+        $head_output
+    );
+
+    $description = 'Allscented handcrafts fragrance candles and AI-personalized scents from memory and mood. Sensory intelligence, ritual, and hand-finished aroma for home.';
+
+    if (!$has_standard_description) {
+        printf('<meta name="description" content="%s">' . "\n", esc_attr($description));
+    }
+    if (!$has_og_description) {
+        printf('<meta property="og:description" content="%s">' . "\n", esc_attr($description));
+    }
+
+    echo $head_output;
+}
+
+/**
+ * v1.10.15 security hardening.
+ * These are theme-side fallbacks; the Nginx security-headers config can layer on top.
+ */
+add_action('send_headers', function () {
+    if (is_admin() || headers_sent()) {
+        return;
+    }
+
+    $allscented_security_headers = array(
+        'X-Content-Type-Options' => 'nosniff',
+        'X-Frame-Options' => 'SAMEORIGIN',
+        'Referrer-Policy' => 'strict-origin-when-cross-origin',
+        'Permissions-Policy' => 'camera=(), microphone=(), geolocation=()',
+    );
+
+    foreach ($allscented_security_headers as $header_name => $header_value) {
+        $already_sent = false;
+        foreach (headers_list() as $sent_header) {
+            if (stripos($sent_header, $header_name . ':') === 0) {
+                $already_sent = true;
+                break;
+            }
+        }
+        if (!$already_sent) {
+            header($header_name . ': ' . $header_value);
+        }
+    }
+});
+
+add_filter('rest_endpoints', function ($endpoints) {
+    foreach (array_keys($endpoints) as $route) {
+        if (strpos($route, '/wp/v2/users') === 0) {
+            unset($endpoints[$route]);
+        }
+    }
+    return $endpoints;
+});
+
+add_action('template_redirect', function () {
+    if (!is_admin() && isset($_GET['author'])) {
+        global $wp_query;
+        $wp_query->set_404();
+        status_header(404);
+        nocache_headers();
+    }
+}, 1);
+
+add_filter('xmlrpc_enabled', '__return_false');
+remove_action('wp_head', 'wp_generator');
+add_filter('the_generator', '__return_empty_string');
+
+/**
+ * Allscented 运费规则：订单满 $79 免运费，否则统一收取 $10。
+ * 需在 WooCommerce → 设置 → 配送 中创建配送区，并添加「统一运费」和「免运费」两种方式。
+ * 此代码会覆盖费率：满 $79 时统一运费归零并启用免运费；未满时统一运费 $10、移除免运费。
+ */
+add_filter('woocommerce_package_rates', function ($rates, $package) {
+    $subtotal = 0;
+    foreach ($package['contents'] as $item) {
+        $subtotal += (float) $item['line_subtotal'];
+    }
+    $free = $subtotal >= 79;
+    foreach ($rates as $rate_id => $rate) {
+        if ($rate->method_id === 'free_shipping') {
+            if (!$free) { unset($rates[$rate_id]); }
+        } elseif ($rate->method_id === 'flat_rate') {
+            $rates[$rate_id]->cost = $free ? 0 : 10;
+            if (!empty($rates[$rate_id]->taxes)) { $rates[$rate_id]->taxes = array(); }
+        }
+    }
+    return $rates;
+}, 100, 2);

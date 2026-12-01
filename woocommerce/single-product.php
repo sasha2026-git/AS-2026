@@ -7,6 +7,17 @@
 defined('ABSPATH') || exit;
 
 get_header('shop');
+
+$use_stitch = function_exists('allscented_field') ? allscented_field('product_use_stitch', false, get_the_ID()) : false;
+if ($use_stitch) {
+    get_template_part(
+        'template-parts/stitch-product-detail',
+        null,
+        array('stitch_product_id' => get_the_ID(), 'context' => 'product')
+    );
+    get_footer('shop');
+    return;
+}
 ?>
 
 <section class="product-page px-margin-desktop container-max scroll-reveal" style="padding-top:64px;padding-bottom:96px;">
@@ -50,7 +61,7 @@ get_header('shop');
         })) : array();
 
         $featured_id = get_post_thumbnail_id($product_id);
-        $featured_url = $featured_id ? wp_get_attachment_image_url($featured_id, 'woocommerce_single') : '';
+        $featured_url = $featured_id ? wp_get_attachment_image_url($featured_id, 'large') : '';
         $featured_alt = $featured_id ? get_post_meta($featured_id, '_wp_attachment_image_alt', true) : '';
         $has_media = ($featured_id || $product_video_url !== '');
     ?>
@@ -77,11 +88,72 @@ get_header('shop');
                     </button>
                 <?php endif; ?>
                 <?php if ($featured_id) : ?>
-                    <img id="product-main-image" class="product-main-media product-main-image<?php echo $product_video_url !== '' ? ' product-media-hidden' : ''; ?>" src="<?php echo esc_url($featured_url); ?>" alt="<?php echo esc_attr($featured_alt); ?>">
+                    <img id="product-main-image" class="product-main-media product-main-image<?php echo $product_video_url !== '' ? ' product-media-hidden' : ''; ?>" src="<?php echo esc_url($featured_url); ?>" srcset="<?php echo esc_attr(wp_get_attachment_image_srcset($featured_id, 'large')); ?>" sizes="(max-width:768px) 100vw, 600px" alt="<?php echo esc_attr($featured_alt); ?>">
                 <?php endif; ?>
             </div>
             <?php endif; ?>
             <div class="product-thumbnails"><?php do_action('woocommerce_product_thumbnails'); ?></div>
+            <script>
+            (function () {
+                var mainImage = document.getElementById('product-main-image');
+                var thumbnails = document.querySelectorAll('.product-thumbnails [data-thumb]');
+                if (!mainImage || !thumbnails.length) {
+                    return;
+                }
+
+                function fullThumbUrl(value) {
+                    var url = value || '';
+                    if (!/^(?:https?:)?\/\//i.test(url) && url.charAt(0) !== '/') {
+                        url = '/' + url;
+                    }
+                    var link = document.createElement('a');
+                    link.href = url;
+                    return link.href.replace(/-\d+x\d+(?=\.[a-z0-9]+(?:$|[?#]))/i, '');
+                }
+
+                function activateThumb(thumb) {
+                    var i;
+                    for (i = 0; i < thumbnails.length; i++) {
+                        thumbnails[i].classList.remove('product-thumb-active');
+                    }
+                    thumb.classList.add('product-thumb-active');
+
+                    var src = fullThumbUrl(thumb.getAttribute('data-thumb'));
+                    if (!src) {
+                        return;
+                    }
+
+                    var thumbImage = thumb.querySelector('img');
+                    var alt = thumb.getAttribute('data-thumb-alt') || (thumbImage ? thumbImage.getAttribute('alt') : '') || mainImage.getAttribute('alt');
+                    mainImage.src = src;
+                    if (alt) {
+                        mainImage.setAttribute('alt', alt);
+                    }
+                    mainImage.removeAttribute('srcset');
+                    mainImage.removeAttribute('sizes');
+                    mainImage.classList.remove('product-media-hidden');
+
+                    var video = document.getElementById('product-main-video');
+                    var toggle = document.getElementById('product-video-toggle');
+                    if (video) {
+                        video.classList.add('product-media-hidden');
+                    }
+                    if (toggle) {
+                        toggle.classList.remove('product-video-toggle-active');
+                    }
+                }
+
+                var index;
+                for (index = 0; index < thumbnails.length; index++) {
+                    thumbnails[index].addEventListener('click', function (event) {
+                        event.preventDefault();
+                        activateThumb(event.currentTarget);
+                    });
+                }
+
+                thumbnails[0].classList.add('product-thumb-active');
+            })();
+            </script>
         </div>
 
         <div class="product-summary-column">
@@ -101,24 +173,24 @@ get_header('shop');
             <div class="font-headline-md" style="margin:0 0 24px;color:#775a19;"><?php echo $product ? $product->get_price_html() : ''; ?></div>
 
             <?php if ($short_description) : ?>
-                <div class="font-body-lg text-body-lg" style="margin-bottom:32px;color:var(--on-surface-variant);"><?php echo $short_description; ?></div>
+                <div class="font-body-lg text-body-lg" style="margin-bottom:32px;color:var(--on-surface-variant);"><?php echo wp_kses_post($short_description); ?></div>
             <?php endif; ?>
 
             <div style="margin-bottom:32px;">
                 <?php if ($product) woocommerce_template_single_add_to_cart(); ?>
             </div>
 
-            <div style="display:flex;flex-wrap:wrap;gap:18px;border-top:1px solid color-mix(in srgb,var(--outline-variant)25%,transparent);padding-top:20px;font-family:'Hanken Grotesk',sans-serif;font-size:12px;letter-spacing:.04em;color:var(--on-surface-variant);">
-                <div style="display:flex;align-items:center;gap:6px;">
-                    <span class="material-symbols-outlined" style="font-size:16px;color:#775a19;" aria-hidden="true">local_shipping</span>
-                    <span>Free Shipping</span>
+            <div class="product-trust-badges">
+                <div class="product-trust-badge">
+                    <span class="material-symbols-outlined" aria-hidden="true">local_shipping</span>
+                    <span>Free Shipping $79+</span>
                 </div>
-                <div style="display:flex;align-items:center;gap:6px;">
-                    <span class="material-symbols-outlined" style="font-size:16px;color:#775a19;" aria-hidden="true">autorenew</span>
+                <div class="product-trust-badge">
+                    <span class="material-symbols-outlined" aria-hidden="true">autorenew</span>
                     <span>Easy Returns</span>
                 </div>
-                <div style="display:flex;align-items:center;gap:6px;">
-                    <span class="material-symbols-outlined" style="font-size:16px;color:#775a19;" aria-hidden="true">lock</span>
+                <div class="product-trust-badge">
+                    <span class="material-symbols-outlined" aria-hidden="true">lock</span>
                     <span>Secure Checkout</span>
                 </div>
             </div>
@@ -131,7 +203,7 @@ get_header('shop');
     ?>
     <div style="border-top:1px solid #775a19;max-width:120px;margin:80px auto 24px;"></div>
     <h2 class="font-label-caps text-label-caps" style="text-align:center;margin:0 0 32px;color:#775a19;letter-spacing:.14em;">The Details</h2>
-    <div class="product-details-content"><?php echo $product_details; ?></div>
+    <div class="product-details-content"><?php echo wp_kses_post($product_details); ?></div>
     <?php endif; ?>
 
     <?php if ($journey) : $journey_title = allscented_field('product_journey_title', 'The Olfactory Journey', $product_id); $journey_intro = allscented_field('product_journey_intro', '', $product_id); ?>
@@ -247,7 +319,7 @@ if (!empty($related_ids)) :
             }
             $related_permalink = get_permalink($related_id);
             $related_name = $related_product->get_name();
-            $related_image = get_the_post_thumbnail($related_id, 'woocommerce_thumbnail', array('class' => 'related-product-image', 'loading' => 'lazy'));
+            $related_image = get_the_post_thumbnail($related_id, 'medium_large', array('class' => 'related-product-image', 'loading' => 'lazy'));
         ?>
         <article class="related-product-card aura-glass">
             <div class="related-product-media">
