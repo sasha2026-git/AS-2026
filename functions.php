@@ -23,6 +23,11 @@ $allscented_update_checker = PucFactory::buildUpdateChecker(
 );
 
 // ============================================
+// AI Advisor stack (server-side only)
+// ============================================
+require_once __DIR__ . '/inc/as-ai/bootstrap.php';
+
+// ============================================
 // Enqueue Styles
 // ============================================
 function allscented_enqueue_styles() {
@@ -5129,28 +5134,32 @@ function allscented_new_order_recipient($recipient, $order) {
 }
 
 /**
- * v1.10.12 迁移兼容：历史遗留的旧 IP 地址链接（http(s)://8.217.53.107/allscented/...）
- * 自动替换为当前站点地址（https://allscented.com/...）。
+ * v1.10.12 迁移兼容：历史遗留的 IP 地址链接（/allscented/ 路径）
+ * 自动替换为当前站点地址。只匹配 IP 形式的 host，不在仓库写死任何地址。
  * 覆盖 ACF 全部字段（含 repeater/link 数组）与文章正文。
  */
+function as_legacy_ip_host_pattern(): string {
+    return '#^https?://(?:\d{1,3}\.){3}\d{1,3}/allscented(?=/|$)#i';
+}
+
 function as_norm_legacy_url($url) {
-    if (!is_string($url) || strpos($url, '8.217.53.107') === false) {
+    if (!is_string($url) || preg_match(as_legacy_ip_host_pattern(), $url) !== 1) {
         return $url;
     }
-    $path = preg_replace('#^https?://8\.217\.53\.107/allscented#i', '', $url);
-    if ($path === null) {
+    $path = preg_replace(as_legacy_ip_host_pattern(), '', $url);
+    if (!is_string($path)) {
         return $url;
     }
     return home_url($path);
 }
 
 add_filter('acf/load_value', function ($value) {
-    if (is_string($value) && strpos($value, '8.217.53.107') !== false) {
+    if (is_string($value) && preg_match(as_legacy_ip_host_pattern(), $value) === 1) {
         return as_norm_legacy_url($value);
     }
     if (is_array($value)) {
         array_walk_recursive($value, function (&$v) {
-            if (is_string($v) && strpos($v, '8.217.53.107') !== false) {
+            if (is_string($v) && preg_match(as_legacy_ip_host_pattern(), $v) === 1) {
                 $v = as_norm_legacy_url($v);
             }
         });
@@ -5159,10 +5168,7 @@ add_filter('acf/load_value', function ($value) {
 }, 10, 1);
 
 add_filter('the_content', function ($content) {
-    if (strpos($content, '8.217.53.107') === false) {
-        return $content;
-    }
-    return preg_replace('#https?://8\.217\.53\.107/allscented#i', home_url(), $content);
+    return preg_replace('#https?://(?:\d{1,3}\.){3}\d{1,3}/allscented(?=/|$)#i', home_url(), $content);
 });
 
 /**
@@ -5184,10 +5190,10 @@ function allscented_redirect_shop_to_atelier() {
 add_filter('the_guid', 'allscented_norm_legacy_guid');
 add_filter('get_the_guid', 'allscented_norm_legacy_guid');
 function allscented_norm_legacy_guid($guid) {
-    if (!is_string($guid) || strpos($guid, '8.217.53.107') === false) {
+    if (!is_string($guid) || preg_match(as_legacy_ip_host_pattern(), $guid) !== 1) {
         return $guid;
     }
-    $normalized = preg_replace('#https?://8\.217\.53\.107/allscented#i', 'https://allscented.com', $guid);
+    $normalized = preg_replace(as_legacy_ip_host_pattern(), 'https://allscented.com', $guid);
     return is_string($normalized) ? $normalized : $guid;
 }
 

@@ -7,14 +7,17 @@ get_header();
 // ===== v2.0 guide card copy (safe fallbacks replace old v1 wording) =====
 $s_eyebrow = allscented_field('allscented_ai_eyebrow', 'AI SYNTHESIS');
 $s_title   = allscented_field('allscented_ai_title', 'Meet your scent guides.');
-$s_desc_default = 'Five professional rounds with each guide. Choose from the options provided, then receive a synthesis and product direction.';
+$ai_advisor_live = class_exists('AllScented_AI_Config') && AllScented_AI_Config::enabled();
+$s_desc_default = $ai_advisor_live
+    ? 'A guided conversation with each advisor. Choose a prompt or type your own, then receive a synthesis and product direction.'
+    : 'A guided conversation with each advisor. Choose a prompt, then receive a synthesis and product direction.';
 $s_desc    = allscented_ai_safe_copy(allscented_field('allscented_ai_desc', $s_desc_default), $s_desc_default);
 
 function allscented_ai_safe_copy($value, $default) {
     if (!is_string($value)) {
         return $default;
     }
-    $bad = array('How are you ' . 'feeling today', 'I hear ' . 'you saying', 'That must be really ' . 'hard', 'The universe has a ' . 'plan', 'Tell me how you ' . 'feel today', 'universe has in ' . 'store');
+    $bad = array('How are you ' . 'feeling today', 'I hear ' . 'you saying', 'That must be really ' . 'hard', 'The universe has a ' . 'plan', 'Tell me how you ' . 'feel today', 'universe has in ' . 'store', 'five professional rounds', 'No free text needed');
     foreach ($bad as $needle) {
         if (stripos($value, $needle) !== false) {
             return $default;
@@ -38,7 +41,15 @@ $g3_name   = allscented_field('allscented_ai_g3_name', $g3_name_default);
 $g3_desc   = allscented_ai_safe_copy(allscented_field('allscented_ai_g3_desc', $g3_desc_default), $g3_desc_default);
 
 $s_cta_title = allscented_field('allscented_ai_cta_title', 'Not sure where to start?');
-$s_cta_desc  = allscented_ai_safe_copy(allscented_field('allscented_ai_cta_desc', 'Choose a guide to begin a five-round professional conversation. No free text needed.'), 'Choose a guide to begin a five-round professional conversation. No free text needed.');
+$s_cta_desc_default = $ai_advisor_live
+    ? 'Choose a guide to begin a guided conversation — tap a prompt or type your own.'
+    : 'Choose a guide to begin a guided conversation — tap a prompt.';
+$s_cta_desc  = allscented_ai_safe_copy(allscented_field('allscented_ai_cta_desc', $s_cta_desc_default), $s_cta_desc_default);
+
+$ai_ui_strings = function_exists('allscented_ai_ui_strings') ? allscented_ai_ui_strings() : array();
+$ai_placeholder = isset($ai_ui_strings['placeholder']) ? $ai_ui_strings['placeholder'] : 'Type a message…';
+$ai_send_label  = isset($ai_ui_strings['send']) ? $ai_ui_strings['send'] : 'Send';
+$ai_restart_label = isset($ai_ui_strings['restart']) ? $ai_ui_strings['restart'] : 'Start over';
 
 // ===== 数字人头像 & 对话/案例头像（v1.4.2 新增，可后台修改）=====
 $g1_avatar = allscented_image_url('allscented_ai_g1_avatar', '');
@@ -96,7 +107,7 @@ $ai_engine_defaults = array(
         'role'    => 'Clinical Aromatherapist · Intake',
         'icon'    => 'spa',
         'avatar'  => $g1_avatar,
-        'greeting' => "Hi, I'm Luná. No formalities here — let's just begin wherever you are. Think of this as a gentle chat over tea: a few easy questions, no right or wrong answers, and together we'll find the scent that truly feels like you.",
+        'greeting' => "I'm Luná. Scent tends to arrive before words do, so we can take this slowly.\n\nIs there a smell in this room right now — anything at all, even faint?",
         'safety_note' => 'For general wellness use only — please consult a professional if you have specific health concerns.',
         'summary_template' => 'Your synthesis reads {state} energy that peaks {time}. You are craving {craving}, delivered as {format}, with {sensitivity} as your boundary. I am narrowing the shortlist toward a scent ritual that supports your nervous system rather than overpowering it.',
         'why_lines' => array(
@@ -174,7 +185,7 @@ $ai_engine_defaults = array(
         'role'    => 'Tarot & Symbolic Scent Reader · Reflection',
         'icon'    => 'auto_awesome',
         'avatar'  => $g2_avatar,
-        'greeting' => "I'm Echo. I read the symbols you're drawn to, and translate them into scent. A quick note before we begin: the cards don't predict — they reflect. Choose what resonates, and we'll find the fragrance that matches your archetype.",
+        'greeting' => "I'm Echo. A card is only a mirror — so what's the question you actually want to ask right now?",
         'safety_note' => 'The cards reflect, not predict — treat the reading as a symbolic mirror for your own choices.',
         'summary_template' => 'Your reading begins at {card}, moves through {element}, and circles back to the {symbol} symbol. In this {cycle}, you are asking for {delivery}. I am translating that constellation into a scent signature that mirrors the symbolism without inventing a fixed future.',
         'why_lines' => array(
@@ -260,7 +271,7 @@ $ai_engine_defaults = array(
         'role'    => 'Commercial Scent Branding Consultant · Intake',
         'icon'    => 'business_center',
         'avatar'  => $g3_avatar,
-        'greeting' => "I'm Sage. I design scent identities for commercial spaces. To recommend the right system, I need five quick answers: your space, its personality, the feeling you're engineering, your constraints, and the scope. Let's start.",
+        'greeting' => "I'm Sage. Let's start with the room — what kind of space is it, and who walks into it first?",
         'safety_note' => '',
         'summary_template' => 'For a {space} with a {personality} personality, you are engineering a {feeling} arrival. Given the {constraint} constraint and {scope} scope, the strategy should favor repeatable, measurable scent delivery over a one-off product.',
         'why_lines' => array(
@@ -340,7 +351,8 @@ function allscented_ai_parse_acf_persona($row, $fallback) {
         return $fallback;
     }
     $persona = $fallback;
-    $text_fields = array('name', 'role', 'greeting', 'safety_note', 'summary_template', 'closing');
+    // The opening line is fixed for v1.11.0 so the LLM and fallback paths match.
+    $text_fields = array('name', 'role', 'safety_note', 'summary_template', 'closing');
     foreach ($text_fields as $field) {
         $key = 'ai_conv_persona_' . $field;
         if (!empty($row[$key])) {
@@ -460,41 +472,69 @@ if (function_exists('get_field')) {
 // ===== WooCommerce product catalog =====
 $ai_products = array();
 if (class_exists('WooCommerce')) {
-    $ai_product_query = new WP_Query(array(
-        'post_type'      => 'product',
-        'post_status'    => 'publish',
-        'posts_per_page' => -1,
-        'orderby'        => 'menu_order date',
-        'order'          => 'ASC',
-    ));
-    foreach ($ai_product_query->posts as $ai_p) {
-        $cat_terms = wp_get_post_terms($ai_p->ID, 'product_cat', array('fields' => 'slugs'));
-        $cat = 'home';
-        if (in_array('personal', $cat_terms, true)) {
-            $cat = 'personal';
-        } elseif (in_array('home', $cat_terms, true)) {
-            $cat = 'home';
-        } elseif (in_array('commercial', $cat_terms, true)) {
-            $cat = 'commercial';
+    $ai_products_cache_key = class_exists('AllScented_AI_Rest')
+        ? AllScented_AI_Rest::products_cache_key()
+        : 'allscented_ai_products_v1';
+    $ai_products_cached = get_transient($ai_products_cache_key);
+
+    if (is_array($ai_products_cached)) {
+        $ai_products = $ai_products_cached;
+    } else {
+        $ai_product_query = new WP_Query(array(
+            'post_type'      => 'product',
+            'post_status'    => 'publish',
+            'posts_per_page' => -1,
+            'orderby'        => 'menu_order date',
+            'order'          => 'ASC',
+            'fields'         => 'ids',
+        ));
+        $ai_product_ids = array_map('intval', (array) $ai_product_query->posts);
+        if ($ai_product_ids) {
+            _prime_post_caches($ai_product_ids, false, true);
+            $ai_term_map = array();
+            $ai_cat_terms = wp_get_object_terms($ai_product_ids, 'product_cat', array('fields' => 'all_with_object_id'));
+            if (!is_wp_error($ai_cat_terms)) {
+                foreach ($ai_cat_terms as $ai_cat_term) {
+                    $ai_term_map[(int) $ai_cat_term->object_id][] = $ai_cat_term->slug;
+                }
+            }
+            foreach ($ai_product_ids as $ai_p_id) {
+                $ai_p = get_post($ai_p_id);
+                if (!$ai_p) {
+                    continue;
+                }
+                $cat_terms = isset($ai_term_map[$ai_p->ID]) ? $ai_term_map[$ai_p->ID] : array();
+                $cat = 'home';
+                if (in_array('personal', $cat_terms, true)) {
+                    $cat = 'personal';
+                } elseif (in_array('home', $cat_terms, true)) {
+                    $cat = 'home';
+                } elseif (in_array('commercial', $cat_terms, true)) {
+                    $cat = 'commercial';
+                }
+                $price_raw = get_post_meta($ai_p->ID, '_regular_price', true);
+                $price = '';
+                if ($price_raw !== '' && $price_raw !== false && $price_raw !== null) {
+                    $price = '$' . number_format((float) $price_raw, 2);
+                }
+                $img_id = get_post_thumbnail_id($ai_p->ID);
+                $img = $img_id ? wp_get_attachment_image_url($img_id, 'medium') : '';
+                $ai_products[] = array(
+                    'id'         => (int) $ai_p->ID,
+                    'name'       => $ai_p->post_title,
+                    'slug'       => $ai_p->post_name,
+                    'excerpt'    => $ai_p->post_excerpt,
+                    'price'      => $price,
+                    'img'        => $img,
+                    'link'       => get_permalink($ai_p->ID),
+                    'categories' => $cat_terms,
+                    'cat'        => $cat,
+                );
+            }
+            if (!empty($ai_products)) {
+                set_transient($ai_products_cache_key, $ai_products, 600);
+            }
         }
-        $price_raw = get_post_meta($ai_p->ID, '_regular_price', true);
-        $price = '';
-        if ($price_raw !== '' && $price_raw !== false && $price_raw !== null) {
-            $price = '$' . number_format((float) $price_raw, 2);
-        }
-        $img_id = get_post_thumbnail_id($ai_p->ID);
-        $img = $img_id ? wp_get_attachment_image_url($img_id, 'medium') : '';
-        $ai_products[] = array(
-            'id'         => (int) $ai_p->ID,
-            'name'       => $ai_p->post_title,
-            'slug'       => $ai_p->post_name,
-            'excerpt'    => $ai_p->post_excerpt,
-            'price'      => $price,
-            'img'        => $img,
-            'link'       => get_permalink($ai_p->ID),
-            'categories' => $cat_terms,
-            'cat'        => $cat,
-        );
     }
 }
 
@@ -519,6 +559,9 @@ if (!$ai_affiliates_json) {
             <h1 class="font-headline-xl text-headline-xl" style="margin-bottom:6px"><?php echo esc_html($s_title); ?></h1>
             <p class="font-body-lg text-on-surface-variant" style="font-size:14px"><?php echo esc_html($s_desc); ?></p>
         </div>
+        <noscript>
+            <p class="font-body-md text-on-surface-variant" style="margin-top:16px;text-align:center">The live advisor needs JavaScript. You can still browse the collection below.</p>
+        </noscript>
     </section>
 
     <section class="px-margin-desktop container-max" style="padding-bottom:36px">
@@ -600,7 +643,7 @@ if (!$ai_affiliates_json) {
         </div>
     </section>
 
-    <section id="ai-chat-section" class="px-margin-desktop container-max" style="display:none;padding-bottom:40px;scroll-margin-top:24px" aria-label="AI conversation">
+    <section id="ai-chat-section" class="px-margin-desktop container-max" style="display:none;padding-bottom:40px;scroll-margin-top:24px" aria-label="AI conversation" data-rate-limited="<?php echo esc_attr(__('Too many attempts, switching to guided mode for now.', 'allscented')); ?>" data-max-turns="<?php echo esc_attr((string) AllScented_AI_Config::max_rounds()); ?>" data-step-label="<?php echo esc_attr(__('Step %s', 'allscented')); ?>">
         <div id="ai-chat-shell" class="aura-glass ai-chat-shell">
             <div id="ai-chat-header" class="ai-chat-header">
                 <div id="ai-chat-avatar" class="ai-chat-avatar" aria-hidden="true"></div>
@@ -612,6 +655,17 @@ if (!$ai_affiliates_json) {
             </div>
             <div id="ai-chat-bubbles" class="ai-chat-bubbles" role="log" aria-live="polite" aria-label="AI Synthesis conversation"></div>
             <div id="ai-chat-options" class="ai-chat-options" aria-label="Conversation options"></div>
+            <div id="ai-chat-composer" class="ai-chat-composer" hidden>
+                <div class="ai-chat-composer-row">
+                    <label class="sr-only" for="ai-chat-input">Message to your scent advisor</label>
+                    <textarea id="ai-chat-input" class="ai-chat-input" rows="1" maxlength="1000" placeholder="<?php echo esc_attr($ai_placeholder); ?>"></textarea>
+                    <button type="button" id="ai-chat-send" class="ai-chat-send"><?php echo esc_html($ai_send_label); ?></button>
+                </div>
+                <div class="ai-chat-composer-meta">
+                    <button type="button" id="ai-chat-restart" class="ai-chat-restart"><?php echo esc_html($ai_restart_label); ?></button>
+                    <span id="ai-chat-status" class="ai-chat-status" role="status" aria-live="polite"></span>
+                </div>
+            </div>
         </div>
     </section>
 

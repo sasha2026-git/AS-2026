@@ -405,7 +405,7 @@ var AIChatEngine = (function () {
         products: [],
         affiliates: [],
         round: 0,
-        maxRounds: 5,
+        maxRounds: 0,
         answers: [],
         slotValues: {},
         busy: false
@@ -497,11 +497,26 @@ var AIChatEngine = (function () {
         }).filter(Boolean);
     }
 
+    function readMaxTurns() {
+        var section = els.section || byId('ai-chat-section');
+        var value = section ? parseInt(section.getAttribute('data-max-turns'), 10) : NaN;
+        return isNaN(value) || value < 1 ? 5 : value;
+    }
+
+    function uiString(key, fallback) {
+        var advisor = window.allscentedAdvisor;
+        var text = advisor && advisor.strings ? advisor.strings[key] : '';
+        return text ? String(text) : fallback;
+    }
+
     function renderProgress() {
         if (!els.progress) return;
-        var label = state.round < state.maxRounds
-            ? 'Round ' + (state.round + 1) + '/' + state.maxRounds
-            : 'SYNTHESIS READY';
+        var label = 'SYNTHESIS READY';
+        if (state.round < state.maxRounds) {
+            var pattern = uiString('step_label', 'Step %s');
+            var step = state.round + 1;
+            label = pattern.indexOf('%s') !== -1 ? pattern.replace('%s', step) : pattern + ' ' + step;
+        }
         els.progress.textContent = label;
         els.progress.setAttribute('aria-label', label);
     }
@@ -535,15 +550,25 @@ var AIChatEngine = (function () {
 
     function addAiMessage(text, knowledge, animate) {
         return new Promise(function (resolve) {
+            var isAnimated = !!(animate && text);
             var row = createEl('div', 'ai-chat-row ai-chat-row-ai');
             var bubble = createEl('div', 'ai-chat-bubble ai-chat-bubble-ai');
             var body = createEl('div', 'ai-chat-bubble-text');
+            if (isAnimated) {
+                bubble.setAttribute('aria-live', 'off');
+                bubble.setAttribute('aria-busy', 'true');
+            }
             bubble.appendChild(body);
             row.appendChild(bubble);
             els.bubbles.appendChild(row);
             scrollToBottom();
 
             function finish() {
+                if (isAnimated) {
+                    body.textContent = text;
+                    bubble.removeAttribute('aria-live');
+                    bubble.removeAttribute('aria-busy');
+                }
                 if (knowledge) {
                     var card = createEl('div', 'ai-knowledge-card');
                     var label = createEl('span', 'ai-knowledge-label', 'PROFESSIONAL NOTE');
@@ -668,34 +693,12 @@ var AIChatEngine = (function () {
         });
     }
 
-    function matchedKeywords() {
-        var selected = state.answers.map(function (answer) {
-            return (answer.label + ' ' + answer.key).toLowerCase();
-        }).join(' ');
-        var found = [];
-        (state.config.mappings || []).forEach(function (mapping) {
-            toArray(mapping.keywords).forEach(function (keyword) {
-                var kw = String(keyword).toLowerCase();
-                if (kw && selected.indexOf(kw) !== -1 && found.indexOf(kw) === -1) {
-                    found.push(kw);
-                }
-            });
-        });
-        return found;
-    }
-
-    function computeSynthesis() {
-        var completeness = Math.min(state.answers.length, state.maxRounds) / state.maxRounds;
-        var matchCount = Math.min(matchedKeywords().length, 10);
-        var score = Math.round(82 + completeness * 8 + matchCount * 0.9);
-        return Math.min(98, Math.max(72, score));
-    }
-
     function fillTemplate(template) {
         var out = String(template || '');
         Object.keys(state.slotValues).forEach(function (key) {
             out = out.split('{' + key + '}').join(state.slotValues[key] || 'your selection');
         });
+        out = out.replace(/\{[^}]+\}/g, 'your selection');
         return out;
     }
 
@@ -851,12 +854,22 @@ var AIChatEngine = (function () {
         if (affiliate.price) body.appendChild(createEl('span', 'ai-affiliate-price', affiliate.price));
         if (affiliate.note) body.appendChild(createEl('p', 'ai-affiliate-note', affiliate.note));
         var link = createEl('a', 'ai-affiliate-link', 'View on Amazon →');
-        link.href = affiliate.url || '#';
+        link.href = safeAffiliateHref(affiliate.url) || '#';
         link.target = '_blank';
         link.rel = 'noopener nofollow';
         body.appendChild(link);
         card.appendChild(body);
         return card;
+    }
+
+    function safeAffiliateHref(value) {
+        if (!value || typeof value !== 'string') return '';
+        try {
+            var url = new URL(value, window.location.origin);
+            return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+        } catch (err) {
+            return '';
+        }
     }
 
     function buildAffiliateSection(affiliates) {
@@ -888,7 +901,7 @@ var AIChatEngine = (function () {
         var card = createEl('div', 'ai-summary-inner');
         var top = createEl('div', 'ai-summary-top');
         top.appendChild(createEl('span', 'ai-summary-eyebrow', 'YOUR PERSONALIZED SYNTHESIS'));
-        top.appendChild(createEl('div', 'ai-summary-pct', computeSynthesis() + '% SYNTHESIS'));
+        top.appendChild(createEl('div', 'ai-summary-pct', 'Example match'));
         top.appendChild(createEl('h2', 'ai-summary-title', state.config.name));
         card.appendChild(top);
 
@@ -925,30 +938,60 @@ var AIChatEngine = (function () {
         }
     }
 
-    function init(personaId) {
+    function renderGuidedBadge() {
+        if (!els.bubbles) return;
+        var previous = byId('ai-guided-badge');
+        if (previous && previous.parentNode) previous.parentNode.removeChild(previous);
+        var advisor = window.allscentedAdvisor;
+        var text = advisor && advisor.strings && advisor.strings.guided_badge
+            ? advisor.strings.guided_badge
+            : 'Guided demo — not live AI';
+        var badge = createEl('div', 'ai-chat-bubble ai-chat-bubble-ai ai-guided-badge', text);
+        badge.id = 'ai-guided-badge';
+        badge.setAttribute('role', 'note');
+        els.bubbles.insertBefore(badge, els.bubbles.firstChild);
+    }
+
+    function init(personaId, options) {
+        if (state.busy) return;
         loadData();
         if (!cached.defaults[personaId]) return;
         if (!els.bubbles) bind();
         if (!els.bubbles) return;
 
+        var preserveBubbles = !!(options && options.preserveBubbles);
+        var config = cached.defaults[personaId];
+        var rounds = config && Array.isArray(config.rounds) ? config.rounds : [];
+        var resume = preserveBubbles && !!(els.bubbles && els.bubbles.querySelector('.ai-chat-row-user'));
+
         state = {
             personaId: personaId,
-            config: cached.defaults[personaId],
+            config: config,
             products: cached.products,
             affiliates: cached.affiliates,
             round: 0,
-            maxRounds: 5,
+            maxRounds: Math.min(readMaxTurns(), rounds.length),
             answers: [],
             slotValues: {},
             busy: false
         };
 
-        els.bubbles.innerHTML = '';
+        if (!preserveBubbles) els.bubbles.innerHTML = '';
         clearOptions();
         els.summaryCard.innerHTML = '';
         els.summarySection.style.display = 'none';
         els.section.style.display = 'block';
         setHeader();
+        renderGuidedBadge();
+        if (resume) {
+            state.busy = false;
+            if (els.progress) {
+                els.progress.textContent = '';
+                els.progress.setAttribute('aria-label', '');
+            }
+            renderSummary();
+            return;
+        }
         renderProgress();
         scrollToChat();
         renderGreeting();
@@ -961,7 +1004,7 @@ var AIChatEngine = (function () {
             products: [],
             affiliates: [],
             round: 0,
-            maxRounds: 5,
+            maxRounds: 0,
             answers: [],
             slotValues: {},
             busy: false
@@ -985,8 +1028,8 @@ var AIChatEngine = (function () {
     };
 })();
 
-window.startChat = function (personaId) {
-    AIChatEngine.init(personaId);
+window.startChat = function (personaId, options) {
+    AIChatEngine.init(personaId, options);
 };
 
 window.resetChat = function () {
