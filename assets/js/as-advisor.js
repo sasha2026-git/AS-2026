@@ -17,6 +17,8 @@
     var originalStart = window.startChat;
     var originalReset = window.resetChat;
     var SESSION_REUSE_MS = 25 * 60 * 1000;
+    var REQUEST_TIMEOUT_MS = 60000;
+    var EARLY_LABEL = 'That\'s enough — show me recommendations';
     var els = {};
     var state = {
         persona: null,
@@ -627,7 +629,7 @@
             timer = setTimeout(function () {
                 timedOut = true;
                 controller.abort();
-            }, 30000);
+            }, REQUEST_TIMEOUT_MS);
         }
 
         var options = {
@@ -1188,7 +1190,7 @@
             if (!option || !option.label) {
                 return;
             }
-            if (option.label === 'That\'s enough — show me recommendations') {
+            if (option.label === EARLY_LABEL) {
                 hasEarly = true;
             }
             var button = document.createElement('button');
@@ -1205,7 +1207,7 @@
             var early = document.createElement('button');
             early.type = 'button';
             early.className = 'ai-chat-option as-advisor-early-option';
-            early.textContent = 'That\'s enough — show me recommendations';
+            early.textContent = EARLY_LABEL;
             early.addEventListener('click', function () {
                 sendMessage(early.textContent);
             });
@@ -1213,18 +1215,13 @@
         }
     }
 
-    function renderProducts(products, externalProducts) {
-        if (!els.bubbles) {
-            return;
-        }
+    function buildProductCards(products, externalProducts) {
         var internal = Array.isArray(products) ? products : [];
         var external = Array.isArray(externalProducts) ? externalProducts : [];
         if (!internal.length && !external.length) {
-            return;
+            return null;
         }
 
-        var row = document.createElement('div');
-        row.className = 'ai-chat-row ai-chat-row-ai';
         var wrap = document.createElement('div');
         wrap.className = 'as-advisor-products';
 
@@ -1252,6 +1249,19 @@
             wrap.appendChild(externalGrid);
         }
 
+        return wrap;
+    }
+
+    function renderProducts(products, externalProducts) {
+        if (!els.bubbles) {
+            return;
+        }
+        var wrap = buildProductCards(products, externalProducts);
+        if (!wrap) {
+            return;
+        }
+        var row = document.createElement('div');
+        row.className = 'ai-chat-row ai-chat-row-ai';
         row.appendChild(wrap);
         els.bubbles.appendChild(row);
         scrollBottom();
@@ -1597,6 +1607,12 @@
             hex.slice(6, 8).join('') + '-' + hex.slice(8, 10).join('') + '-' +
             hex.slice(10, 16).join('');
     }
+
+    window.AllScentedAdvisorCards = {
+        build: buildProductCards,
+        render: renderProducts,
+        earlyLabel: EARLY_LABEL
+    };
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', install);

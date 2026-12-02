@@ -550,6 +550,11 @@ $ai_affiliates_json = wp_json_encode($ai_affiliates, JSON_HEX_TAG | JSON_HEX_AMP
 if (!$ai_affiliates_json) {
     $ai_affiliates_json = '[]';
 }
+$ai_external_catalog = class_exists('AllScented_AI_Upstream') ? AllScented_AI_Upstream::external_catalog() : array();
+$ai_external_json = wp_json_encode($ai_external_catalog, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+if (!$ai_external_json) {
+    $ai_external_json = '[]';
+}
 ?>
 
 <div id="page-ai-synthesis">
@@ -764,6 +769,7 @@ if (!$ai_affiliates_json) {
 <script id="ai-engine-defaults" type="application/json"><?php echo $ai_engine_json; ?></script>
 <script id="ai-wc-products" type="application/json"><?php echo $ai_products_json; ?></script>
 <script id="ai-affiliates" type="application/json"><?php echo $ai_affiliates_json; ?></script>
+<script id="ai-external-catalog" type="application/json"><?php echo $ai_external_json; ?></script>
 <script>
 (function () {
     var persona = new URLSearchParams(window.location.search).get('persona');

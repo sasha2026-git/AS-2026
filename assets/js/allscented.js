@@ -399,11 +399,14 @@
 var AIChatEngine = (function () {
     'use strict';
 
+    var EARLY_LABEL = 'That\'s enough — show me recommendations';
+
     var state = {
         personaId: null,
         config: null,
         products: [],
         affiliates: [],
+        externalCatalog: [],
         round: 0,
         maxRounds: 0,
         answers: [],
@@ -433,6 +436,7 @@ var AIChatEngine = (function () {
         cached.defaults = readJson('ai-engine-defaults') || {};
         cached.products = readJson('ai-wc-products') || [];
         cached.affiliates = readJson('ai-affiliates') || [];
+        cached.externalCatalog = readJson('ai-external-catalog') || [];
         cached.ready = true;
     }
 
@@ -617,6 +621,22 @@ var AIChatEngine = (function () {
             });
             els.options.appendChild(button);
         });
+        if (state.round >= 1 && !state.busy) {
+            var early = document.createElement('button');
+            early.type = 'button';
+            early.className = 'ai-chat-option as-advisor-early-option';
+            early.textContent = EARLY_LABEL;
+            early.addEventListener('click', requestEarlyRecommendations);
+            els.options.appendChild(early);
+        }
+    }
+
+    function requestEarlyRecommendations() {
+        if (state.busy || !state.config) return;
+        state.busy = true;
+        clearOptions();
+        renderUser(EARLY_LABEL);
+        endConversation();
     }
 
     function renderGreeting() {
@@ -786,15 +806,130 @@ var AIChatEngine = (function () {
         });
     }
 
-    function recommendAffiliates(products) {
-        var siteNames = products.map(function (product) {
+    function normalizeInternalCard(product) {
+        return Object.assign({}, product, {
+            image: product.image || product.img || '',
+            notes: Array.isArray(product.notes) ? product.notes : (product.categories || []),
+            category: product.category || product.categories || [],
+            reason: product.reason || state.config.fallback_reason || 'Best available match for your persona.'
+        });
+    }
+
+    function selectedText() {
+        return state.answers.map(function (answer) {
+            return (answer.label + ' ' + answer.key);
+        }).join(' ').toLowerCase();
+    }
+
+    function lastAnswerLabel() {
+        if (!state.answers.length) return 'your choices';
+        var text = String(state.answers[state.answers.length - 1].label || '').replace(/\s+/g, ' ').trim();
+        if (text.length > 64) {
+            text = text.slice(0, 64).replace(/\s+\S*$/, '');
+        }
+        return text || 'your choices';
+    }
+
+    function firstMatched(values, selected) {
+        for (var i = 0; i < values.length; i++) {
+            var value = String(values[i] || '').toLowerCase();
+            if (value && selected.indexOf(value) !== -1) return value;
+        }
+        return '';
+    }
+
+    function externalReason(item, selected, cue) {
+        var note = firstMatched(Array.isArray(item.notes) ? item.notes : [], selected);
+        var tag = firstMatched(Array.isArray(item.tags) ? item.tags : [], selected);
+        if (note && tag) return 'Its ' + note + ' note fits the ' + tag + ' direction from your ' + cue + ' choice.';
+        if (note) return 'Its ' + note + ' note echoes your ' + cue + ' choice.';
+        if (tag) return 'Chosen for ' + tag + ' moments, matching your ' + cue + ' choice.';
+        var category = Array.isArray(item.category) && item.category.length ? item.category[0] : 'scent';
+        return 'A ' + category + ' partner pick that rounds out your ' + cue + ' brief.';
+    }
+
+    function catalogToExternalCard(item, selected, cue) {
+        var affiliate = item.affiliate_url || '';
+        return {
+            id: item.id || '',
+            type: 'external',
+            source: 'external',
+            brand: item.brand || 'Amazon',
+            name: item.name || '',
+            retailer: item.retailer || 'Amazon',
+            link: affiliate || item.url || '',
+            url: item.url || '',
+            affiliate_url: affiliate,
+            brand_color: item.brand_color || '#1c1c1c',
+            category: Array.isArray(item.category) ? item.category : [],
+            notes: Array.isArray(item.notes) ? item.notes : [],
+            tags: Array.isArray(item.tags) ? item.tags : [],
+            reason: externalReason(item, selected, cue),
+            quote: cue === 'your choices' ? '' : cue
+        };
+    }
+
+    function affiliateToExternalCard(affiliate, cue) {
+        return {
+            id: 'affiliate-' + productKey(affiliate),
+            type: 'external',
+            source: 'affiliate',
+            brand: 'Amazon',
+            name: affiliate.name || 'Amazon pick',
+            retailer: 'Amazon',
+            link: affiliate.url || '',
+            url: affiliate.url || '',
+            affiliate_url: affiliate.url || '',
+            brand_color: '#1c1c1c',
+            category: [],
+            notes: [],
+            tags: [],
+            reason: affiliate.note || 'A partner pick chosen to complement your ' + cue + ' brief.',
+            quote: cue === 'your choices' ? '' : cue
+        };
+    }
+
+    function recommendExternal(products) {
+        var selected = selectedText();
+        var cue = lastAnswerLabel();
+        var internalNames = products.map(function (product) {
             return String(product.name || '').toLowerCase();
         });
+        var catalog = Array.isArray(state.externalCatalog) ? state.externalCatalog : [];
+        if (catalog.length) {
+            var scored = catalog.map(function (item, index) {
+                var score = 0;
+                (item.notes || []).forEach(function (note) {
+                    if (String(note).toLowerCase() && selected.indexOf(String(note).toLowerCase()) !== -1) score += 7;
+                });
+                (item.tags || []).forEach(function (tag) {
+                    if (String(tag).toLowerCase() && selected.indexOf(String(tag).toLowerCase()) !== -1) score += 5;
+                });
+                (item.category || []).forEach(function (category) {
+                    if (String(category).toLowerCase() && selected.indexOf(String(category).toLowerCase()) !== -1) score += 2;
+                });
+                return { item: item, score: score, order: index };
+            }).filter(function (row) {
+                return internalNames.indexOf(String(row.item.name || '').toLowerCase()) === -1;
+            }).sort(function (a, b) {
+                if (a.score === b.score) return a.order - b.order;
+                return b.score - a.score;
+            });
+            return scored.slice(0, Math.min(4, scored.length)).map(function (row) {
+                return catalogToExternalCard(row.item, selected, cue);
+            });
+        }
         return (state.affiliates || []).filter(function (affiliate) {
             if (!affiliate || (!affiliate.name && !affiliate.url)) return false;
             var name = String(affiliate.name || '').toLowerCase();
-            return name === '' || siteNames.indexOf(name) === -1;
-        }).slice(0, 2);
+            return name === '' || internalNames.indexOf(name) === -1;
+        }).slice(0, 5).map(function (affiliate) {
+            return affiliateToExternalCard(affiliate, cue);
+        });
+    }
+
+    function recommendAffiliates(products) {
+        return recommendExternal(products);
     }
 
     function buildProductCard(product) {
@@ -896,8 +1031,8 @@ var AIChatEngine = (function () {
         els.summaryCard.innerHTML = '';
         els.summarySection.style.display = 'block';
 
-        var products = recommendProducts();
-        var affiliates = recommendAffiliates(products);
+        var products = recommendProducts().map(normalizeInternalCard);
+        var external = recommendExternal(products);
         var card = createEl('div', 'ai-summary-inner');
         var top = createEl('div', 'ai-summary-top');
         top.appendChild(createEl('span', 'ai-summary-eyebrow', 'YOUR PERSONALIZED SYNTHESIS'));
@@ -920,8 +1055,26 @@ var AIChatEngine = (function () {
             card.appendChild(createEl('p', 'ai-safety-note', state.config.safety_note));
         }
 
-        card.appendChild(buildProductSection(products));
-        card.appendChild(buildAffiliateSection(affiliates));
+        var cardsApi = window.AllScentedAdvisorCards;
+        if (cardsApi && typeof cardsApi.build === 'function') {
+            var cardWrap = cardsApi.build(products, external);
+            if (cardWrap) {
+                var cardSection = createEl('div', 'ai-summary-recommendations');
+                cardSection.appendChild(cardWrap);
+                card.appendChild(cardSection);
+            }
+        } else {
+            card.appendChild(buildProductSection(products));
+            card.appendChild(buildAffiliateSection(external.map(function (item) {
+                return {
+                    name: item.name,
+                    image: '',
+                    price: '',
+                    note: item.reason,
+                    url: item.affiliate_url || item.url
+                };
+            })));
+        }
 
         var actions = createEl('div', 'ai-summary-actions');
         var restart = createEl('button', 'ai-start-over', 'Start Over');
@@ -969,6 +1122,7 @@ var AIChatEngine = (function () {
             config: config,
             products: cached.products,
             affiliates: cached.affiliates,
+            externalCatalog: cached.externalCatalog,
             round: 0,
             maxRounds: Math.min(readMaxTurns(), rounds.length),
             answers: [],
@@ -1003,6 +1157,7 @@ var AIChatEngine = (function () {
             config: null,
             products: [],
             affiliates: [],
+            externalCatalog: [],
             round: 0,
             maxRounds: 0,
             answers: [],
