@@ -22,6 +22,21 @@ $allscented_update_checker = PucFactory::buildUpdateChecker(
     'allscented'
 );
 
+// PUC v5p7 defaults releaseAssetsEnabled to false, which makes the updater
+// download the GitHub zipball. That zipball extracts to a versioned folder and
+// breaks in-place theme updates. Prefer the tagged Release asset when present.
+// Guarded for older/newer PUC versions so a signature change cannot white-screen.
+try {
+    if (method_exists($allscented_update_checker, 'getVcsApi')) {
+        $allscented_vcs = $allscented_update_checker->getVcsApi();
+        if ($allscented_vcs && method_exists($allscented_vcs, 'enableReleaseAssets')) {
+            $allscented_vcs->enableReleaseAssets();
+        }
+    }
+} catch (\Throwable $allscented_puc_error) {
+    // Fail open: the updater still loads without release-asset support.
+}
+
 // ============================================
 // AI Advisor stack (server-side only)
 // ============================================

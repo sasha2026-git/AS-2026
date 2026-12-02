@@ -247,15 +247,26 @@ final class AllScented_AI_Rest {
         }
 
         if ((int) $sess->turn_count >= AllScented_AI_Config::max_rounds()) {
+            $whitelist = AllScented_AI_Upstream::product_whitelist();
+            $cards     = AllScented_AI_Upstream::recommendations_for_done(
+                (string) $sess->persona,
+                self::history($uuid),
+                '',
+                $whitelist
+            );
             return self::json(array(
-                'fallback'    => false,
-                'code'        => 'turn_limit',
-                'reply'       => AllScented_AI_Config::neutral_closing(),
-                'options'     => array(),
-                'products'    => array(),
-                'done'        => true,
-                'safety_flag' => 'none',
-                'rounds_left' => 0,
+                'fallback'         => false,
+                'code'             => 'turn_limit',
+                'reply'            => AllScented_AI_Config::neutral_closing(),
+                'options'          => array(),
+                'product_ids'      => array_map(function ($product) {
+                    return (int) $product['id'];
+                }, $cards['products']),
+                'products'         => $cards['products'],
+                'external_products' => $cards['external_products'],
+                'done'             => true,
+                'safety_flag'      => 'none',
+                'rounds_left'      => 0,
             ), 200);
         }
 
@@ -277,6 +288,12 @@ final class AllScented_AI_Rest {
                 'reply'    => 'Could you put that in a few words for me?',
             ), 400);
         }
+        $early_recommendation = AllScented_AI_Upstream::is_recommendation_request($message);
+        $turn_number          = (int) $sess->turn_count + 1;
+        $recommendation_turn  = $turn_number >= AllScented_AI_Upstream::recommendation_turn_limit();
+        $must_recommend       = $early_recommendation || $recommendation_turn;
+
+        $history = self::history($uuid);
 
         $reserved = AllScented_AI_Ledger::reserve(
             $uuid,
@@ -285,24 +302,34 @@ final class AllScented_AI_Rest {
             AllScented_AI_Config::reserve_micros()
         );
         if (is_wp_error($reserved)) {
+            $whitelist = AllScented_AI_Upstream::product_whitelist();
+            $cards     = AllScented_AI_Upstream::recommendations_for_done(
+                (string) $sess->persona,
+                $history,
+                $message,
+                $whitelist
+            );
             return self::json(array(
-                'fallback'    => true,
-                'code'        => 'budget_exhausted',
-                'reply'       => AllScented_AI_Config::neutral_closing(),
-                'options'     => array(),
-                'products'    => array(),
-                'done'        => true,
-                'safety_flag' => 'none',
-                'rounds_left' => max(0, AllScented_AI_Config::max_rounds() - (int) $sess->turn_count),
+                'fallback'          => true,
+                'code'              => 'budget_exhausted',
+                'reply'             => AllScented_AI_Config::neutral_closing(),
+                'options'           => array(),
+                'product_ids'       => array_map(function ($product) {
+                    return (int) $product['id'];
+                }, $cards['products']),
+                'products'          => $cards['products'],
+                'external_products' => $cards['external_products'],
+                'done'              => true,
+                'safety_flag'       => 'none',
+                'rounds_left'       => max(0, AllScented_AI_Config::max_rounds() - (int) $sess->turn_count),
             ), 200);
         }
 
-        $history = self::history($uuid);
         $messages = AllScented_AI_Upstream::build_messages(
             (string) $sess->persona,
             $history,
             $message,
-            (int) $sess->turn_count + 1,
+            $turn_number,
             AllScented_AI_Config::max_rounds(),
             $tarot_card
         );
@@ -310,6 +337,29 @@ final class AllScented_AI_Rest {
 
         if (is_wp_error($result)) {
             AllScented_AI_Ledger::release($request_id);
+            if ($must_recommend) {
+                $whitelist = AllScented_AI_Upstream::product_whitelist();
+                $cards     = AllScented_AI_Upstream::recommendations_for_done(
+                    (string) $sess->persona,
+                    $history,
+                    $message,
+                    $whitelist
+                );
+                return self::json(array(
+                    'fallback'          => false,
+                    'code'              => 'ok',
+                    'reply'             => AllScented_AI_Config::neutral_unavailable(),
+                    'options'           => array(),
+                    'product_ids'       => array_map(function ($product) {
+                        return (int) $product['id'];
+                    }, $cards['products']),
+                    'products'          => $cards['products'],
+                    'external_products' => $cards['external_products'],
+                    'done'              => true,
+                    'safety_flag'       => 'none',
+                    'rounds_left'       => max(0, AllScented_AI_Config::max_rounds() - (int) $sess->turn_count),
+                ), 200);
+            }
             return self::json(array(
                 'fallback'    => true,
                 'code'        => 'advisor_unavailable',
@@ -364,6 +414,28 @@ final class AllScented_AI_Rest {
         if (is_wp_error($parsed)
             || ($expected_card_id !== '' && (string) ($parsed['card_id'] ?? '') !== $expected_card_id)) {
             AllScented_AI_Ledger::release($request_id);
+            if ($must_recommend) {
+                $cards = AllScented_AI_Upstream::recommendations_for_done(
+                    (string) $sess->persona,
+                    $history,
+                    $message,
+                    $whitelist
+                );
+                return self::json(array(
+                    'fallback'          => false,
+                    'code'              => 'ok',
+                    'reply'             => AllScented_AI_Config::neutral_unavailable(),
+                    'options'           => array(),
+                    'product_ids'       => array_map(function ($product) {
+                        return (int) $product['id'];
+                    }, $cards['products']),
+                    'products'          => $cards['products'],
+                    'external_products' => $cards['external_products'],
+                    'done'              => true,
+                    'safety_flag'       => 'none',
+                    'rounds_left'       => max(0, AllScented_AI_Config::max_rounds() - (int) $sess->turn_count),
+                ), 200);
+            }
             return self::json(array(
                 'fallback'    => true,
                 'code'        => 'advisor_unavailable',
@@ -382,16 +454,44 @@ final class AllScented_AI_Rest {
         }
         $rounds_left = max(0, AllScented_AI_Config::max_rounds() - ((int) $sess->turn_count + 1));
 
+        $is_done = !empty($parsed['done']) || $must_recommend || $rounds_left === 0;
+        $external_products = array();
+        if ($is_done) {
+            $cards = AllScented_AI_Upstream::recommendations_for_done(
+                (string) $sess->persona,
+                $history,
+                $message,
+                $whitelist,
+                (array) ($parsed['recommendations'] ?? array()),
+                (array) ($parsed['product_ids'] ?? array())
+            );
+            $products          = $cards['products'];
+            $external_products = $cards['external_products'];
+        } else {
+            $quote   = AllScented_AI_Upstream::quote_from_conversation($history, $message);
+            $user_text = AllScented_AI_Upstream::conversation_text($history, $message);
+            $products = AllScented_AI_Upstream::hydrate_products(
+                (array) $parsed['product_ids'],
+                $whitelist,
+                (array) ($parsed['recommendations'] ?? array()),
+                $quote,
+                $user_text
+            );
+        }
+
         $safe = array(
-            'fallback'    => false,
-            'code'        => 'ok',
-            'reply'       => (string) $parsed['reply'],
-            'options'     => array_slice((array) $parsed['options'], 0, 4),
-            'product_ids' => array_values(array_map('intval', (array) $parsed['product_ids'])),
-            'products'    => AllScented_AI_Upstream::hydrate_products((array) $parsed['product_ids'], $whitelist),
-            'done'        => !empty($parsed['done']) || $rounds_left === 0,
-            'safety_flag' => (string) $parsed['safety_flag'],
-            'rounds_left' => $rounds_left,
+            'fallback'          => false,
+            'code'              => 'ok',
+            'reply'             => (string) $parsed['reply'],
+            'options'           => $is_done ? array() : array_slice((array) $parsed['options'], 0, 4),
+            'product_ids'       => array_values(array_map(function ($product) {
+                return (int) $product['id'];
+            }, $products)),
+            'products'          => $products,
+            'external_products' => $external_products,
+            'done'              => $is_done,
+            'safety_flag'       => (string) $parsed['safety_flag'],
+            'rounds_left'       => $rounds_left,
         );
         if ($token_refresh !== '') {
             $safe['token'] = $token_refresh;

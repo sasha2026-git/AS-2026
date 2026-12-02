@@ -29,7 +29,8 @@
         controller: null,
         tarotTimer: 0,
         tarotRenderedId: '',
-        tarotDialog: null
+        tarotDialog: null,
+        round: 0
     };
 
     function byId(id) {
@@ -240,7 +241,20 @@
                     break;
                 }
                 seen[product.id] = true;
-                out.push({ id: product.id, name: product.name, link: product.link });
+                out.push({
+                    id: product.id,
+                    type: 'internal',
+                    source: 'internal',
+                    brand: 'AllScented',
+                    name: product.name,
+                    link: product.link,
+                    image: product.img || product.image || '',
+                    price: product.price || '',
+                    reason: product.reason || '',
+                    quote: product.quote || '',
+                    notes: Array.isArray(product.notes) ? product.notes : (product.categories || []),
+                    category: product.categories || []
+                });
                 break;
             }
         }
@@ -278,6 +292,12 @@
                 }
                 if (!Array.isArray(data.product_slugs) || !data.product_slugs.length) {
                     data.product_slugs = inner.product_slugs || data.product_slugs;
+                }
+                if (!Array.isArray(data.external_products) || !data.external_products.length) {
+                    data.external_products = inner.external_products || data.external_products;
+                }
+                if (data.done !== true && inner.done === true) {
+                    data.done = true;
                 }
                 data.reply = inner.reply;
             } else {
@@ -385,6 +405,9 @@
         state.persona = personaId;
         state.busy = true;
         state.fallback = false;
+        if (!reuseSession) {
+            state.round = 0;
+        }
         state.serial += 1;
         var serial = state.serial;
 
@@ -402,7 +425,7 @@
         setComposerEnabled(reuseSession);
 
         if (reuseSession) {
-            renderOptions(persona.options || [], false);
+            renderOptions(persona.options || [], false, state.round >= 1);
             if (personaId === 'echo' && state.session && state.session.tarot) {
                 renderTarot(state.session.tarot);
             } else {
@@ -559,14 +582,19 @@
                 if (data.reply) {
                     addAiMessage(data.reply);
                 }
-                if (Array.isArray(data.products) && data.products.length) {
-                    renderProducts(data.products);
+                state.round += 1;
+                var internalProducts = Array.isArray(data.products) ? data.products : [];
+                var externalProducts = Array.isArray(data.external_products) ? data.external_products : [];
+                if (internalProducts.length || externalProducts.length) {
+                    renderProducts(internalProducts, externalProducts);
                 }
                 var done = data.done === true || data.rounds_left === 0;
                 if (done) {
                     forgetSession();
+                    renderOptions([], false, false);
+                } else {
+                    renderOptions(data.options || [], false, state.round >= 1);
                 }
-                renderOptions(data.options || [], false);
                 if (done) {
                     disableComposer();
                 } else {
@@ -721,6 +749,7 @@
         state.serial += 1;
         state.busy = false;
         state.controller = null;
+        renderOptions([], false, false);
         if (els.composer) {
             els.composer.hidden = true;
             els.composer.style.display = 'none';
@@ -777,6 +806,18 @@
             } catch (err) {
                 state.tarotDialog.removeAttribute('open');
             }
+        }
+    }
+
+    function safeProductImageSrc(value) {
+        if (!value || typeof value !== 'string') {
+            return '';
+        }
+        try {
+            var url = new URL(value, window.location.origin);
+            return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+        } catch (err) {
+            return '';
         }
     }
 
@@ -1136,17 +1177,19 @@
         scrollBottom();
     }
 
-    function renderOptions(options, disabled) {
+    function renderOptions(options, disabled, showEarly) {
         if (!els.options) {
             return;
         }
         els.options.innerHTML = '';
-        if (!Array.isArray(options) || !options.length) {
-            return;
-        }
-        options.slice(0, 4).forEach(function (option) {
+        var list = Array.isArray(options) ? options.slice(0, 4) : [];
+        var hasEarly = false;
+        list.forEach(function (option) {
             if (!option || !option.label) {
                 return;
+            }
+            if (option.label === 'That\'s enough — show me recommendations') {
+                hasEarly = true;
             }
             var button = document.createElement('button');
             button.type = 'button';
@@ -1158,34 +1201,264 @@
             });
             els.options.appendChild(button);
         });
+        if (showEarly && !disabled && !hasEarly) {
+            var early = document.createElement('button');
+            early.type = 'button';
+            early.className = 'ai-chat-option as-advisor-early-option';
+            early.textContent = 'That\'s enough — show me recommendations';
+            early.addEventListener('click', function () {
+                sendMessage(early.textContent);
+            });
+            els.options.appendChild(early);
+        }
     }
 
-    function renderProducts(products) {
-        if (!els.bubbles || !Array.isArray(products) || !products.length) {
+    function renderProducts(products, externalProducts) {
+        if (!els.bubbles) {
             return;
         }
+        var internal = Array.isArray(products) ? products : [];
+        var external = Array.isArray(externalProducts) ? externalProducts : [];
+        if (!internal.length && !external.length) {
+            return;
+        }
+
         var row = document.createElement('div');
         row.className = 'ai-chat-row ai-chat-row-ai';
         var wrap = document.createElement('div');
         wrap.className = 'as-advisor-products';
-        products.slice(0, 3).forEach(function (product) {
-            if (!product || !product.name) {
-                return;
-            }
-            var href = safeHref(product.link);
-            var item = document.createElement(href ? 'a' : 'span');
-            item.className = 'as-advisor-product';
-            item.textContent = product.name;
-            if (href) {
-                item.href = href;
-                item.target = '_blank';
-                item.rel = 'noopener noreferrer';
-            }
-            wrap.appendChild(item);
-        });
+
+        if (internal.length) {
+            wrap.appendChild(cardsHeading('From AllScented'));
+            var internalGrid = document.createElement('div');
+            internalGrid.className = 'as-advisor-card-grid';
+            internal.slice(0, 3).forEach(function (product) {
+                if (product && product.name) {
+                    internalGrid.appendChild(internalCard(product));
+                }
+            });
+            wrap.appendChild(internalGrid);
+        }
+
+        if (external.length) {
+            wrap.appendChild(cardsHeading('Also matched on Amazon'));
+            var externalGrid = document.createElement('div');
+            externalGrid.className = 'as-advisor-card-grid as-advisor-card-grid-external';
+            external.slice(0, 5).forEach(function (product) {
+                if (product && product.name) {
+                    externalGrid.appendChild(externalCard(product));
+                }
+            });
+            wrap.appendChild(externalGrid);
+        }
+
         row.appendChild(wrap);
         els.bubbles.appendChild(row);
         scrollBottom();
+    }
+
+    function cardsHeading(text) {
+        var heading = document.createElement('span');
+        heading.className = 'as-advisor-cards-label';
+        heading.textContent = text;
+        return heading;
+    }
+
+    function internalCard(product) {
+        var href = safeHref(product.link);
+        var card = document.createElement(href ? 'a' : 'article');
+        card.className = 'as-advisor-card as-advisor-card-internal';
+        if (href) {
+            card.href = href;
+            card.target = '_blank';
+            card.rel = 'noopener noreferrer';
+        }
+
+        var media = document.createElement('div');
+        media.className = 'as-advisor-card-media';
+        var src = safeProductImageSrc(product.image || product.img);
+        if (src) {
+            var img = document.createElement('img');
+            img.src = src;
+            img.alt = String(product.name || '');
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.width = 320;
+            img.height = 320;
+            img.addEventListener('error', function () {
+                if (img.parentNode === media) {
+                    media.innerHTML = '';
+                    media.appendChild(cardPlaceholder(product.name));
+                }
+            });
+            media.appendChild(img);
+        } else {
+            media.appendChild(cardPlaceholder(product.name));
+        }
+        card.appendChild(media);
+
+        var body = document.createElement('div');
+        body.className = 'as-advisor-card-body';
+
+        var eyebrow = document.createElement('span');
+        eyebrow.className = 'as-advisor-card-eyebrow';
+        eyebrow.textContent = 'AllScented';
+        body.appendChild(eyebrow);
+
+        var name = document.createElement('h3');
+        name.className = 'as-advisor-card-name';
+        name.textContent = String(product.name);
+        body.appendChild(name);
+
+        var price = stringValue(product.price);
+        if (price) {
+            var priceLine = document.createElement('p');
+            priceLine.className = 'as-advisor-card-price';
+            priceLine.textContent = price;
+            body.appendChild(priceLine);
+        }
+
+        appendReason(body, product);
+        appendNotes(body, product);
+
+        if (href) {
+            var cta = document.createElement('span');
+            cta.className = 'as-advisor-card-cta';
+            cta.textContent = 'View product →';
+            body.appendChild(cta);
+        }
+        card.appendChild(body);
+        return card;
+    }
+
+    function externalCard(product) {
+        var affiliate = safeHref(product.affiliate_url);
+        var href = affiliate || safeHref(product.link) || safeHref(product.url);
+        var card = document.createElement(href ? 'a' : 'article');
+        card.className = 'as-advisor-card as-advisor-card-external';
+        if (href) {
+            card.href = href;
+            card.target = '_blank';
+            card.rel = 'noopener noreferrer nofollow';
+        }
+
+        var brand = stringValue(product.brand) || 'Partner';
+        var color = brandColor(product.brand_color);
+        var header = document.createElement('div');
+        header.className = 'as-advisor-external-brand' + (isLightColor(color) ? ' is-light' : '');
+        header.style.backgroundColor = color;
+        var wordmark = document.createElement('span');
+        wordmark.className = 'as-advisor-external-wordmark';
+        wordmark.textContent = brand;
+        header.appendChild(wordmark);
+        card.appendChild(header);
+
+        var body = document.createElement('div');
+        body.className = 'as-advisor-card-body';
+
+        var name = document.createElement('h3');
+        name.className = 'as-advisor-card-name';
+        name.textContent = String(product.name);
+        body.appendChild(name);
+
+        appendReason(body, product);
+        appendNotes(body, product);
+
+        var footer = document.createElement('div');
+        footer.className = 'as-advisor-card-footer';
+        if (!affiliate) {
+            var note = document.createElement('span');
+            note.className = 'as-advisor-affiliate-note';
+            note.textContent = 'Affiliate links coming soon';
+            footer.appendChild(note);
+        }
+        var badge = document.createElement('span');
+        badge.className = 'as-advisor-retailer-badge';
+        badge.textContent = 'Amazon';
+        footer.appendChild(badge);
+        body.appendChild(footer);
+
+        card.appendChild(body);
+        return card;
+    }
+
+    function appendReason(container, product) {
+        var reason = stringValue(product.reason);
+        var quote = stringValue(product.quote);
+        if (!reason && !quote) {
+            return;
+        }
+        var line = document.createElement('p');
+        line.className = 'as-advisor-card-reason';
+        if (quote) {
+            line.appendChild(document.createTextNode('Because you said "' + quote + '"'));
+        }
+        if (reason) {
+            if (quote) {
+                line.appendChild(document.createTextNode(' — '));
+            }
+            line.appendChild(document.createTextNode(reason));
+        }
+        container.appendChild(line);
+    }
+
+    function appendNotes(container, product) {
+        var source = Array.isArray(product.notes) && product.notes.length
+            ? product.notes
+            : (Array.isArray(product.tags) ? product.tags : product.category);
+        if (!Array.isArray(source) || !source.length) {
+            return;
+        }
+        var list = document.createElement('div');
+        list.className = 'as-advisor-card-notes';
+        var seen = {};
+        var count = 0;
+        for (var i = 0; i < source.length && count < 5; i++) {
+            var note = stringValue(source[i]);
+            var key = note.toLowerCase();
+            if (!note || seen[key]) {
+                continue;
+            }
+            seen[key] = true;
+            var chip = document.createElement('span');
+            chip.className = 'as-advisor-note-chip';
+            chip.textContent = note;
+            list.appendChild(chip);
+            count += 1;
+        }
+        if (count) {
+            container.appendChild(list);
+        }
+    }
+
+    function stringValue(value) {
+        return typeof value === 'string' ? value.replace(/^\s+|\s+$/g, '') : '';
+    }
+
+    function cardPlaceholder(name) {
+        var placeholder = document.createElement('span');
+        placeholder.className = 'as-advisor-card-placeholder';
+        placeholder.setAttribute('aria-hidden', 'true');
+        placeholder.textContent = productInitial(name);
+        return placeholder;
+    }
+
+    function productInitial(name) {
+        var text = stringValue(name);
+        return text ? text.charAt(0).toUpperCase() : 'A';
+    }
+
+    function brandColor(value) {
+        var text = stringValue(value);
+        return /^#[0-9a-f]{6}$/i.test(text) ? text : '#1c1c1c';
+    }
+
+    function isLightColor(hex) {
+        var value = hex.replace('#', '');
+        var r = parseInt(value.slice(0, 2), 16);
+        var g = parseInt(value.slice(2, 4), 16);
+        var b = parseInt(value.slice(4, 6), 16);
+        return (r * 299 + g * 587 + b * 114) / 1000 > 150;
     }
 
     function safeHref(value) {

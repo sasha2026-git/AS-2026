@@ -293,6 +293,7 @@ final class AllScented_AI_Upstream {
 
         $whitelist = self::product_whitelist();
         $system   .= "\n\n" . self::product_block($whitelist);
+        $system   .= "\n\n" . self::external_block(self::external_catalog());
 
         // The UI renders this fixed line before the first user message. Tell the
         // model it is already on screen so it continues instead of repeating it.
@@ -300,13 +301,23 @@ final class AllScented_AI_Upstream {
         if ($greeting !== '') {
             $system .= "\n\nOPENING_LINE_ALREADY_SHOWN (do not repeat or paraphrase this as a greeting):\n" . $greeting;
         }
-        $output_fields = 'reply, options, product_ids, product_slugs, reason, done, safety_flag';
+        $output_fields = 'reply, options, product_ids, product_slugs, reason, recommendations, done, safety_flag';
         if ($persona === 'echo' && is_array($tarot) && !empty($tarot['id'])) {
-            $output_fields = 'reply, card_id, options, product_ids, product_slugs, reason, done, safety_flag';
+            $output_fields = 'reply, card_id, options, product_ids, product_slugs, reason, recommendations, done, safety_flag';
         }
         $system   .= "\n\nOUTPUT_REMINDER: Return exactly one JSON object with " . $output_fields . ". No prose outside JSON. If you recommend products, put their exact PRODUCT_WHITELIST IDs in product_ids, their exact names in reply, and never put JSON inside the reply string.";
-        if ($turn > 0 && $max_rounds > 0 && $turn >= $max_rounds) {
-            $system .= "\n\nFINAL_TURN: This is the user's last turn. If you recommend any product, product_ids must contain 1-3 exact IDs from PRODUCT_WHITELIST and reply must name those products. If no whitelist product fits, say so plainly and leave product_ids empty.";
+        $system   .= "\n\nRECOMMENDATION_CARDS: Whenever you name a product, also return one entry per product in recommendations: "
+            . "[{\"id\":\"<whitelist id or ext-xxx>\",\"reason\":\"one concrete sentence\",\"quote\":\"verbatim phrase from the user, max 80 characters\"}]. "
+            . "Use the exact product id, or the exact ext-xxx id from EXTERNAL_CATALOG. Never put ext-xxx ids in product_ids. "
+            . "Each reason must name a scent note, format, or use-case detail that fits the user's own words. "
+            . "Never use generic filler such as high quality, premium, luxury, best-in-class, or world-class. Never output URLs or prices.";
+        if ($turn > 0 && (($max_rounds > 0 && $turn >= $max_rounds) || $turn >= self::recommendation_turn_limit())) {
+            $system .= "\n\nFINAL_TURN: This is the user's last turn. Set done=true. Choose 2-3 exact PRODUCT_WHITELIST ids in product_ids and 3-5 EXTERNAL_CATALOG ids in recommendations. Name the picks in reply.";
+        }
+        if (self::is_recommendation_request($message)) {
+            $system .= "\n\nEARLY_RECOMMENDATION_REQUEST: The user asked to stop and see recommendations now. "
+                . "Do not ask another question. Set done=true, give a short closing reply, choose 2-3 exact PRODUCT_WHITELIST ids in product_ids, "
+                . "and include 3-5 EXTERNAL_CATALOG ids in recommendations. The server renders both sets as cards.";
         }
 
         $messages = array(array('role' => 'system', 'content' => $system));
@@ -334,7 +345,7 @@ final class AllScented_AI_Upstream {
     }
 
     public static function product_whitelist(): array {
-        $cached = get_transient('allscented_ai_whitelist');
+        $cached = get_transient('allscented_ai_whitelist_v2');
         if (is_array($cached)) {
             return $cached;
         }
@@ -358,15 +369,18 @@ final class AllScented_AI_Upstream {
             $categories = function_exists('wp_get_post_terms')
                 ? wp_get_post_terms($id, 'product_cat', array('fields' => 'names'))
                 : array();
+            $categories = array_values(array_filter(array_map('strval', is_array($categories) ? $categories : array())));
+            $product    = function_exists('wc_get_product') ? wc_get_product($id) : null;
             $out[$id] = array(
                 'id'       => $id,
                 'slug'     => (string) $post->post_name,
                 'name'     => function_exists('get_the_title') ? get_the_title($id) : (string) $post->post_title,
-                'category' => array_map('strval', is_array($categories) ? $categories : array()),
+                'category' => $categories,
+                'notes'    => self::product_notes($id, $product, $categories),
             );
         }
 
-        set_transient('allscented_ai_whitelist', $out, 600);
+        set_transient('allscented_ai_whitelist_v2', $out, 600);
         return $out;
     }
 
@@ -378,30 +392,604 @@ final class AllScented_AI_Upstream {
         }
         foreach ($whitelist as $product) {
             $lines[] = sprintf(
-                '- id=%d | slug=%s | name=%s | category=%s',
+                '- id=%d | slug=%s | name=%s | category=%s | notes=%s',
                 (int) $product['id'],
                 (string) $product['slug'],
                 (string) $product['name'],
-                implode(',', (array) $product['category'])
+                implode(',', (array) $product['category']),
+                implode(',', (array) ($product['notes'] ?? array()))
             );
         }
         return implode("\n", $lines);
     }
 
-    public static function hydrate_products(array $ids, array $whitelist): array {
+    public static function hydrate_products(array $ids, array $whitelist, array $recommendations = array(), string $quote_fallback = '', string $user_text = ''): array {
         $out = array();
         foreach ($ids as $id) {
             $id = (int) $id;
             if (!isset($whitelist[$id])) {
                 continue;
             }
+            $product = $whitelist[$id];
+            $name    = (string) $product['name'];
+            $rec     = self::recommendation_for($recommendations, (string) $id, (string) ($product['slug'] ?? ''), $name);
+            $reason  = self::clean_reason((string) ($rec['reason'] ?? ''));
+            if ($reason === '') {
+                $reason = self::internal_fallback_reason($product, $quote_fallback);
+            }
+            $quote = self::quote_for_card((string) ($rec['quote'] ?? ''), $user_text, $quote_fallback);
+            $wc    = function_exists('wc_get_product') ? wc_get_product($id) : null;
+            $image = '';
+            if ($wc && method_exists($wc, 'get_image_id') && function_exists('wp_get_attachment_image_url')) {
+                $image_id = (int) $wc->get_image_id();
+                if ($image_id > 0) {
+                    $image = (string) wp_get_attachment_image_url($image_id, 'woocommerce_thumbnail');
+                }
+            }
+            $price = '';
+            if ($wc && method_exists($wc, 'get_price_html')) {
+                $price = trim((string) wp_strip_all_tags((string) $wc->get_price_html()));
+                if ($price !== '' && function_exists('html_entity_decode')) {
+                    $price = html_entity_decode($price, ENT_QUOTES, 'UTF-8');
+                }
+                $price = trim((string) preg_replace('/\s+/u', ' ', $price));
+            }
             $out[] = array(
-                'id'   => $id,
-                'name' => (string) $whitelist[$id]['name'],
-                'link' => function_exists('get_permalink') ? (string) get_permalink($id) : '',
+                'id'        => $id,
+                'type'      => 'internal',
+                'source'    => 'internal',
+                'brand'     => 'AllScented',
+                'name'      => $name,
+                'link'      => function_exists('get_permalink') ? (string) get_permalink($id) : '',
+                'image'     => $image,
+                'image_alt' => $name,
+                'price'     => $price,
+                'reason'    => $reason,
+                'quote'     => $quote,
+                'notes'     => array_values((array) ($product['notes'] ?? array())),
+                'category'  => array_values((array) ($product['category'] ?? array())),
             );
         }
         return $out;
+    }
+
+    /** @return array<int, string> */
+    private static function product_notes(int $id, $product, array $categories): array {
+        $notes = array();
+        foreach ($categories as $category) {
+            self::push_note($notes, $category);
+        }
+
+        if ($product && method_exists($product, 'get_attributes')) {
+            foreach ((array) $product->get_attributes() as $attribute) {
+                if (!is_object($attribute)) {
+                    continue;
+                }
+                if (method_exists($attribute, 'get_terms')) {
+                    $terms = $attribute->get_terms();
+                    if (is_array($terms)) {
+                        foreach ($terms as $term) {
+                            if (is_object($term) && isset($term->name)) {
+                                self::push_note($notes, (string) $term->name);
+                            } elseif (is_string($term)) {
+                                self::push_note($notes, $term);
+                            }
+                        }
+                    }
+                }
+                if (method_exists($attribute, 'get_options')) {
+                    foreach ((array) $attribute->get_options() as $option) {
+                        if (is_string($option) && $option !== '' && !ctype_digit($option)) {
+                            self::push_note($notes, $option);
+                        }
+                    }
+                }
+            }
+        }
+
+        if (function_exists('wp_get_post_terms')) {
+            $tags = wp_get_post_terms($id, 'product_tag', array('fields' => 'names'));
+            if (is_array($tags)) {
+                foreach ($tags as $tag) {
+                    self::push_note($notes, (string) $tag);
+                }
+            }
+        }
+
+        return array_slice(array_values(array_filter($notes, function ($note) {
+            $low = strtolower((string) $note);
+            return $low !== '' && $low !== 'uncategorized' && $low !== 'uncategorised';
+        })), 0, 10);
+    }
+
+    /** @param array<int, string> $notes */
+    private static function push_note(array &$notes, string $note): void {
+        $note = trim((string) preg_replace('/\s+/u', ' ', $note));
+        if ($note === '') {
+            return;
+        }
+        $needle = strtolower($note);
+        foreach ($notes as $existing) {
+            if (strtolower((string) $existing) === $needle) {
+                return;
+            }
+        }
+        $notes[] = $note;
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    public static function external_catalog(): array {
+        static $catalog = null;
+        if (is_array($catalog)) {
+            return $catalog;
+        }
+
+        $path = ALLSCENTED_AI_DIR . '/data/external-catalog.json';
+        if (!is_readable($path)) {
+            $catalog = array();
+            return $catalog;
+        }
+        $data = json_decode((string) file_get_contents($path), true);
+        if (!is_array($data)) {
+            $catalog = array();
+            return $catalog;
+        }
+
+        $out = array();
+        foreach ($data as $row) {
+            if (!is_array($row) || empty($row['id']) || empty($row['brand']) || empty($row['name']) || empty($row['url'])) {
+                continue;
+            }
+            $color = isset($row['brand_color']) && preg_match('/^#[0-9a-f]{6}$/i', (string) $row['brand_color'])
+                ? (string) $row['brand_color']
+                : '#1c1c1c';
+            $out[] = array(
+                'id'            => (string) $row['id'],
+                'brand'         => (string) $row['brand'],
+                'name'          => (string) $row['name'],
+                'retailer'      => (string) ($row['retailer'] ?? 'Amazon'),
+                'category'      => array_values(array_map('strval', (array) ($row['category'] ?? array()))),
+                'notes'         => array_values(array_map('strval', (array) ($row['notes'] ?? array()))),
+                'url'           => (string) $row['url'],
+                'affiliate_url' => (string) ($row['affiliate_url'] ?? ''),
+                'tags'          => array_values(array_map('strval', (array) ($row['tags'] ?? array()))),
+                'brand_color'   => $color,
+            );
+        }
+        $catalog = $out;
+        return $catalog;
+    }
+
+    private static function external_block(array $catalog): string {
+        $lines = array('EXTERNAL_CATALOG (partner products; the server matches and renders these. Never output their URLs or prices):');
+        if (!$catalog) {
+            $lines[] = '- (partner catalog unavailable)';
+            return implode("\n", $lines);
+        }
+        foreach ($catalog as $item) {
+            $lines[] = sprintf(
+                '- id=%s | brand=%s | name=%s | category=%s | notes=%s | tags=%s',
+                $item['id'],
+                $item['brand'],
+                $item['name'],
+                implode(',', $item['category']),
+                implode(',', $item['notes']),
+                implode(',', $item['tags'])
+            );
+        }
+        return implode("\n", $lines);
+    }
+
+    /** Recommendation-only turns: the advisor must close after this many user turns. */
+    public static function recommendation_turn_limit(): int {
+        return 4;
+    }
+
+    public static function is_recommendation_request(string $message): bool {
+        $text = strtolower(trim((string) preg_replace('/\s+/u', ' ', $message)));
+        if ($text === '') {
+            return false;
+        }
+        return (bool) preg_match(
+            '/(?:that.?s enough|i.?m done|enough questions|no more questions|stop asking|wrap (?:it )?up|'
+            . 'just (?:give me )?(?:the )?recommend|show me (?:the )?recommend|what (?:do|would) you recommend|'
+            . 'what do you suggest|give me (?:your )?recommend|ready for (?:a |the )?recommend|skip (?:the )?questions|'
+            . '直接(?:给|推荐)|推荐什么|有什么推荐|给我推荐|不用问了|别问了|够了|就到这里)/u',
+            $text
+        );
+    }
+
+    public static function conversation_text(array $history, string $message): string {
+        $parts = array();
+        foreach (array_slice($history, -8) as $row) {
+            if ((string) ($row['role'] ?? '') !== 'user') {
+                continue;
+            }
+            $content = trim((string) ($row['content'] ?? ''));
+            if ($content !== '') {
+                $parts[] = $content;
+            }
+        }
+        if ($message !== '') {
+            $parts[] = $message;
+        }
+        return strtolower((string) preg_replace('/\s+/u', ' ', implode(' ', $parts)));
+    }
+
+    public static function quote_from_conversation(array $history, string $message): string {
+        $texts = array();
+        foreach ($history as $row) {
+            if ((string) ($row['role'] ?? '') === 'user') {
+                $texts[] = (string) ($row['content'] ?? '');
+            }
+        }
+        if ($message !== '') {
+            $texts[] = $message;
+        }
+        if (!$texts) {
+            return '';
+        }
+
+        $fallback = '';
+        for ($i = count($texts) - 1; $i >= 0; $i--) {
+            $snippet = self::quote_snippet($texts[$i]);
+            if ($snippet === '') {
+                continue;
+            }
+            if ($fallback === '') {
+                $fallback = $snippet;
+            }
+            if (!self::is_recommendation_request($texts[$i])) {
+                return $snippet;
+            }
+        }
+        return $fallback;
+    }
+
+    private static function quote_snippet(string $text): string {
+        $text = trim((string) preg_replace('/\s+/u', ' ', strip_tags($text)));
+        if ($text === '') {
+            return '';
+        }
+        $snippet = AllScented_AI_Text::substr($text, 0, 80);
+        if ($snippet !== $text) {
+            $space = strrpos($snippet, ' ');
+            if ($space !== false && $space > 36) {
+                $snippet = AllScented_AI_Text::substr($snippet, 0, $space);
+            }
+        }
+        return trim($snippet, " \t\n\r\0\x0B\"'“”‘’");
+    }
+
+    private static function quote_for_card(string $candidate, string $user_text, string $fallback): string {
+        $candidate = self::clean_quote($candidate);
+        if ($candidate !== '' && ($user_text === '' || stripos($user_text, $candidate) !== false)) {
+            return $candidate;
+        }
+        $fallback = self::clean_quote($fallback);
+        return $fallback;
+    }
+
+    private static function clean_quote(string $quote): string {
+        $quote = trim((string) preg_replace('/\s+/u', ' ', strip_tags($quote)));
+        $quote = trim($quote, " \t\n\r\0\x0B\"'“”‘’");
+        return AllScented_AI_Text::substr($quote, 0, 80);
+    }
+
+    private static function clean_reason(string $reason): string {
+        $reason = trim((string) preg_replace('/\s+/u', ' ', strip_tags($reason)));
+        if ($reason === '') {
+            return '';
+        }
+        if (preg_match('/\b(?:high[- ]quality|premium|luxury|top[- ]notch|best[- ]in[- ]class|world[- ]class|best quality|exceptional quality)\b/i', $reason)) {
+            return '';
+        }
+        if (strlen($reason) < 18) {
+            return '';
+        }
+        return AllScented_AI_Text::substr($reason, 0, 220);
+    }
+
+    private static function internal_fallback_reason(array $product, string $quote): string {
+        $notes    = array_values((array) ($product['notes'] ?? array()));
+        $categories = array_values((array) ($product['category'] ?? array()));
+        $category = isset($categories[0]) ? (string) $categories[0] : '';
+        $noteText = implode(', ', array_slice($notes, 0, 3));
+        if ($noteText !== '') {
+            return sprintf(
+                'Its %s notes make it the closest match for the %s setting you described.',
+                $noteText,
+                $category !== '' ? strtolower($category) : 'daily'
+            );
+        }
+        return sprintf('This %s pick is the closest available match for the details you described.', $category !== '' ? strtolower($category) : 'scent');
+    }
+
+    private static function external_fallback_reason(array $item, string $quote): string {
+        $notes  = implode(', ', array_slice((array) $item['notes'], 0, 3));
+        $format = self::external_format($item);
+        if ($notes !== '') {
+            return sprintf('The %s notes make this %s a direct match for the details you described.', $notes, $format);
+        }
+        return sprintf('This %s matches the format and mood you described.', $format);
+    }
+
+    private static function external_format(array $item): string {
+        $name = strtolower((string) $item['name']);
+        $tags = array_map('strtolower', (array) $item['tags']);
+        if (strpos($name, 'candle') !== false) {
+            return 'candle';
+        }
+        if (in_array('refill', $tags, true)) {
+            return 'refill';
+        }
+        if (in_array('flameless', $tags, true) || strpos($name, 'diffuser') !== false) {
+            return 'flameless diffuser';
+        }
+        if (in_array('personal', array_map('strtolower', (array) $item['category']), true)) {
+            return 'wearable fragrance';
+        }
+        return 'room scent';
+    }
+
+    /** @return array<int, array<string, string>> */
+    private static function recommendation_list(array $recommendations): array {
+        $out = array();
+        foreach ($recommendations as $rec) {
+            if (is_array($rec)) {
+                $out[] = $rec;
+            }
+        }
+        return $out;
+    }
+
+    /** @return array<string, string> */
+    private static function recommendation_for(array $recommendations, string $id, string $slug, string $name): array {
+        $id   = strtolower($id);
+        $slug = strtolower($slug);
+        $name = strtolower($name);
+        foreach (self::recommendation_list($recommendations) as $rec) {
+            $key = strtolower((string) ($rec['id'] ?? ''));
+            if ($key !== '' && ($key === $id || $key === $slug || $key === $name)) {
+                return $rec;
+            }
+        }
+        return array();
+    }
+
+    public static function has_external_recommendation(array $recommendations): bool {
+        foreach (self::recommendation_list($recommendations) as $rec) {
+            if (stripos((string) ($rec['id'] ?? ''), 'ext-') === 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** @return array<int, int> */
+    public static function match_internal(string $persona, array $history, string $message, array $whitelist, array $exclude = array(), int $max = 3): array {
+        $text    = self::conversation_text($history, $message);
+        $groups  = self::keyword_groups();
+        $weights = self::persona_category_weights($persona);
+        $scored  = array();
+        $order   = 0;
+        foreach ($whitelist as $id => $product) {
+            $id = (int) $id;
+            if (in_array($id, $exclude, true)) {
+                continue;
+            }
+            $categories = array_map('strtolower', (array) ($product['category'] ?? array()));
+            $notes      = array_map('strtolower', (array) ($product['notes'] ?? array()));
+            $hay        = strtolower(implode(' ', array_merge($categories, $notes, array((string) ($product['name'] ?? ''), (string) ($product['slug'] ?? '')))));
+            $score      = 0;
+            foreach ($weights as $category => $weight) {
+                foreach ($categories as $value) {
+                    if ($value !== '' && strpos($value, $category) !== false) {
+                        $score += $weight;
+                    }
+                }
+            }
+            foreach ($notes as $note) {
+                if ($note !== '' && strpos($text, $note) !== false) {
+                    $score += 7;
+                }
+            }
+            foreach ($groups as $group => $words) {
+                if (self::text_has_any($text, $words) && self::text_has_any($hay, $words)) {
+                    $score += 5;
+                }
+            }
+            $scored[] = array('id' => $id, 'score' => $score, 'order' => $order++);
+        }
+        usort($scored, function ($a, $b) {
+            if ($a['score'] === $b['score']) {
+                return $a['order'] <=> $b['order'];
+            }
+            return $b['score'] <=> $a['score'];
+        });
+        $ids = array();
+        foreach ($scored as $row) {
+            $ids[] = (int) $row['id'];
+            if (count($ids) >= $max) {
+                break;
+            }
+        }
+        return $ids;
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    public static function match_external(string $persona, array $history, string $message, array $recommendations = array(), string $quote = '', int $min = 3, int $max = 5): array {
+        $catalog = self::external_catalog();
+        if (!$catalog) {
+            return array();
+        }
+        if ($quote === '') {
+            $quote = self::quote_from_conversation($history, $message);
+        }
+        $user_text = self::conversation_text($history, $message);
+        $text      = $user_text;
+        $groups    = self::keyword_groups();
+        $weights   = self::persona_category_weights($persona);
+        $scored    = array();
+        $order     = 0;
+        foreach ($catalog as $item) {
+            $categories = array_map('strtolower', (array) $item['category']);
+            $tags       = array_map('strtolower', (array) $item['tags']);
+            $notes      = array_map('strtolower', (array) $item['notes']);
+            $hay        = strtolower(implode(' ', array_merge($categories, $tags, $notes, array((string) $item['brand'], (string) $item['name']))));
+            $score      = 0;
+            foreach ($weights as $category => $weight) {
+                foreach ($categories as $value) {
+                    if ($value !== '' && strpos($value, $category) !== false) {
+                        $score += $weight;
+                    }
+                }
+            }
+            foreach ($notes as $note) {
+                if ($note !== '' && strpos($text, $note) !== false) {
+                    $score += 7;
+                }
+            }
+            foreach ($tags as $tag) {
+                if ($tag !== '' && strpos($text, $tag) !== false) {
+                    $score += 5;
+                }
+            }
+            foreach ($groups as $group => $words) {
+                if (self::text_has_any($text, $words) && self::text_has_any($hay, $words)) {
+                    $score += 4;
+                }
+            }
+            $scored[] = array('item' => $item, 'score' => $score, 'order' => $order++);
+        }
+        usort($scored, function ($a, $b) {
+            if ($a['score'] === $b['score']) {
+                return $a['order'] <=> $b['order'];
+            }
+            return $b['score'] <=> $a['score'];
+        });
+
+        $limit = 4;
+        if (count($scored) >= 5 && $scored[0]['score'] > 0 && $scored[4]['score'] >= $scored[0]['score']) {
+            $limit = 5;
+        }
+        $limit = max($min, min(count($scored), $limit));
+
+        $out = array();
+        for ($i = 0; $i < $limit; $i++) {
+            $item   = $scored[$i]['item'];
+            $rec    = self::recommendation_for($recommendations, (string) $item['id'], '', '');
+            $reason = self::clean_reason((string) ($rec['reason'] ?? ''));
+            if ($reason === '') {
+                $reason = self::external_fallback_reason($item, $quote);
+            }
+            $card_quote = self::quote_for_card((string) ($rec['quote'] ?? ''), $user_text, $quote);
+            $affiliate  = self::safe_http_url((string) $item['affiliate_url']);
+            $regular    = self::safe_http_url((string) $item['url']);
+            $out[] = array(
+                'id'            => (string) $item['id'],
+                'type'          => 'external',
+                'source'        => 'external',
+                'brand'         => (string) $item['brand'],
+                'name'          => (string) $item['name'],
+                'retailer'      => (string) $item['retailer'],
+                'link'          => $affiliate !== '' ? $affiliate : $regular,
+                'url'           => $regular,
+                'affiliate_url' => $affiliate,
+                'brand_color'   => (string) $item['brand_color'],
+                'category'      => array_values((array) $item['category']),
+                'notes'         => array_values((array) $item['notes']),
+                'tags'          => array_values((array) $item['tags']),
+                'reason'        => $reason,
+                'quote'         => $card_quote,
+            );
+        }
+        return $out;
+    }
+
+    /** @return array{quote:string,products:array,external_products:array} */
+    public static function recommendations_for_done(string $persona, array $history, string $message, array $whitelist, array $recommendations = array(), array $preferred_ids = array()): array {
+        $quote = self::quote_from_conversation($history, $message);
+        $ids   = array();
+        foreach ($preferred_ids as $id) {
+            $id = (int) $id;
+            if ($id > 0 && isset($whitelist[$id]) && !in_array($id, $ids, true)) {
+                $ids[] = $id;
+            }
+            if (count($ids) >= 3) {
+                break;
+            }
+        }
+        if (count($ids) < 2) {
+            $fill = self::match_internal($persona, $history, $message, $whitelist, $ids, 3 - count($ids));
+            foreach ($fill as $id) {
+                if (!in_array($id, $ids, true)) {
+                    $ids[] = $id;
+                }
+            }
+        }
+        $ids = array_slice($ids, 0, 3);
+
+        $user_text = self::conversation_text($history, $message);
+        return array(
+            'quote'             => $quote,
+            'products'          => self::hydrate_products($ids, $whitelist, $recommendations, $quote, $user_text),
+            'external_products' => self::match_external($persona, $history, $message, $recommendations, $quote),
+        );
+    }
+
+    /** @return array<string, array<int, string>> */
+    private static function keyword_groups(): array {
+        return array(
+            'home'       => array('home', 'room', 'house', 'bedroom', 'living room', 'apartment', 'kitchen', 'space', 'candle', 'diffuser', '房间', '家', '客厅', '卧室', '室内'),
+            'personal'   => array('personal', 'perfume', 'fragrance', 'cologne', 'wear', 'on me', 'on my skin', 'skin', 'body', '香水', '身上', '个人'),
+            'commercial' => array('commercial', 'hotel', 'lobby', 'boutique', 'shop', 'store', 'retail', 'hospitality', 'office', 'restaurant', 'spa', '酒店', '大堂', '店铺', '商业', '商场', '办公'),
+            'evening'    => array('evening', 'night', 'nighttime', 'bedtime', 'sleep', 'dinner', 'date', 'sunset', 'dark', '晚', '夜', '睡前', '约会'),
+            'romantic'   => array('romantic', 'anniversary', 'date night', '浪漫', '纪念日'),
+            'fresh'      => array('fresh', 'clean', 'light', 'clear', 'bright', 'citrus', 'green', '清透', '清新', '明亮', '清淡'),
+            'woody'      => array('woody', 'wood', 'sandalwood', 'cedar', 'vetiver', 'leather', 'warm', '木质', '木香', '皮革'),
+            'flameless'  => array('flameless', 'no flame', 'without flame', 'reed diffuser', 'diffuser', '免火', '无火', '扩香'),
+            'refill'     => array('refill', 'refillable', 'reuse', 'top up', '续用', '补充'),
+            'lobby'      => array('lobby', 'entrance', 'reception', 'hotel', '大堂', '入口', '前台'),
+            'unisex'     => array('unisex', 'gender neutral', '中性'),
+        );
+    }
+
+    /** @return array<string, int> */
+    private static function persona_category_weights(string $persona): array {
+        if ($persona === 'sage') {
+            return array('commercial' => 6, 'home' => 2, 'personal' => 0);
+        }
+        if ($persona === 'echo') {
+            return array('personal' => 3, 'home' => 3, 'commercial' => 0);
+        }
+        return array('personal' => 4, 'home' => 3, 'commercial' => 0);
+    }
+
+    private static function text_has_any(string $text, array $words): bool {
+        foreach ($words as $word) {
+            if ($word !== '' && strpos($text, strtolower($word)) !== false) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static function safe_http_url(string $value): string {
+        $value = trim($value);
+        if ($value === '') {
+            return '';
+        }
+        $parts = function_exists('wp_parse_url') ? wp_parse_url($value) : parse_url($value);
+        if (!is_array($parts)) {
+            return '';
+        }
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host   = (string) ($parts['host'] ?? '');
+        if (!in_array($scheme, array('http', 'https'), true) || $host === '') {
+            return '';
+        }
+        return $value;
     }
 
     /**
@@ -430,6 +1018,7 @@ final class AllScented_AI_Upstream {
                 'card_id'     => '',
                 'options'     => array(),
                 'product_ids' => array(),
+                'recommendations' => array(),
                 'reason'      => '',
                 'done'        => false,
                 'safety_flag' => 'none',
@@ -449,7 +1038,7 @@ final class AllScented_AI_Upstream {
             if (!is_array($inner) || !isset($inner['reply']) || !is_string($inner['reply'])) {
                 return new WP_Error('invalid_output', 'Malformed nested advisor reply.');
             }
-            foreach (array('card_id', 'options', 'product_ids', 'product_slugs', 'reason', 'done', 'safety_flag') as $key) {
+            foreach (array('card_id', 'options', 'product_ids', 'product_slugs', 'recommendations', 'reason', 'done', 'safety_flag') as $key) {
                 if ((!isset($data[$key]) || $data[$key] === array() || $data[$key] === '') && isset($inner[$key])) {
                     $data[$key] = $inner[$key];
                 }
@@ -482,6 +1071,7 @@ final class AllScented_AI_Upstream {
 
         $scan = $reply . ' ' . (string) ($data['reason'] ?? '');
         $ids  = self::resolve_product_ids($data, $scan, $whitelist);
+        $recommendations = self::normalize_recommendations($data['recommendations'] ?? array());
 
         $flag = (string) ($data['safety_flag'] ?? 'none');
         if (!in_array($flag, array('none', 'medical', 'crisis', 'minor', 'pii'), true)) {
@@ -493,11 +1083,63 @@ final class AllScented_AI_Upstream {
             'card_id'     => self::clean_card_id($data['card_id'] ?? ''),
             'options'     => $options,
             'product_ids' => array_values(array_unique($ids)),
+            'recommendations' => $recommendations,
             'reason'      => AllScented_AI_Text::substr(self::clean_reply((string) ($data['reason'] ?? '')), 0, 400),
             'done'        => !empty($data['done']),
             'safety_flag' => $flag,
             'plain'       => false,
         );
+    }
+
+    /**
+     * Only the fields the card renderer needs survive parsing: product id plus
+     * the model's concrete reason and verbatim user quote.
+     *
+     * @return array<int, array{id:string,reason:string,quote:string}>
+     */
+    private static function normalize_recommendations($value): array {
+        if (!is_array($value)) {
+            return array();
+        }
+        $out = array();
+        foreach ($value as $rec) {
+            if (is_string($rec) || is_int($rec)) {
+                $id = self::normalize_recommendation_id($rec);
+                if ($id !== '') {
+                    $out[] = array('id' => $id, 'reason' => '', 'quote' => '');
+                }
+            } elseif (is_array($rec)) {
+                $id = self::normalize_recommendation_id($rec['id'] ?? $rec['product_id'] ?? '');
+                if ($id === '') {
+                    continue;
+                }
+                $out[] = array(
+                    'id'     => $id,
+                    'reason' => self::clean_reason((string) ($rec['reason'] ?? '')),
+                    'quote'  => self::clean_quote((string) ($rec['quote'] ?? ($rec['said'] ?? ''))),
+                );
+            } else {
+                continue;
+            }
+            if (count($out) >= 8) {
+                break;
+            }
+        }
+        return $out;
+    }
+
+    private static function normalize_recommendation_id($value): string {
+        if (!is_string($value) && !is_int($value)) {
+            return '';
+        }
+        $id = strtolower(trim((string) $value));
+        if ($id === '') {
+            return '';
+        }
+        if (ctype_digit($id)) {
+            return $id;
+        }
+        return preg_match('/^ext-\d{3}$/', $id) ? $id : '';
     }
 
     /** @return array<string, mixed>|null */
@@ -692,6 +1334,18 @@ final class AllScented_AI_Upstream {
             }
         }
 
+        $recommendations = array();
+        $rec_pos = strpos($payload, '"recommendations"');
+        if ($rec_pos !== false) {
+            $rec_text = self::extract_json_container(substr($payload, $rec_pos), '[', ']');
+            if ($rec_text !== '') {
+                $rec_data = self::decode_json_candidate($rec_text);
+                if (is_array($rec_data)) {
+                    $recommendations = self::normalize_recommendations($rec_data);
+                }
+            }
+        }
+
         $done = false;
         if (preg_match('/"done"\s*:\s*(true|false)/i', $payload, $done_match)) {
             $done = strtolower($done_match[1]) === 'true';
@@ -711,6 +1365,7 @@ final class AllScented_AI_Upstream {
             'options'       => $options,
             'product_ids'   => $ids,
             'product_slugs' => $slugs,
+            'recommendations' => $recommendations,
             'done'          => $done,
             'safety_flag'   => $flag,
             'recovered'     => true,

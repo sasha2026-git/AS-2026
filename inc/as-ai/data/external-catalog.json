@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ext-001",
+    "brand": "Diptyque",
+    "name": "Baies Candle 6.5 oz",
+    "retailer": "Amazon",
+    "category": ["home"],
+    "notes": ["blackcurrant", "rose"],
+    "url": "https://www.amazon.com/dp/B00429KMH6",
+    "affiliate_url": "",
+    "tags": ["home", "evening", "romantic"],
+    "brand_color": "#1c1c1c"
+  },
+  {
+    "id": "ext-002",
+    "brand": "Jo Malone London",
+    "name": "English Pear & Freesia Cologne 100ml",
+    "retailer": "Amazon",
+    "category": ["personal"],
+    "notes": ["pear", "freesia", "patchouli"],
+    "url": "https://www.amazon.com/dp/B0CVNPQ9N7",
+    "affiliate_url": "",
+    "tags": ["personal", "fresh", "clear"],
+    "brand_color": "#efe7dc"
+  },
+  {
+    "id": "ext-003",
+    "brand": "Le Labo",
+    "name": "Santal 33 EDP 50ml",
+    "retailer": "Amazon",
+    "category": ["personal"],
+    "notes": ["sandalwood", "cardamom", "leather"],
+    "url": "https://www.amazon.com/dp/B08G6HXFHK",
+    "affiliate_url": "",
+    "tags": ["personal", "woody", "unisex"],
+    "brand_color": "#3b3b3b"
+  },
+  {
+    "id": "ext-004",
+    "brand": "NEST New York",
+    "name": "Reed Diffuser Grapefruit 5.9 oz",
+    "retailer": "Amazon",
+    "category": ["home"],
+    "notes": ["grapefruit", "citrus"],
+    "url": "https://www.amazon.com/dp/B00465UM1C",
+    "affiliate_url": "",
+    "tags": ["home", "bright", "flameless"],
+    "brand_color": "#dcd7cd"
+  },
+  {
+    "id": "ext-005",
+    "brand": "NEST New York",
+    "name": "Reed Diffuser Liquid Refill Grapefruit",
+    "retailer": "Amazon",
+    "category": ["home"],
+    "notes": ["grapefruit"],
+    "url": "https://www.amazon.com/dp/B07WN1S6TV",
+    "affiliate_url": "",
+    "tags": ["home", "refill"],
+    "brand_color": "#dcd7cd"
+  },
+  {
+    "id": "ext-006",
+    "brand": "Diptyque",
+    "name": "Baies Candle 51.3 oz indoor/outdoor",
+    "retailer": "Amazon",
+    "category": ["commercial"],
+    "notes": ["blackcurrant", "rose"],
+    "url": "https://www.amazon.com/dp/B01AAI2OYQ",
+    "affiliate_url": "",
+    "tags": ["commercial", "lobby"],
+    "brand_color": "#1c1c1c"
+  }
+]
