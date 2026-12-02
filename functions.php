@@ -40,6 +40,9 @@ try {
 // ============================================
 // AI Advisor stack (server-side only)
 // ============================================
+if (!defined('ALLSCENTED_AI_VERSION')) {
+    define('ALLSCENTED_AI_VERSION', '1.13.2');
+}
 require_once __DIR__ . '/inc/as-ai/bootstrap.php';
 
 // ============================================
@@ -565,6 +568,16 @@ if (function_exists('acf_add_local_field_group')) {
                         'default_value' => 'Start consultation',
                         'wrapper' => array('width' => 50),
                     ),
+                    array(
+                        'key' => 'field_h_g1_link',
+                        'label' => '首页Guide卡链接 / Guide card link',
+                        'name' => 'link',
+                        'type' => 'url',
+                        'return_format' => 'url',
+                        'default_value' => '',
+                        'instructions' => '留空则默认跳转 AI Synthesis 并自动选择该顾问；填写完整 URL 则直接使用。',
+                        'wrapper' => array('width' => 100),
+                    ),
                 ),
             ),
             array(
@@ -642,6 +655,16 @@ if (function_exists('acf_add_local_field_group')) {
                         'default_value' => 'Cast your fortune',
                         'wrapper' => array('width' => 50),
                     ),
+                    array(
+                        'key' => 'field_h_g2_link',
+                        'label' => '首页Guide卡链接 / Guide card link',
+                        'name' => 'link',
+                        'type' => 'url',
+                        'return_format' => 'url',
+                        'default_value' => '',
+                        'instructions' => '留空则默认跳转 AI Synthesis 并自动选择该顾问；填写完整 URL 则直接使用。',
+                        'wrapper' => array('width' => 100),
+                    ),
                 ),
             ),
             array(
@@ -718,6 +741,16 @@ if (function_exists('acf_add_local_field_group')) {
                         'type' => 'text',
                         'default_value' => 'Request consultation',
                         'wrapper' => array('width' => 50),
+                    ),
+                    array(
+                        'key' => 'field_h_g3_link',
+                        'label' => '首页Guide卡链接 / Guide card link',
+                        'name' => 'link',
+                        'type' => 'url',
+                        'return_format' => 'url',
+                        'default_value' => '',
+                        'instructions' => '留空则默认跳转 AI Synthesis 并自动选择该顾问；填写完整 URL 则直接使用。',
+                        'wrapper' => array('width' => 100),
                     ),
                 ),
             ),

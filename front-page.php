@@ -19,9 +19,11 @@ $h_hero_sub     = allscented_field('allscented_home_hero_subtitle', 'AI-powered 
 $h_hero_cta     = allscented_field('allscented_home_hero_cta', 'BEGIN YOUR AI SYNTHESIS', $allscented_home_id);
 $h_hero_img     = allscented_image_url('allscented_home_hero_image', 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=1500&q=85', $allscented_home_id);
 
+$guide_personas = array(1 => 'luna', 2 => 'echo', 3 => 'sage');
 $guides = array();
 for ($i = 1; $i <= 3; $i++) {
     $guides[$i] = array(
+        'persona' => $guide_personas[$i],
         'icon'   => allscented_group_field("allscented_home_g{$i}", 'icon', '', $allscented_home_id),
         'avatar' => allscented_group_field("allscented_home_g{$i}", 'avatar', '', $allscented_home_id),
         'label'  => allscented_group_field("allscented_home_g{$i}", 'label', '', $allscented_home_id),
@@ -30,6 +32,7 @@ for ($i = 1; $i <= 3; $i++) {
         'tag1'   => allscented_group_field("allscented_home_g{$i}", 'tag1', '', $allscented_home_id),
         'tag2'   => allscented_group_field("allscented_home_g{$i}", 'tag2', '', $allscented_home_id),
         'cta'    => allscented_group_field("allscented_home_g{$i}", 'cta', '', $allscented_home_id),
+        'link'   => allscented_group_field("allscented_home_g{$i}", 'link', '', $allscented_home_id),
     );
 }
 // Fill fallbacks if fields empty
@@ -134,7 +137,7 @@ $guide_colors = array(
             <h2 class="font-headline-lg text-headline-lg" style="margin-bottom:16px">Three ways to <span class="italic text-secondary">find your scent.</span></h2>
         </div>
         <div class="char-cards-grid" style="margin-bottom:0">
-            <?php foreach ($guides as $i => $g) : $c = $guide_colors[$i]; ?>
+            <?php foreach ($guides as $i => $g) : $c = $guide_colors[$i]; $cta_url = $g['link'] ?: home_url('/ai-synthesis/?persona=' . $g['persona']); ?>
             <div class="aura-glass char-card" style="border-radius:16px;padding:20px;display:flex;flex-direction:column;cursor:pointer">
                 <div class="char-avatar" style="border-radius:999px;overflow:hidden;margin-bottom:12px;<?php echo $g['avatar'] ? '' : 'background:color-mix(in srgb,' . $c['bg'] . '40%,transparent);display:flex;align-items:center;justify-content:center;'; ?>">
                     <?php if (!empty($g['avatar'])) : ?>
@@ -150,7 +153,7 @@ $guide_colors = array(
                     <span class="font-label-caps" style="font-size:11px;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,<?php echo $c['bg']; ?>30%,transparent);color:<?php echo $c['chip']; ?>"><?php echo esc_html($g['tag1']); ?></span>
                     <span class="font-label-caps" style="font-size:11px;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,<?php echo $c['bg']; ?>30%,transparent);color:<?php echo $c['chip']; ?>"><?php echo esc_html($g['tag2']); ?></span>
                 </div>
-                <a class="font-label-caps guide-cta" style="font-size:12px;color:<?php echo $c['fg']; ?>;display:inline-flex;align-items:center;gap:4px;margin-top:auto;cursor:pointer" aria-label="<?php echo esc_attr($g['cta']); ?>" href="<?php echo esc_url(home_url('/ai-synthesis/')); ?>"><?php echo esc_html($g['cta']); ?> <span class="material-symbols-outlined" style="font-size:12px">arrow_forward</span></a>
+                <a class="font-label-caps guide-cta" style="font-size:12px;color:<?php echo $c['fg']; ?>;display:inline-flex;align-items:center;gap:4px;margin-top:auto;cursor:pointer" aria-label="<?php echo esc_attr($g['cta']); ?>" href="<?php echo esc_url($cta_url); ?>"><?php echo esc_html($g['cta']); ?> <span class="material-symbols-outlined" style="font-size:12px">arrow_forward</span></a>
             </div>
             <?php endforeach; ?>
         </div>

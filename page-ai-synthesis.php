@@ -764,5 +764,38 @@ if (!$ai_affiliates_json) {
 <script id="ai-engine-defaults" type="application/json"><?php echo $ai_engine_json; ?></script>
 <script id="ai-wc-products" type="application/json"><?php echo $ai_products_json; ?></script>
 <script id="ai-affiliates" type="application/json"><?php echo $ai_affiliates_json; ?></script>
+<script>
+(function () {
+    var persona = new URLSearchParams(window.location.search).get('persona');
+    if (persona !== 'luna' && persona !== 'echo' && persona !== 'sage') {
+        return;
+    }
+
+    var started = false;
+    var retries = 0;
+
+    function launchPersona() {
+        if (started) {
+            return;
+        }
+        if (typeof window.startChat === 'function') {
+            started = true;
+            window.startChat(persona);
+            return;
+        }
+        if (retries < 3) {
+            retries += 1;
+            window.setTimeout(launchPersona, 300);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', launchPersona);
+    } else {
+        launchPersona();
+    }
+    window.addEventListener('load', launchPersona);
+}());
+</script>
 
 <?php get_footer(); ?>
