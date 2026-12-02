@@ -109,14 +109,25 @@ final class AllScented_AI_Rest {
         AllScented_AI_Ledger::ensure('month', AllScented_AI_Config::month_key(), AllScented_AI_Config::month_budget_micros());
         AllScented_AI_Ledger::ensure('session', $uuid, AllScented_AI_Config::session_budget_micros());
 
+        $tarot = null;
+        $card_id = '';
+        if ($persona === 'echo') {
+            $card = AllScented_AI_Tarot::draw();
+            if ($card && !empty($card['id'])) {
+                $card_id = (string) $card['id'];
+                $tarot   = AllScented_AI_Tarot::public_payload($card);
+            }
+        }
+
         $token = AllScented_AI_Token::sign(
             $uuid,
             $exp,
             (string) ALLSCENTED_AI_TOKEN_SECRET,
-            $ip_hash
+            $ip_hash,
+            $card_id
         );
 
-        return self::json(array(
+        $response = array(
             'session_uuid' => $uuid,
             'token'        => $token,
             'expires_at'   => $exp,
@@ -124,7 +135,12 @@ final class AllScented_AI_Rest {
             'max_turns'    => AllScented_AI_Config::max_rounds(),
             'greeting'     => AllScented_AI_Config::greeting($persona),
             'options'      => AllScented_AI_Config::opening_options($persona),
-        ), 200);
+        );
+        if ($tarot !== null) {
+            $response['tarot'] = $tarot;
+        }
+
+        return self::json($response, 200);
     }
 
     public static function chat(WP_REST_Request $request) {
@@ -142,17 +158,19 @@ final class AllScented_AI_Rest {
             ), 429, array('Retry-After' => '600'));
         }
 
-        $uuid = AllScented_AI_Token::verify(
+        $verified = AllScented_AI_Token::verify_payload(
             (string) $request->get_param('token'),
             (string) ALLSCENTED_AI_TOKEN_SECRET,
             $ip_hash
         );
-        if ($uuid === null) {
+        if ($verified === null) {
             return self::json(array(
                 'fallback' => true,
                 'code'     => 'session_expired',
             ), 403);
         }
+        $uuid = (string) $verified['uuid'];
+        $token_card_id = (string) $verified['card_id'];
 
         $request_id = (string) $request->get_param('request_id');
         if (!self::is_uuid($request_id)) {
@@ -180,6 +198,31 @@ final class AllScented_AI_Rest {
                 'fallback' => true,
                 'code'     => 'session_expired',
             ), 200);
+        }
+
+        $tarot_card    = null;
+        $token_refresh = '';
+        if ((string) $sess->persona === 'echo') {
+            if ($token_card_id !== '') {
+                $tarot_card = AllScented_AI_Tarot::find($token_card_id);
+            }
+            // A token issued before v1.13 has no card id. Draw once and hand
+            // the browser a re-signed token so the rest of the session stays fixed.
+            if ($tarot_card === null) {
+                $tarot_card = AllScented_AI_Tarot::draw();
+                if ($tarot_card && !empty($tarot_card['id'])) {
+                    $expires_ts = strtotime($sess->expires_at . ' UTC');
+                    if ($expires_ts > time()) {
+                        $token_refresh = AllScented_AI_Token::sign(
+                            $uuid,
+                            $expires_ts,
+                            (string) ALLSCENTED_AI_TOKEN_SECRET,
+                            $ip_hash,
+                            (string) $tarot_card['id']
+                        );
+                    }
+                }
+            }
         }
 
         if (!self::rate_ok('chat_session_' . $uuid, 12, 15 * MINUTE_IN_SECONDS)) {
@@ -255,7 +298,14 @@ final class AllScented_AI_Rest {
         }
 
         $history = self::history($uuid);
-        $messages = AllScented_AI_Upstream::build_messages((string) $sess->persona, $history, $message);
+        $messages = AllScented_AI_Upstream::build_messages(
+            (string) $sess->persona,
+            $history,
+            $message,
+            (int) $sess->turn_count + 1,
+            AllScented_AI_Config::max_rounds(),
+            $tarot_card
+        );
         $result   = AllScented_AI_Upstream::chat($messages, $uuid, $request_id, (string) $sess->persona);
 
         if (is_wp_error($result)) {
@@ -274,7 +324,45 @@ final class AllScented_AI_Rest {
 
         $whitelist = AllScented_AI_Upstream::product_whitelist();
         $parsed    = AllScented_AI_Upstream::parse_output((string) $result['content'], $whitelist);
-        if (is_wp_error($parsed)) {
+        $usage     = array('prompt_tokens' => 0, 'completion_tokens' => 0);
+        $first_usage = is_array($result['usage']) ? $result['usage'] : array();
+        $usage['prompt_tokens']     = (int) ($first_usage['prompt_tokens'] ?? 0);
+        $usage['completion_tokens'] = (int) ($first_usage['completion_tokens'] ?? 0);
+        $last_model  = (string) $result['model'];
+        $actual      = AllScented_AI_Upstream::cost_micros($first_usage, $last_model);
+
+        // The model may not choose a card. If an Echo reply comes back with a
+        // different (or missing) card_id, discard it and ask for one rewrite
+        // against the server-drawn card. Both calls share one reservation and
+        // settle once.
+        $expected_card_id = (is_array($tarot_card) && !empty($tarot_card['id']))
+            ? (string) $tarot_card['id']
+            : '';
+        if (!is_wp_error($parsed)
+            && $expected_card_id !== ''
+            && (string) ($parsed['card_id'] ?? '') !== $expected_card_id) {
+            $messages[] = array(
+                'role'    => 'system',
+                'content' => 'CORRECTION: The previous JSON did not use the server-drawn card. '
+                    . 'DRAWN_CARD is ' . (string) ($tarot_card['name'] ?? '') . ' (' . $expected_card_id . '). '
+                    . 'Rewrite the entire JSON object now: interpret only this card, name it in the first sentence, '
+                    . 'and set "card_id":"' . $expected_card_id . '". Do not choose, rename, or mention a different card.',
+            );
+            $retry = AllScented_AI_Upstream::chat($messages, $uuid, $request_id, (string) $sess->persona);
+            if (!is_wp_error($retry)) {
+                $retry_usage = is_array($retry['usage']) ? $retry['usage'] : array();
+                $usage['prompt_tokens']     += (int) ($retry_usage['prompt_tokens'] ?? 0);
+                $usage['completion_tokens'] += (int) ($retry_usage['completion_tokens'] ?? 0);
+                $actual += AllScented_AI_Upstream::cost_micros($retry_usage, (string) $retry['model']);
+                $last_model = (string) $retry['model'];
+                $parsed = AllScented_AI_Upstream::parse_output((string) $retry['content'], $whitelist);
+            } else {
+                $parsed = $retry;
+            }
+        }
+
+        if (is_wp_error($parsed)
+            || ($expected_card_id !== '' && (string) ($parsed['card_id'] ?? '') !== $expected_card_id)) {
             AllScented_AI_Ledger::release($request_id);
             return self::json(array(
                 'fallback'    => true,
@@ -288,11 +376,10 @@ final class AllScented_AI_Rest {
             ), 200);
         }
 
-        $usage = is_array($result['usage']) ? $result['usage'] : array();
         if ((int) ($usage['prompt_tokens'] ?? 0) < 1 || (int) ($usage['completion_tokens'] ?? 0) < 1) {
-            $usage = AllScented_AI_Upstream::estimate_usage($messages, (string) $parsed['reply']);
+            $usage  = AllScented_AI_Upstream::estimate_usage($messages, (string) $parsed['reply']);
+            $actual = AllScented_AI_Upstream::cost_micros($usage, $last_model);
         }
-        $actual = AllScented_AI_Upstream::cost_micros($usage, (string) $result['model']);
         $rounds_left = max(0, AllScented_AI_Config::max_rounds() - ((int) $sess->turn_count + 1));
 
         $safe = array(
@@ -300,11 +387,18 @@ final class AllScented_AI_Rest {
             'code'        => 'ok',
             'reply'       => (string) $parsed['reply'],
             'options'     => array_slice((array) $parsed['options'], 0, 4),
+            'product_ids' => array_values(array_map('intval', (array) $parsed['product_ids'])),
             'products'    => AllScented_AI_Upstream::hydrate_products((array) $parsed['product_ids'], $whitelist),
             'done'        => !empty($parsed['done']) || $rounds_left === 0,
             'safety_flag' => (string) $parsed['safety_flag'],
             'rounds_left' => $rounds_left,
         );
+        if ($token_refresh !== '') {
+            $safe['token'] = $token_refresh;
+        }
+        if ((string) $sess->persona === 'echo' && is_array($tarot_card) && !empty($tarot_card['id'])) {
+            $safe['tarot'] = AllScented_AI_Tarot::public_payload($tarot_card);
+        }
 
         AllScented_AI_Ledger::settle(
             $request_id,

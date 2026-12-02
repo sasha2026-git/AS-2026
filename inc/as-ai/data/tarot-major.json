@@ -1,0 +1,178 @@
+[
+  {
+    "id": "m00",
+    "name": "The Fool",
+    "keywords": ["beginnings", "trust", "leap"],
+    "upright": "A first step taken before certainty arrives. The Fool asks you to stay open, curious, and willing to learn by moving.",
+    "scent_family": "citrus",
+    "scent_hint": "bright, airy, uncomplicated"
+  },
+  {
+    "id": "m01",
+    "name": "The Magician",
+    "keywords": ["will", "skill", "focus"],
+    "upright": "The Magician gathers what is already on the table and turns it into action. Focus, craft, and clear intention are the tools here.",
+    "scent_family": "green",
+    "scent_hint": "fresh, precise, alive"
+  },
+  {
+    "id": "m02",
+    "name": "The High Priestess",
+    "keywords": ["intuition", "stillness", "mystery"],
+    "upright": "The High Priestess listens for what has not yet become words. Trust the quiet knowing beneath the noise, and let the answer arrive in its own time.",
+    "scent_family": "musk",
+    "scent_hint": "quiet, close-to-skin, nocturnal"
+  },
+  {
+    "id": "m03",
+    "name": "The Empress",
+    "keywords": ["nurture", "abundance", "beauty"],
+    "upright": "The Empress tends what is living and lets it grow without force. Care, pleasure, and generous attention are part of the work.",
+    "scent_family": "floral",
+    "scent_hint": "lush, rounded, generous"
+  },
+  {
+    "id": "m04",
+    "name": "The Emperor",
+    "keywords": ["structure", "stability", "authority"],
+    "upright": "The Emperor gives shape to what needs a frame. Clear boundaries and steady choices make room for something lasting.",
+    "scent_family": "woody",
+    "scent_hint": "dry, upright, grounded"
+  },
+  {
+    "id": "m05",
+    "name": "The Hierophant",
+    "keywords": ["tradition", "guidance", "belonging"],
+    "upright": "The Hierophant points to the wisdom carried by a lineage, a teacher, or a shared practice. There is value in learning the form before breaking it.",
+    "scent_family": "resinous",
+    "scent_hint": "ceremonial, warm, smoke-tinged"
+  },
+  {
+    "id": "m06",
+    "name": "The Lovers",
+    "keywords": ["union", "choice", "alignment"],
+    "upright": "The Lovers bring a choice into focus: what you value, and who or what you choose to meet it with. Alignment matters more than easy agreement.",
+    "scent_family": "floral",
+    "scent_hint": "honeyed, open, romantic"
+  },
+  {
+    "id": "m07",
+    "name": "The Chariot",
+    "keywords": ["will", "direction", "control"],
+    "upright": "The Chariot moves when will and direction are held together. Progress comes from steering the opposing forces rather than denying them.",
+    "scent_family": "woody",
+    "scent_hint": "crisp, forward, tailored"
+  },
+  {
+    "id": "m08",
+    "name": "Strength",
+    "keywords": ["courage", "patience", "softness"],
+    "upright": "Strength is not force; it is the steady hand that stays kind under pressure. Patience and self-possession are the quiet source of courage here.",
+    "scent_family": "amber",
+    "scent_hint": "warm, steady, skin-close"
+  },
+  {
+    "id": "m09",
+    "name": "The Hermit",
+    "keywords": ["solitude", "introspection", "lantern"],
+    "upright": "The Hermit steps back to see what only distance can reveal. A small, steady light is enough for the next part of the path.",
+    "scent_family": "resinous",
+    "scent_hint": "sparse, quiet, meditative"
+  },
+  {
+    "id": "m10",
+    "name": "Wheel of Fortune",
+    "keywords": ["cycles", "change", "fortune"],
+    "upright": "The Wheel turns, and what felt fixed begins to move. Meet the change with perspective rather than trying to stop the turning.",
+    "scent_family": "amber",
+    "scent_hint": "turning, warm, expansive"
+  },
+  {
+    "id": "m11",
+    "name": "Justice",
+    "keywords": ["truth", "balance", "consequence"],
+    "upright": "Justice asks what is fair, what is true, and what follows from each choice. Clarity comes from weighing the facts without flinching.",
+    "scent_family": "green",
+    "scent_hint": "clean, cool, clarifying"
+  },
+  {
+    "id": "m12",
+    "name": "The Hanged Man",
+    "keywords": ["pause", "surrender", "perspective"],
+    "upright": "The Hanged Man stops the usual momentum to let a different view appear. Giving up control for a moment can reveal what effort was hiding.",
+    "scent_family": "musk",
+    "scent_hint": "still, translucent, introspective"
+  },
+  {
+    "id": "m13",
+    "name": "Death",
+    "keywords": ["ending", "release", "transformation"],
+    "upright": "Death marks a form whose time is complete, not a literal ending. Let what is finished fall away so the next season has room.",
+    "scent_family": "resinous",
+    "scent_hint": "deep, quiet, clearing"
+  },
+  {
+    "id": "m14",
+    "name": "Temperance",
+    "keywords": ["balance", "patience", "alchemy"],
+    "upright": "Temperance blends opposing things slowly, testing the measure as it goes. The middle path here is an active practice, not a compromise.",
+    "scent_family": "green",
+    "scent_hint": "gentle, herbal, measured"
+  },
+  {
+    "id": "m15",
+    "name": "The Devil",
+    "keywords": ["attachment", "desire", "shadow"],
+    "upright": "The Devil brings attention to what holds you, including the attachments you have agreed to. Naming the knot is the first step toward choice.",
+    "scent_family": "gourmand",
+    "scent_hint": "rich, dark, seductive"
+  },
+  {
+    "id": "m16",
+    "name": "The Tower",
+    "keywords": ["upheaval", "revelation", "release"],
+    "upright": "The Tower breaks a structure that could not hold the truth. The shock is real, but so is the clearing that follows.",
+    "scent_family": "resinous",
+    "scent_hint": "sharp, smoky, bracing"
+  },
+  {
+    "id": "m17",
+    "name": "The Star",
+    "keywords": ["hope", "healing", "renewal"],
+    "upright": "The Star appears after the storm as a quiet source of hope. Healing here is gradual, honest, and lit from within.",
+    "scent_family": "floral",
+    "scent_hint": "clean, luminous, soft"
+  },
+  {
+    "id": "m18",
+    "name": "The Moon",
+    "keywords": ["dream", "uncertainty", "tide"],
+    "upright": "The Moon moves through images, instincts, and half-known things. You do not need to resolve every shadow to keep walking.",
+    "scent_family": "musk",
+    "scent_hint": "saline, nocturnal, shifting"
+  },
+  {
+    "id": "m19",
+    "name": "The Sun",
+    "keywords": ["joy", "clarity", "vitality"],
+    "upright": "The Sun makes what was murky plain and asks you to enjoy what is good. Warmth and openness are the medicine here.",
+    "scent_family": "citrus",
+    "scent_hint": "warm, open, golden"
+  },
+  {
+    "id": "m20",
+    "name": "Judgement",
+    "keywords": ["awakening", "reckoning", "call"],
+    "upright": "Judgement sounds a call that asks you to look at the whole story and answer honestly. Forgiveness and resolve can arrive together.",
+    "scent_family": "amber",
+    "scent_hint": "resonant, deep, ceremonial"
+  },
+  {
+    "id": "m21",
+    "name": "The World",
+    "keywords": ["completion", "wholeness", "return"],
+    "upright": "The World marks a cycle brought to wholeness, with room to honour what it taught you. Completion is also a doorway back into the next beginning.",
+    "scent_family": "amber",
+    "scent_hint": "rounded, complete, expansive"
+  }
+]

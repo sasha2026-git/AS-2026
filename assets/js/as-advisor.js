@@ -26,7 +26,10 @@
         busy: false,
         fallback: false,
         serial: 0,
-        controller: null
+        controller: null,
+        tarotTimer: 0,
+        tarotRenderedId: '',
+        tarotDialog: null
     };
 
     function byId(id) {
@@ -45,6 +48,248 @@
         }
     }
 
+    function genericReply() {
+        return (cfg && cfg.strings && cfg.strings.generic_error) ||
+            'I lost the thread for a moment. Could you send that once more?';
+    }
+
+    function safeWarn(code, detail) {
+        try {
+            console.warn('[allscented-advisor] ' + code, detail || '');
+        } catch (err) {
+            return;
+        }
+    }
+
+    function looksLikeJsonEnvelope(value) {
+        if (typeof value !== 'string') {
+            return false;
+        }
+        var text = value.replace(/^\s+/, '');
+        if (!text) {
+            return false;
+        }
+        var first = text.charAt(0);
+        if (first === '{' || first === '[') {
+            return true;
+        }
+        if (text.slice(0, 3) === '```') {
+            return true;
+        }
+        return /"reply"\s*:/.test(value);
+    }
+
+    function extractJsonContainer(text, open, close) {
+        var start = text.indexOf(open);
+        if (start < 0) {
+            return '';
+        }
+        var depth = 0;
+        var inString = false;
+        var escaped = false;
+        for (var i = start; i < text.length; i++) {
+            var ch = text.charAt(i);
+            if (inString) {
+                if (escaped) {
+                    escaped = false;
+                } else if (ch === '\\') {
+                    escaped = true;
+                } else if (ch === '"') {
+                    inString = false;
+                }
+                continue;
+            }
+            if (ch === '"') {
+                inString = true;
+            } else if (ch === open) {
+                depth += 1;
+            } else if (ch === close) {
+                depth -= 1;
+                if (depth === 0) {
+                    return text.slice(start, i + 1);
+                }
+            }
+        }
+        return text.slice(start);
+    }
+
+    function escapeJsonControlChars(text) {
+        var out = '';
+        var inString = false;
+        var escaped = false;
+        for (var i = 0; i < text.length; i++) {
+            var ch = text.charAt(i);
+            if (!inString) {
+                out += ch;
+                if (ch === '"') {
+                    inString = true;
+                }
+                continue;
+            }
+            if (escaped) {
+                if (ch === '\n') {
+                    out += 'n';
+                } else if (ch === '\r') {
+                    out += 'r';
+                } else if (ch === '\t') {
+                    out += 't';
+                } else {
+                    out += ch;
+                }
+                escaped = false;
+                continue;
+            }
+            if (ch === '\\') {
+                out += ch;
+                escaped = true;
+            } else if (ch === '"') {
+                out += ch;
+                inString = false;
+            } else if (ch === '\n') {
+                out += '\\n';
+            } else if (ch === '\r') {
+                out += '\\r';
+            } else if (ch === '\t') {
+                out += '\\t';
+            } else if (ch.charCodeAt(0) < 32) {
+                out += '\\u' + ('0000' + ch.charCodeAt(0).toString(16)).slice(-4);
+            } else {
+                out += ch;
+            }
+        }
+        return out;
+    }
+
+    function parseLooseJson(text) {
+        if (typeof text !== 'string') {
+            return null;
+        }
+        var trimmed = text.replace(/^\uFEFF/, '').replace(/^\s+|\s+$/g, '');
+        if (!trimmed) {
+            return null;
+        }
+        var candidates = [trimmed];
+        var unfenced = trimmed.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+        if (unfenced !== trimmed) {
+            candidates.push(unfenced);
+        }
+        var objectText = extractJsonContainer(trimmed, '{', '}');
+        if (objectText && candidates.indexOf(objectText) === -1) {
+            candidates.push(objectText);
+        }
+        for (var i = 0; i < candidates.length; i++) {
+            var candidate = candidates[i];
+            var parsed = tryJson(candidate);
+            if (parsed !== null && parsed !== undefined) {
+                return parsed;
+            }
+            var repaired = escapeJsonControlChars(candidate);
+            if (repaired !== candidate) {
+                parsed = tryJson(repaired);
+                if (parsed !== null && parsed !== undefined) {
+                    return parsed;
+                }
+            }
+        }
+        return null;
+    }
+
+    function tryJson(text) {
+        try {
+            return JSON.parse(text);
+        } catch (err) {
+            return null;
+        }
+    }
+
+    function hydrateProductsFromCatalog(data) {
+        if (!data || (Array.isArray(data.products) && data.products.length)) {
+            return;
+        }
+        var catalog = readJson('ai-wc-products');
+        if (!Array.isArray(catalog) || !catalog.length) {
+            return;
+        }
+        var wanted = [];
+        if (Array.isArray(data.product_ids)) {
+            wanted = wanted.concat(data.product_ids);
+        }
+        if (Array.isArray(data.product_slugs)) {
+            wanted = wanted.concat(data.product_slugs);
+        }
+        if (!wanted.length) {
+            return;
+        }
+        var out = [];
+        var seen = {};
+        for (var i = 0; i < wanted.length && out.length < 3; i++) {
+            var value = wanted[i];
+            if (value && typeof value === 'object') {
+                value = value.id || value.slug || value.name || '';
+            }
+            var numeric = typeof value === 'number' || /^\d+$/.test(String(value));
+            for (var j = 0; j < catalog.length; j++) {
+                var product = catalog[j];
+                if (!product || (!numeric && product.slug !== value)) {
+                    continue;
+                }
+                if (numeric && Number(product.id) !== Number(value)) {
+                    continue;
+                }
+                if (seen[product.id]) {
+                    break;
+                }
+                seen[product.id] = true;
+                out.push({ id: product.id, name: product.name, link: product.link });
+                break;
+            }
+        }
+        if (out.length) {
+            data.products = out;
+        }
+    }
+
+    function normalizeAdvisorPayload(data, depth) {
+        depth = depth || 0;
+        if (typeof data === 'string') {
+            var parsedText = parseLooseJson(data);
+            return parsedText ? normalizeAdvisorPayload(parsedText, depth + 1) : null;
+        }
+        if (!data || typeof data !== 'object' || depth > 2) {
+            return data;
+        }
+        if (data.reply && typeof data.reply === 'object') {
+            data.reply = typeof data.reply.reply === 'string' ? data.reply.reply : '';
+        }
+        if (typeof data.reply !== 'string' && typeof data.message === 'string') {
+            data.reply = data.message;
+        }
+        if (typeof data.reply === 'string' && looksLikeJsonEnvelope(data.reply)) {
+            var inner = parseLooseJson(data.reply);
+            if (inner && typeof inner === 'object' && typeof inner.reply === 'string') {
+                if (!Array.isArray(data.options) || !data.options.length) {
+                    data.options = inner.options || data.options;
+                }
+                if (!Array.isArray(data.products) || !data.products.length) {
+                    data.products = inner.products || data.products;
+                }
+                if (!Array.isArray(data.product_ids) || !data.product_ids.length) {
+                    data.product_ids = inner.product_ids || data.product_ids;
+                }
+                if (!Array.isArray(data.product_slugs) || !data.product_slugs.length) {
+                    data.product_slugs = inner.product_slugs || data.product_slugs;
+                }
+                data.reply = inner.reply;
+            } else {
+                safeWarn('reply_json_unrecoverable', { length: data.reply.length });
+                data.reply = genericReply();
+                data.options = [];
+            }
+        }
+        hydrateProductsFromCatalog(data);
+        return data;
+    }
+
     function bind() {
         els.section = byId('ai-chat-section');
         els.bubbles = byId('ai-chat-bubbles');
@@ -60,6 +305,7 @@
         els.send = byId('ai-chat-send');
         els.restart = byId('ai-chat-restart');
         els.status = byId('ai-chat-status');
+        els.tarot = byId('as-tarot');
 
         if (els.send) {
             els.send.addEventListener('click', sendFromInput);
@@ -157,6 +403,11 @@
 
         if (reuseSession) {
             renderOptions(persona.options || [], false);
+            if (personaId === 'echo' && state.session && state.session.tarot) {
+                renderTarot(state.session.tarot);
+            } else {
+                clearTarot();
+            }
             setComposerEnabled(true);
             state.busy = false;
             return;
@@ -178,13 +429,19 @@
                 state.session = {
                     uuid: data.session_uuid,
                     token: data.token,
-                    expiresAt: data.expires_at ? Number(data.expires_at) : Math.floor(Date.now() / 1000) + 1500
+                    expiresAt: data.expires_at ? Number(data.expires_at) : Math.floor(Date.now() / 1000) + 1500,
+                    tarot: data.tarot && typeof data.tarot === 'object' ? data.tarot : null
                 };
                 state.sessionStartedAt = Date.now();
                 state.sessionPersona = personaId;
                 state.busy = false;
                 setProgress('');
                 renderOptions(data.options || persona.options || [], false);
+                if (personaId === 'echo' && state.session.tarot) {
+                    renderTarot(state.session.tarot);
+                } else {
+                    clearTarot();
+                }
                 setComposerEnabled(true);
             })
             .catch(function (err) {
@@ -290,6 +547,15 @@
                     fallbackToGuided(state.persona, data.code);
                     return;
                 }
+                if (data.token && state.session) {
+                    state.session.token = data.token;
+                }
+                if (data.tarot && typeof data.tarot === 'object') {
+                    if (state.session) {
+                        state.session.tarot = data.tarot;
+                    }
+                    renderTarot(data.tarot);
+                }
                 if (data.reply) {
                     addAiMessage(data.reply);
                 }
@@ -379,9 +645,22 @@
     }
 
     function readResponse(res, keepServerReply) {
-        return res.json().catch(function () {
-            return null;
-        }).then(function (data) {
+        return res.text().catch(function () {
+            return '';
+        }).then(function (text) {
+            var data = parseLooseJson(text);
+            if (data && typeof data === 'object') {
+                data = normalizeAdvisorPayload(data);
+            } else if (res.ok) {
+                safeWarn('response_json_unrecoverable', { length: text ? text.length : 0 });
+                data = {
+                    fallback: false,
+                    code: 'ok',
+                    reply: genericReply(),
+                    options: [],
+                    products: []
+                };
+            }
             if (res.status === 403) {
                 var forbidden = new Error('forbidden');
                 forbidden.code = data && data.code ? data.code : 'forbidden';
@@ -446,6 +725,7 @@
             els.composer.hidden = true;
             els.composer.style.display = 'none';
         }
+        clearTarot();
         addSystemMessage(fallbackNotice(reason));
         window.startChat = originalStart;
         window.resetChat = originalReset;
@@ -465,6 +745,7 @@
     }
 
     function clearPanel() {
+        clearTarot();
         if (els.bubbles) {
             els.bubbles.innerHTML = '';
         }
@@ -477,6 +758,280 @@
         if (els.summarySection) {
             els.summarySection.style.display = 'none';
         }
+    }
+
+    function clearTarot() {
+        if (state.tarotTimer) {
+            clearTimeout(state.tarotTimer);
+            state.tarotTimer = 0;
+        }
+        if (els.tarot) {
+            els.tarot.hidden = true;
+            els.tarot.classList.remove('is-flipped');
+            els.tarot.innerHTML = '';
+        }
+        state.tarotRenderedId = '';
+        if (state.tarotDialog && state.tarotDialog.open) {
+            try {
+                state.tarotDialog.close();
+            } catch (err) {
+                state.tarotDialog.removeAttribute('open');
+            }
+        }
+    }
+
+    function safeImageSrc(value) {
+        if (!value || typeof value !== 'string') {
+            return '';
+        }
+        try {
+            var url = new URL(value, window.location.origin);
+            if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+                return '';
+            }
+            return url.origin === window.location.origin ? url.href : '';
+        } catch (err) {
+            return '';
+        }
+    }
+
+    function tarotKeywordText(card) {
+        if (!card || !Array.isArray(card.keywords)) {
+            return '';
+        }
+        var words = [];
+        for (var i = 0; i < card.keywords.length; i++) {
+            var word = String(card.keywords[i] || '').replace(/^\s+|\s+$/g, '');
+            if (word) {
+                words.push(word);
+            }
+        }
+        return words.join(' · ');
+    }
+
+    function renderTarot(card) {
+        if (!els.tarot || state.persona !== 'echo' || !card || !card.id || !card.name) {
+            clearTarot();
+            return;
+        }
+        if (state.tarotRenderedId === String(card.id) && !els.tarot.hidden) {
+            return;
+        }
+
+        clearTarot();
+
+        var figure = document.createElement('div');
+        figure.className = 'as-tarot-figure';
+
+        var cardButton = document.createElement('button');
+        cardButton.type = 'button';
+        cardButton.className = 'as-tarot-card';
+        cardButton.setAttribute('aria-label', 'Reveal the card: ' + card.name);
+
+        var inner = document.createElement('span');
+        inner.className = 'as-tarot-inner';
+
+        var back = document.createElement('span');
+        back.className = 'as-tarot-face as-tarot-back';
+        back.setAttribute('aria-hidden', 'true');
+        var mark = document.createElement('span');
+        mark.className = 'as-tarot-back-mark';
+        mark.textContent = '✦';
+        back.appendChild(mark);
+
+        var front = document.createElement('span');
+        front.className = 'as-tarot-face as-tarot-front';
+        var src = safeImageSrc(card.image);
+        if (src) {
+            var img = document.createElement('img');
+            img.src = src;
+            img.alt = card.name;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.width = 300;
+            img.height = 514;
+            front.appendChild(img);
+        } else {
+            front.textContent = card.name;
+        }
+
+        inner.appendChild(back);
+        inner.appendChild(front);
+        cardButton.appendChild(inner);
+
+        cardButton.addEventListener('click', function () {
+            if (els.tarot && els.tarot.classList.contains('is-flipped')) {
+                openTarotDialog(card);
+                return;
+            }
+            if (state.tarotTimer) {
+                clearTimeout(state.tarotTimer);
+                state.tarotTimer = 0;
+            }
+            if (els.tarot) {
+                els.tarot.classList.add('is-flipped');
+            }
+        });
+        figure.appendChild(cardButton);
+
+        var meta = document.createElement('div');
+        meta.className = 'as-tarot-meta';
+
+        var eyebrow = document.createElement('span');
+        eyebrow.className = 'as-tarot-eyebrow';
+        eyebrow.textContent = 'Your card';
+        meta.appendChild(eyebrow);
+
+        var name = document.createElement('p');
+        name.className = 'as-tarot-name';
+        name.textContent = card.name;
+        meta.appendChild(name);
+
+        var keywords = tarotKeywordText(card);
+        if (keywords) {
+            var keywordLine = document.createElement('span');
+            keywordLine.className = 'as-tarot-keywords';
+            keywordLine.textContent = keywords;
+            meta.appendChild(keywordLine);
+        }
+
+        var zoom = document.createElement('button');
+        zoom.type = 'button';
+        zoom.className = 'as-tarot-zoom';
+        zoom.textContent = 'View card';
+        zoom.addEventListener('click', function () {
+            openTarotDialog(card);
+        });
+        meta.appendChild(zoom);
+
+        els.tarot.appendChild(figure);
+        els.tarot.appendChild(meta);
+        els.tarot.hidden = false;
+        state.tarotRenderedId = String(card.id);
+
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) {
+            els.tarot.classList.add('is-flipped');
+        } else {
+            state.tarotTimer = setTimeout(function () {
+                state.tarotTimer = 0;
+                if (els.tarot && state.tarotRenderedId === String(card.id)) {
+                    els.tarot.classList.add('is-flipped');
+                }
+            }, 350);
+        }
+    }
+
+    function ensureTarotDialog() {
+        if (state.tarotDialog && state.tarotDialog.parentNode) {
+            return state.tarotDialog;
+        }
+        var dialog = document.createElement('dialog');
+        dialog.className = 'as-tarot-dialog';
+        dialog.setAttribute('aria-label', 'Tarot card');
+        dialog.addEventListener('click', function (event) {
+            if (event.target === dialog && typeof dialog.close === 'function') {
+                dialog.close();
+            }
+        });
+        document.body.appendChild(dialog);
+        state.tarotDialog = dialog;
+        return dialog;
+    }
+
+    function openTarotDialog(card) {
+        if (!card || !card.name) {
+            return;
+        }
+        var dialog = ensureTarotDialog();
+        dialog.innerHTML = '';
+
+        var inner = document.createElement('div');
+        inner.className = 'as-tarot-dialog-inner';
+
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'as-tarot-dialog-close';
+        close.setAttribute('aria-label', 'Close card');
+        close.textContent = '×';
+        close.addEventListener('click', function () {
+            if (typeof dialog.close === 'function') {
+                dialog.close();
+            } else {
+                dialog.removeAttribute('open');
+            }
+        });
+        inner.appendChild(close);
+
+        var media = document.createElement('div');
+        media.className = 'as-tarot-dialog-media';
+        var src = safeImageSrc(card.image);
+        if (src) {
+            var img = document.createElement('img');
+            img.src = src;
+            img.alt = card.name;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.width = 300;
+            img.height = 514;
+            media.appendChild(img);
+        }
+        inner.appendChild(media);
+
+        var body = document.createElement('div');
+        body.className = 'as-tarot-dialog-body';
+
+        var eyebrow = document.createElement('span');
+        eyebrow.className = 'as-tarot-dialog-eyebrow';
+        eyebrow.textContent = 'Your card';
+        body.appendChild(eyebrow);
+
+        var name = document.createElement('h2');
+        name.className = 'as-tarot-dialog-name';
+        name.textContent = card.name;
+        body.appendChild(name);
+
+        var keywords = tarotKeywordText(card);
+        if (keywords) {
+            var keywordLine = document.createElement('span');
+            keywordLine.className = 'as-tarot-dialog-keywords';
+            keywordLine.textContent = keywords;
+            body.appendChild(keywordLine);
+        }
+
+        if (card.upright) {
+            var upright = document.createElement('p');
+            upright.className = 'as-tarot-dialog-upright';
+            upright.textContent = card.upright;
+            body.appendChild(upright);
+        }
+
+        if (card.scent_family || card.scent_hint) {
+            var scent = document.createElement('p');
+            scent.className = 'as-tarot-dialog-scent';
+            var scentLabel = document.createElement('strong');
+            scentLabel.textContent = 'Scent direction';
+            scent.appendChild(scentLabel);
+            if (card.scent_family) {
+                scent.appendChild(document.createTextNode(' · ' + card.scent_family));
+            }
+            if (card.scent_hint) {
+                scent.appendChild(document.createTextNode(' — ' + card.scent_hint));
+            }
+            body.appendChild(scent);
+        }
+
+        inner.appendChild(body);
+        dialog.appendChild(inner);
+
+        if (typeof dialog.showModal === 'function') {
+            if (!dialog.open) {
+                dialog.showModal();
+            }
+        } else {
+            dialog.setAttribute('open', '');
+        }
+        close.focus();
     }
 
     function showSection() {

@@ -15,13 +15,14 @@ if (!defined('ALLSCENTED_AI_DIR')) {
     define('ALLSCENTED_AI_DIR', __DIR__);
 }
 if (!defined('ALLSCENTED_AI_VERSION')) {
-    define('ALLSCENTED_AI_VERSION', '1.11.0');
+    define('ALLSCENTED_AI_VERSION', '1.13.0');
 }
 
 require_once ALLSCENTED_AI_DIR . '/class-config.php';
 require_once ALLSCENTED_AI_DIR . '/class-text.php';
 require_once ALLSCENTED_AI_DIR . '/class-redact.php';
 require_once ALLSCENTED_AI_DIR . '/class-ledger.php';
+require_once ALLSCENTED_AI_DIR . '/class-tarot.php';
 require_once ALLSCENTED_AI_DIR . '/class-upstream.php';
 require_once ALLSCENTED_AI_DIR . '/class-retention.php';
 require_once ALLSCENTED_AI_DIR . '/class-rest.php';
@@ -67,6 +68,7 @@ function allscented_ai_ui_strings(): array {
         'offline'             => __('Live advisor is offline — you\'re now in guided mode.', 'allscented'),
         'guided_badge'        => __('Guided demo — not live AI', 'allscented'),
         'neutral_unavailable' => __('Live advisor is temporarily unavailable.', 'allscented'),
+        'generic_error'       => __('I lost the thread for a moment. Could you send that once more?', 'allscented'),
     );
 }
 
@@ -80,6 +82,13 @@ function allscented_ai_enqueue_assets(): void {
         'as-advisor',
         get_stylesheet_directory_uri() . '/assets/css/as-advisor.css',
         array('allscented-child'),
+        $version
+    );
+
+    wp_enqueue_style(
+        'as-tarot',
+        get_stylesheet_directory_uri() . '/assets/css/as-tarot.css',
+        array('as-advisor'),
         $version
     );
 
@@ -97,8 +106,8 @@ function allscented_ai_enqueue_assets(): void {
             'id'       => (string) $persona['id'],
             'name'     => (string) $persona['name'],
             'role'     => (string) $persona['role'],
-            'greeting' => (string) $persona['greeting'],
-            'options'  => array_values((array) $persona['options']),
+            'greeting' => AllScented_AI_Config::greeting($id),
+            'options'  => array_values(AllScented_AI_Config::opening_options($id)),
         );
     }
 

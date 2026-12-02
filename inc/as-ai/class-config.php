@@ -148,14 +148,27 @@ final class AllScented_AI_Config {
         );
     }
 
-    public static function greeting(string $persona): string {
+    /**
+     * The site is English-only. The optional $language argument is retained so
+     * existing callers that still pass it do not break; it is ignored.
+     */
+    public static function greeting(string $persona, ?string $language = null): string {
         $all = self::personas();
-        return isset($all[$persona]) ? (string) $all[$persona]['greeting'] : '';
+        if (!isset($all[$persona])) {
+            return '';
+        }
+        return (string) $all[$persona]['greeting'];
     }
 
-    public static function opening_options(string $persona): array {
+    /**
+     * See greeting(): $language is accepted for backward compatibility only.
+     */
+    public static function opening_options(string $persona, ?string $language = null): array {
         $all = self::personas();
-        return isset($all[$persona]) ? (array) $all[$persona]['options'] : array();
+        if (!isset($all[$persona])) {
+            return array();
+        }
+        return (array) $all[$persona]['options'];
     }
 
     public static function neutral_unavailable(): string {
@@ -177,13 +190,25 @@ final class AllScented_AI_Token {
         return hash('sha256', $ip . '|' . $secret);
     }
 
-    public static function sign(string $uuid, int $exp, string $secret, string $ip_hash): string {
+    public static function sign(string $uuid, int $exp, string $secret, string $ip_hash, string $card_id = ''): string {
         $payload = $uuid . '|' . $exp . '|' . $ip_hash;
-        $sig     = hash_hmac('sha256', $payload, $secret);
+        $card_id = strtolower(trim($card_id));
+        if ($card_id !== '' && preg_match('/^m(0[0-9]|1[0-9]|2[0-1])$/', $card_id)) {
+            $payload .= '|' . $card_id;
+        }
+        $sig = hash_hmac('sha256', $payload, $secret);
         return self::base64url($payload) . '.' . $sig;
     }
 
     public static function verify(string $token, string $secret, string $ip_hash, ?int $now = null): ?string {
+        $payload = self::verify_payload($token, $secret, $ip_hash, $now);
+        return $payload === null ? null : (string) $payload['uuid'];
+    }
+
+    /**
+     * @return array{uuid:string,card_id:string}|null
+     */
+    public static function verify_payload(string $token, string $secret, string $ip_hash, ?int $now = null): ?array {
         $parts = explode('.', $token, 2);
         if (count($parts) !== 2 || $parts[0] === '' || $parts[1] === '') {
             return null;
@@ -199,18 +224,27 @@ final class AllScented_AI_Token {
             return null;
         }
 
-        $fields = explode('|', $payload, 3);
-        if (count($fields) !== 3) {
+        $fields = explode('|', $payload, 4);
+        if (count($fields) < 3) {
             return null;
         }
 
-        list($uuid, $exp, $bound_ip) = $fields;
-        $now = $now === null ? time() : $now;
-        if ($uuid === '' || (int) $exp < $now || !hash_equals($bound_ip, $ip_hash)) {
+        $uuid     = (string) $fields[0];
+        $exp      = (int) $fields[1];
+        $bound_ip = (string) $fields[2];
+        $card_id  = isset($fields[3]) ? strtolower((string) $fields[3]) : '';
+        $now      = $now === null ? time() : $now;
+        if ($uuid === '' || $exp < $now || !hash_equals($bound_ip, $ip_hash)) {
+            return null;
+        }
+        if ($card_id !== '' && !preg_match('/^m(0[0-9]|1[0-9]|2[0-1])$/', $card_id)) {
             return null;
         }
 
-        return $uuid;
+        return array(
+            'uuid'    => $uuid,
+            'card_id' => $card_id,
+        );
     }
 
     private static function base64url(string $value): string {

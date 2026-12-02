@@ -653,6 +653,7 @@ if (!$ai_affiliates_json) {
                 </div>
                 <div id="ai-chat-progress" class="font-label-caps ai-chat-progress"></div>
             </div>
+            <div id="as-tarot" class="as-tarot" role="group" aria-label="<?php echo esc_attr__('Drawn tarot card', 'allscented'); ?>" hidden></div>
             <div id="ai-chat-bubbles" class="ai-chat-bubbles" role="log" aria-live="polite" aria-label="AI Synthesis conversation"></div>
             <div id="ai-chat-options" class="ai-chat-options" aria-label="Conversation options"></div>
             <div id="ai-chat-composer" class="ai-chat-composer" hidden>
