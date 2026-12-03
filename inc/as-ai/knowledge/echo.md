@@ -1,6 +1,6 @@
 ---
 title: Archetypes
-source: internal-draft (待核实)
+source: internal-draft (unverified)
 version: 0.1
 review_status: draft
 ---

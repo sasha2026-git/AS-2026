@@ -34,7 +34,7 @@ $seed = 20261203;
 $time_factor = 'night';
 $topic = 'work';
 $sequence = allscented_echo_draw_sequence($seed, $time_factor, 4);
-$echo_config = allscented_echo_public_config();
+$echo_config = allscented_echo_public_config_en();
 $luna_content = allscented_luna_public_config();
 $crisis = allscented_ai_crisis_payload('echo');
 
@@ -136,9 +136,9 @@ $luna_engine = array(
     'avatar' => '',
     'greeting' => "Hi, I'm Luná. No formalities here — let's just begin wherever you are. Think of this as a gentle chat over tea: a few easy questions, no right or wrong answers, and together we'll find the scent that truly feels like you.",
     'safety_note' => 'For general wellness use only — please consult a professional if you have specific health concerns.',
-    'summary_template' => 'Your synthesis reads {state} energy that peaks {time}. You are craving {craving}, delivered as {format}, with {sensitivity} as your boundary. I am narrowing the shortlist toward a scent ritual that supports your nervous system rather than overpowering it. 为什么这支香：{why_scent}',
-    'why_lines' => array('机制：{mechanism}', '匹配：{match}', '仪式：{ritual}'),
-    'closing' => 'Your intake is complete. I have translated the five signals into a synthesis and product direction. 想让它成为你的日常仪式，它就在站内；不需要也没关系——问诊本身已经完成它的事了。',
+    'summary_template' => 'Your synthesis reads {state} energy that peaks {time}. You are craving {craving}, delivered as {format}, with {sensitivity} as your boundary. I am narrowing the shortlist toward a scent ritual that supports your nervous system rather than overpowering it. Why this scent: {why_scent}',
+    'why_lines' => array('Mechanism: {mechanism}', 'Match: {match}', 'Ritual: {ritual}'),
+    'closing' => 'Your intake is complete. I have translated the five signals into a synthesis and product direction. If you want it to become part of your daily ritual, it is right here on the site. If not, that is fine too — the intake has already done its work.',
     'slots' => array('state', 'time', 'craving', 'format', 'sensitivity'),
     'rounds' => $luna_rounds,
     'mappings' => array(
@@ -171,7 +171,10 @@ $payloads = array(
 );
 
 function preview_json($value) {
-    return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+    // Deliberately leave non-ASCII escaped: detection-only tokens (for example
+    // crisis keywords) must remain functional in JS without leaking CJK into
+    // the rendered preview source.
+    return json_encode($value, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 }
 
 $css = (string) file_get_contents(__DIR__ . '/../style.css');
@@ -180,7 +183,7 @@ $js = (string) file_get_contents(__DIR__ . '/../assets/js/allscented.js');
 $js = str_replace('</script', '<\/script', $js);
 ?>
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -200,7 +203,7 @@ body{background:#fcf9f8;min-height:100vh}
 <div class="preview-bar">
   <span class="preview-brand">Allscented · AI Synthesis</span>
   <span class="preview-note">Offline preview · <?php echo htmlspecialchars($mode, ENT_QUOTES, 'UTF-8'); ?> · mocked server responses</span>
-  <button class="preview-reset" type="button" onclick="location.reload()">重开</button>
+  <button class="preview-reset" type="button" onclick="location.reload()">Reset</button>
 </div>
 <main class="preview-stage px-margin-desktop container-max">
   <section id="ai-chat-section" class="px-margin-desktop container-max" style="display:none;padding-bottom:40px;scroll-margin-top:24px" aria-label="AI conversation">

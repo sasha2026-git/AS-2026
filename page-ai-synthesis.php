@@ -559,7 +559,9 @@ $echo_public_json = wp_json_encode(allscented_echo_public_config_en(), JSON_HEX_
 if (!$echo_public_json) {
     $echo_public_json = '{}';
 }
-$luna_content_json = wp_json_encode(allscented_luna_public_config(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+// Non-ASCII stays JSON-escaped: crisis-detection keywords must reach the browser
+// without putting CJK characters into the rendered HTML source.
+$luna_content_json = wp_json_encode(allscented_luna_public_config(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES);
 if (!$luna_content_json) {
     $luna_content_json = '{}';
 }

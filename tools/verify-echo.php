@@ -111,6 +111,37 @@ $other = allscented_echo_draw_sequence($seed_b, $time_factor, 4);
 verify_assert(verify_sequence_signature($first) !== verify_sequence_signature($other),
     'different seed produces a different draw sequence');
 
+/* ---- Element/time weighting (regression for mismatch between deck and boost keys) ---- */
+$weight_cards = array();
+foreach ($data['cards'] as $card) {
+    $element = isset($card['element']) ? (string) $card['element'] : '';
+    if ($element === '' || !empty($card['is_major']) || isset($weight_cards[$element])) {
+        continue;
+    }
+    $weight_cards[$element] = $card;
+}
+verify_assert(isset($weight_cards['Fire'], $weight_cards['Air'], $weight_cards['Water'], $weight_cards['Earth']),
+    'deck exposes minor cards for all four English element keys',
+    implode(',', array_keys($weight_cards)));
+
+$fire_morning = allscented_echo_weight($weight_cards['Fire'], 1, 'morning');
+$fire_afternoon = allscented_echo_weight($weight_cards['Fire'], 1, 'afternoon');
+$air_morning = allscented_echo_weight($weight_cards['Air'], 1, 'morning');
+$air_afternoon = allscented_echo_weight($weight_cards['Air'], 1, 'afternoon');
+$water_morning = allscented_echo_weight($weight_cards['Water'], 1, 'morning');
+$water_afternoon = allscented_echo_weight($weight_cards['Water'], 1, 'afternoon');
+$earth_morning = allscented_echo_weight($weight_cards['Earth'], 1, 'morning');
+$earth_afternoon = allscented_echo_weight($weight_cards['Earth'], 1, 'afternoon');
+
+verify_assert($fire_morning > $fire_afternoon,
+    'morning weights Fire above afternoon', $fire_morning . ' vs ' . $fire_afternoon);
+verify_assert($air_morning > $air_afternoon,
+    'morning weights Air above afternoon', $air_morning . ' vs ' . $air_afternoon);
+verify_assert($water_afternoon > $water_morning,
+    'afternoon weights Water above morning', $water_afternoon . ' vs ' . $water_morning);
+verify_assert($earth_afternoon > $earth_morning,
+    'afternoon weights Earth above morning', $earth_afternoon . ' vs ' . $earth_morning);
+
 $session_a = allscented_echo_make_seed();
 $session_b = allscented_echo_make_seed();
 verify_assert($session_a !== $session_b, 'two new sessions receive different random seeds',
@@ -234,6 +265,13 @@ verify_assert(!empty($echo_cfg_en['safety']['copy_en']), 'public config carries 
 verify_assert(!empty($echo_cfg_en['followup']['max_per_round'])
     && (int) $echo_cfg_en['followup']['max_per_round'] === 2,
     'public config enforces two follow-ups per card');
+
+$public_cjk_hits = array();
+verify_cjk_scan(allscented_echo_public_config(), 'allscented_echo_public_config', $public_cjk_hits);
+verify_cjk_scan(allscented_echo_card_public($first[0]['card'], 'upright', 1), 'allscented_echo_card_public', $public_cjk_hits);
+verify_assert(count($public_cjk_hits) === 0,
+    'CJK scan: base Echo config and card payload are English',
+    count($public_cjk_hits) . ' hit(s)');
 
 /* ---- Content layer (Task A / English) ---- */
 $echo_luna_data = allscented_luna_content();

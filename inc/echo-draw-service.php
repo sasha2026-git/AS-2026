@@ -105,9 +105,9 @@ function allscented_echo_weight($card, $round, $time_factor) {
 
     $boosted_elements = array();
     if ($time_factor === 'morning') {
-        $boosted_elements = array('火', '风');
+        $boosted_elements = array('Fire', 'Air');
     } elseif ($time_factor === 'afternoon') {
-        $boosted_elements = array('水', '土');
+        $boosted_elements = array('Water', 'Earth');
     }
 
     $hit = ($time_factor === 'night' && !empty($card['is_major']))
@@ -124,6 +124,14 @@ function allscented_echo_orientation($seed, $round) {
     $upright_probability = in_array($position_key, array('present', 'next'), true) ? 0.7 : 0.6;
     $rng = new Allscented_Echo_Rng(hexdec(substr(hash('sha256', (string) $seed . ':' . (int) $round . ':orientation'), 0, 8)));
     return $rng->chance($upright_probability) ? 'upright' : 'reversed';
+}
+
+/**
+ * Canonical upright/reversed label, shared by the public card payload and the
+ * reading composer so the two paths can never drift apart.
+ */
+function allscented_echo_orientation_label($orientation) {
+    return $orientation === 'reversed' ? 'Reversed' : 'Upright';
 }
 
 function allscented_echo_pick_card($seed, $round, $time_factor, $excluded_ids = array()) {
@@ -225,7 +233,7 @@ function allscented_echo_card_public($card, $orientation, $round) {
         'suit' => $card['suit'] ?? null,
         'keywords' => $card['keywords'] ?? array(),
         'orientation' => $orientation,
-        'orientation_label' => $orientation === 'upright' ? '正位' : '逆位',
+        'orientation_label' => allscented_echo_orientation_label($orientation),
         'position_key' => $position['key'],
         'position_label' => $position['label'],
         'intensity' => $card['intensity'] ?? null,
@@ -247,16 +255,16 @@ function allscented_echo_public_config() {
             'note' => isset($data['free_input']['note']) ? $data['free_input']['note'] : '',
         ),
         'intro' => array(
-            'greeting' => '我是 Echo。先选一个主题，或者写下你的问题。然后从三张牌背里抽一张。',
-            'question' => '今天想问哪一块？',
-            'free_placeholder' => '或者，用一句话写下你的问题',
-            'free_submit' => '开始抽牌',
-            'draw_hint' => '从三张牌背里选一张。',
-            'deepen' => '往深看 · 再抽一张',
-            'close' => '到这里，收尾',
-            'relation_label' => '牌间关系',
-            'closing_label' => '收尾 · 香气方向',
-            'progress' => '第 {drawn} 张 / 最多 {max} 张',
+            'greeting' => 'I\'m Echo. Pick a topic, or write your question in your own words. Then you\'ll draw one of three face-down cards.',
+            'question' => 'What would you like to ask about today?',
+            'free_placeholder' => 'Or write your question in one sentence',
+            'free_submit' => 'Start the draw',
+            'draw_hint' => 'Choose one of the three card backs.',
+            'deepen' => 'Go deeper — draw another',
+            'close' => 'That\'s enough — close the reading',
+            'relation_label' => 'How these cards talk to each other',
+            'closing_label' => 'Closing · Scent direction',
+            'progress' => 'Card {drawn} of up to {max}',
             'flip_ms' => 600,
             'type_ms' => 18,
         ),

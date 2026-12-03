@@ -29,7 +29,7 @@ Text Domain: allscented
  * v1.10.14 - Journal/Atelier CTA buttons link to contact page
  * v1.10.14 - restore Atelier card text and Journal template; scope product detail CSS
  * v1.10.13 - migrate product description inline CSS to theme stylesheet
- * v1.10.12 - 迁移修复：ACF/正文中历史遗留的 IP 旧链接自动替换为站点域名
+ * v1.10.12 - migration fix: replace legacy IP-based ACF/body links with the site domain
  * v1.10.0 - AI Synthesis v2.0 conversation engine (5-round persona flows, zero text fields, WooCommerce + affiliate recommendations)
  */
 

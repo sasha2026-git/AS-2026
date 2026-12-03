@@ -84,10 +84,6 @@ function allscented_echo_position_label($key) {
     return isset($labels[$key]) ? $labels[$key]['label'] : (string) $key;
 }
 
-function allscented_echo_orientation_label($orientation) {
-    return $orientation === 'reversed' ? 'Reversed' : 'Upright';
-}
-
 function allscented_echo_element_names() {
     return array(
         "\u{706b}" => 'Fire',
