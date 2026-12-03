@@ -298,7 +298,7 @@ verify_assert(!array_key_exists('name_cn', $public_card), 'public card payload e
 verify_assert(!empty($public_card['name']) && !preg_match('/[\x{4e00}-\x{9fff}]/u', $public_card['name']),
     'public card name is the English render name');
 
-/* ---- Card artwork payload (v1.15.1) ---- */
+/* ---- Card artwork payload (v1.15.2) ---- */
 $major_card = null;
 $minor_card = null;
 foreach ($data['cards'] as $candidate) {
