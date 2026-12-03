@@ -260,7 +260,7 @@
                         body: formData,
                         credentials: 'same-origin'
                     }).then(function(r) { return r.json(); }).then(function(data) {
-                        btn.textContent = '编辑封面';
+                        btn.textContent = 'Edit cover';
                         btn.style.opacity = '';
                         if (!data.success) {
                             alert(data.data || 'Failed to update cover.');
@@ -297,7 +297,7 @@
                             }
                         }
                     }).catch(function(err) {
-                        btn.textContent = '编辑封面';
+                        btn.textContent = 'Edit cover';
                         btn.style.opacity = '';
                         alert('Network error: ' + err.message);
                     });
@@ -396,6 +396,78 @@
 })();
 
 /* ── AI Synthesis v2.0 conversation engine ── */
+/* ── Shared unified composer (Luná / Echo / Sage) ── */
+function allscentedEnsureComposer() {
+    var section = document.getElementById('ai-chat-section');
+    var bubbles = document.getElementById('ai-chat-bubbles');
+    var composer = document.getElementById('ai-chat-composer');
+
+    function make(tag, cls, text) {
+        var el = document.createElement(tag);
+        if (cls) el.className = cls;
+        if (text !== undefined && text !== null) el.textContent = text;
+        return el;
+    }
+
+    if (!composer) {
+        if (!section && !bubbles) return null;
+        var existingOptions = document.getElementById('ai-chat-options');
+        composer = make('div', 'ai-chat-composer');
+        composer.id = 'ai-chat-composer';
+
+        var options = existingOptions || make('div', 'ai-chat-options');
+        if (!options.id) options.id = 'ai-chat-options';
+        options.className = 'ai-chat-options';
+        if (!options.getAttribute('role')) options.setAttribute('role', 'group');
+        if (!options.getAttribute('aria-label')) options.setAttribute('aria-label', 'Suggested replies');
+        if (existingOptions && existingOptions.parentNode) {
+            existingOptions.parentNode.removeChild(existingOptions);
+        }
+
+        var hint = make('p', 'ai-chat-composer-hint', 'You can type freely, or pick one of our suggestions.');
+        hint.id = 'ai-chat-composer-hint';
+
+        var row = make('div', 'ai-chat-composer-row');
+        var input = make('textarea', 'ai-chat-input');
+        input.id = 'ai-chat-input';
+        input.rows = 1;
+        input.maxLength = 1000;
+        input.setAttribute('aria-label', 'Type your message');
+        var send = make('button', 'ai-chat-send', 'Send');
+        send.id = 'ai-chat-send';
+        send.type = 'button';
+        send.setAttribute('aria-label', 'Send message');
+        row.appendChild(input);
+        row.appendChild(send);
+
+        var meta = make('div', 'ai-chat-composer-meta');
+        var restart = make('button', 'ai-chat-restart', 'Start over');
+        restart.id = 'ai-chat-restart';
+        restart.type = 'button';
+        var status = make('span', 'ai-chat-status');
+        status.id = 'ai-chat-status';
+        status.setAttribute('role', 'status');
+        status.setAttribute('aria-live', 'polite');
+        meta.appendChild(restart);
+        meta.appendChild(status);
+
+        composer.appendChild(options);
+        composer.appendChild(hint);
+        composer.appendChild(row);
+        composer.appendChild(meta);
+
+        if (section) {
+            section.appendChild(composer);
+        } else if (bubbles && bubbles.parentNode) {
+            bubbles.parentNode.insertBefore(composer, bubbles.nextSibling);
+        }
+    }
+
+    composer.hidden = false;
+    composer.style.display = '';
+    return composer;
+}
+
 var AIChatEngine = (function () {
     'use strict';
 
@@ -444,15 +516,28 @@ var AIChatEngine = (function () {
     }
 
     function bind() {
+        allscentedEnsureComposer();
         els.section = byId('ai-chat-section');
         els.summarySection = byId('ai-summary-section');
         els.bubbles = byId('ai-chat-bubbles');
         els.options = byId('ai-chat-options');
+        els.composer = byId('ai-chat-composer');
+        els.input = byId('ai-chat-input');
+        els.send = byId('ai-chat-send');
+        els.restart = byId('ai-chat-restart');
+        els.status = byId('ai-chat-status');
         els.headerAvatar = byId('ai-chat-avatar');
         els.headerName = byId('ai-chat-name');
         els.headerRole = byId('ai-chat-role');
         els.progress = byId('ai-chat-progress');
         els.summaryCard = byId('ai-summary-card');
+
+        if (els.send) els.send.addEventListener('click', submitFreeText);
+        if (els.restart) els.restart.addEventListener('click', function () { resetChat(); });
+        if (els.input) {
+            els.input.addEventListener('keydown', onComposerKeyDown);
+            els.input.addEventListener('input', autoGrowInput);
+        }
     }
 
     function createEl(tag, className, text) {
@@ -500,7 +585,6 @@ var AIChatEngine = (function () {
         if (!cached.lunaContent || !cached.lunaContent.crisis_keywords) return false;
         var normalized = String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
         if (!normalized) return false;
-        normalized = normalized.split('想死你').join('想你');
         var keywords = cached.lunaContent.crisis_keywords;
         for (var i = 0; i < keywords.length; i++) {
             var needle = String(keywords[i] || '').toLowerCase();
@@ -510,8 +594,12 @@ var AIChatEngine = (function () {
     }
 
     function lunaCrisisFallback() {
+        var copy = 'What you just wrote matters, and it is bigger than a scent reading. '
+            + 'Please pause this and reach a real person right now: a friend you trust, '
+            + 'a local crisis line, or emergency services. You do not have to carry this alone.';
         return {
-            copy: (cached.lunaContent && cached.lunaContent.crisis_copy) || '',
+            copy: copy,
+            copy_en: copy,
             region: 'cn',
             hotlines: { cn: '400-161-9995', na: '988' }
         };
@@ -544,17 +632,20 @@ var AIChatEngine = (function () {
         state.busy = false;
         clearOptions();
         renderProgress();
-        var copy = (payload && payload.copy) || lunaCrisisFallback().copy;
-        var region = (payload && payload.region) || 'cn';
-        var hotlines = (payload && payload.hotlines) || { cn: '400-161-9995', na: '988' };
-        var local = region === 'na'
-            ? '你现在可以拨/发 ' + hotlines.na + '（北美）。'
-            : '你现在可以拨 ' + hotlines.cn + '（中国境内）。';
+        var copy = (payload && (payload.copy_en || payload.copy)) || lunaCrisisFallback().copy;
+        var hotlineText = (payload && payload.hotline_text_en) || '';
+        if (!hotlineText) {
+            var region = (payload && payload.region) || 'cn';
+            var hotlines = (payload && payload.hotlines) || { cn: '400-161-9995', na: '988' };
+            hotlineText = region === 'na'
+                ? 'You can call or text ' + hotlines.na + ' (North America) right now.'
+                : 'You can call ' + hotlines.cn + ' (mainland China) right now.';
+        }
         var card = createEl('div', 'echo-crisis-card');
         card.setAttribute('role', 'alert');
-        card.appendChild(createEl('span', 'echo-crisis-eyebrow', '先停一下'));
+        card.appendChild(createEl('span', 'echo-crisis-eyebrow', 'Pause here'));
         card.appendChild(createEl('p', 'echo-crisis-copy', copy));
-        card.appendChild(createEl('p', 'echo-crisis-hotline', local));
+        card.appendChild(createEl('p', 'echo-crisis-hotline', hotlineText));
         if (els.bubbles) els.bubbles.appendChild(card);
         scrollToBottom();
     }
@@ -588,8 +679,8 @@ var AIChatEngine = (function () {
     function renderProgress() {
         if (!els.progress) return;
         if (state.crisis) {
-            els.progress.textContent = '已暂停';
-            els.progress.setAttribute('aria-label', '已暂停');
+            els.progress.textContent = 'Paused for now';
+            els.progress.setAttribute('aria-label', 'Paused for now');
             return;
         }
         var label = 'SYNTHESIS READY';
@@ -600,6 +691,81 @@ var AIChatEngine = (function () {
         }
         els.progress.textContent = label;
         els.progress.setAttribute('aria-label', label);
+    }
+
+    function autoGrowInput() {
+        if (!els.input) return;
+        els.input.style.height = 'auto';
+        var max = 120;
+        var next = Math.min(els.input.scrollHeight || 44, max);
+        els.input.style.height = next + 'px';
+    }
+
+    function setComposerEnabled(enabled) {
+        var on = enabled !== false;
+        if (els.composer) els.composer.classList.toggle('is-busy', !on);
+        if (els.input) {
+            els.input.disabled = !on;
+            if (on) els.input.removeAttribute('aria-disabled');
+            else els.input.setAttribute('aria-disabled', 'true');
+        }
+        if (els.send) els.send.disabled = !on;
+    }
+
+    function onComposerKeyDown(event) {
+        if (event.key !== 'Enter' && event.keyCode !== 13) return;
+        if (event.shiftKey) return;
+        if (event.isComposing || event.keyCode === 229) return;
+        event.preventDefault();
+        submitFreeText();
+    }
+
+    function submitFreeText() {
+        if (window.EchoRitual && window.EchoRitual.isActive && window.EchoRitual.isActive()) return;
+        if (state.busy || state.crisis || !els.input) return;
+        var text = String(els.input.value || '').trim();
+        if (!text) {
+            els.input.focus();
+            return;
+        }
+        els.input.value = '';
+        autoGrowInput();
+
+        if (state.done || !state.config || !state.config.rounds) {
+            renderUser(text);
+            addAiMessage('Your synthesis is ready above. Use "Start over" to run another intake.', null, false);
+            return;
+        }
+
+        state.busy = true;
+        setComposerEnabled(false);
+        disableOptions();
+
+        if (containsCrisisSignal(text)) {
+            clearOptions();
+            handleLunaCrisis(text);
+            return;
+        }
+
+        var normalized = { label: text, key: String(text).replace(/\s*\(.*$/, '').trim().toLowerCase() };
+        state.answers.push({ label: text, key: normalized.key });
+        if (state.config.slots && state.config.slots[state.round]) {
+            state.slotValues[state.config.slots[state.round]] = text;
+        }
+        renderUser(text);
+        var round = state.config.rounds[state.round];
+        var knowledge = round ? getKnowledge(round, normalized) : '';
+        addAiMessage(getTransition(normalized), knowledge, true).then(function () {
+            state.round += 1;
+            renderProgress();
+            if (state.round >= state.maxRounds) {
+                endConversation();
+            } else {
+                state.busy = false;
+                setComposerEnabled(true);
+                renderRound();
+            }
+        });
     }
 
     function setHeader() {
@@ -698,6 +864,7 @@ var AIChatEngine = (function () {
             });
             els.options.appendChild(button);
         });
+        setComposerEnabled(true);
         if (state.round >= 1 && !state.busy) {
             var early = document.createElement('button');
             early.type = 'button';
@@ -787,6 +954,7 @@ var AIChatEngine = (function () {
             return;
         }
         state.busy = true;
+        setComposerEnabled(false);
         var normalized = normalizeOption(option);
         state.answers.push({ label: normalized.label, key: normalized.key });
         if (state.config.slots && state.config.slots[state.round]) {
@@ -817,6 +985,8 @@ var AIChatEngine = (function () {
         }
         addAiMessage(closing, null, true).then(function () {
             state.busy = false;
+            state.done = true;
+            setComposerEnabled(true);
             renderSummary();
         });
     }
@@ -846,7 +1016,7 @@ var AIChatEngine = (function () {
         var keys = Object.keys(catalog);
         for (var i = 0; i < keys.length; i++) {
             var meta = catalog[keys[i]];
-            if (normalizeSlug(meta.name) === name || normalizeSlug(meta.name_cn) === name) {
+            if (normalizeSlug(meta.name) === name) {
                 return meta;
             }
         }
@@ -855,18 +1025,18 @@ var AIChatEngine = (function () {
 
     function lunaAnswerLabel(index) {
         var answer = state.answers[index];
-        if (!answer || !answer.label) return '此刻';
+        if (!answer || !answer.label) return 'right now';
         return String(answer.label).replace(/\s*\(.*$/, '').trim();
     }
 
     function lunaMatchSentence(meta) {
-        var family = meta.family || '这一支的香调';
-        var notes = meta.notes || '它的气味';
-        var sentence = '你的「' + lunaAnswerLabel(0) + '」状态在「' + lunaAnswerLabel(1) + '」最难，' +
-            '想要的「' + lunaAnswerLabel(2) + '」需要' + family + '的' + notes + '，以「' +
-            lunaAnswerLabel(3) + '」的方式陪着你';
+        var family = meta.family || 'this scent family';
+        var notes = meta.notes || 'its notes';
+        var sentence = 'In your "' + lunaAnswerLabel(0) + '" state, "' + lunaAnswerLabel(1) +
+            '" is the hardest part. What you want ("' + lunaAnswerLabel(2) + '") needs the ' +
+            family + ' of ' + notes + ', held in a "' + lunaAnswerLabel(3) + '" way.';
         if (state.answers[4]) {
-            sentence += '；「' + lunaAnswerLabel(4) + '」会作为选香的边界';
+            sentence += ' "' + lunaAnswerLabel(4) + '" sets the boundary for the scent.';
         }
         return sentence;
     }
@@ -889,8 +1059,8 @@ var AIChatEngine = (function () {
             mechanism: details.mechanism,
             match: details.match,
             ritual: details.ritual,
-            why_scent: '你在「' + lunaAnswerLabel(0) + '」的状态里，真正想要的是「' +
-                lunaAnswerLabel(2) + '」；' + details.mechanism
+            why_scent: 'In your "' + lunaAnswerLabel(0) + '" state, what you actually want is "' +
+                lunaAnswerLabel(2) + '". ' + details.mechanism
         };
     }
 
@@ -1132,7 +1302,7 @@ var AIChatEngine = (function () {
                     [luna.meta.family, luna.meta.notes].filter(Boolean).join(' · ')));
             }
             var triplet = createEl('div', 'ai-luna-triplet');
-            [['机制', luna.mechanism], ['匹配', luna.match], ['仪式', luna.ritual]].forEach(function (line) {
+            [['Mechanism', luna.mechanism], ['Match', luna.match], ['Ritual', luna.ritual]].forEach(function (line) {
                 if (!line[1]) return;
                 var row = createEl('p', 'ai-luna-line');
                 row.appendChild(createEl('span', 'ai-luna-line-label', line[0]));
@@ -1330,9 +1500,11 @@ var AIChatEngine = (function () {
             slotValues: {},
             lunaRuntime: {},
             busy: false,
-            crisis: false
+            crisis: false,
+            done: false
         };
 
+        setComposerEnabled(true);
         if (!preserveBubbles) els.bubbles.innerHTML = '';
         clearOptions();
         els.summaryCard.innerHTML = '';
@@ -1367,7 +1539,8 @@ var AIChatEngine = (function () {
             slotValues: {},
             lunaRuntime: {},
             busy: false,
-            crisis: false
+            crisis: false,
+            done: false
         };
         if (els.bubbles) els.bubbles.innerHTML = '';
         clearOptions();
@@ -1390,22 +1563,24 @@ var AIChatEngine = (function () {
 
 /* ── Echo ritual draw engine (server-side random only) ── */
 var EchoRitual = (function () {
-    'use strict';
+    "use strict";
 
     var els = {};
     var state = {
         active: false,
         config: null,
         persona: null,
-        token: '',
+        token: "",
         topic: null,
         drawn: 0,
         maxRounds: 4,
+        followupsUsed: 0,
+        stage: "idle",
         busy: false,
         closed: false,
         crisis: false
     };
-    var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
     function byId(id) {
         return document.getElementById(id);
@@ -1415,7 +1590,7 @@ var EchoRitual = (function () {
         var node = byId(id);
         if (!node) return null;
         try {
-            return JSON.parse(node.textContent || 'null');
+            return JSON.parse(node.textContent || "null");
         } catch (err) {
             return null;
         }
@@ -1428,16 +1603,43 @@ var EchoRitual = (function () {
         return el;
     }
 
+    function safeHref(value) {
+        if (!value || typeof value !== "string") return "";
+        try {
+            var url = new URL(value, window.location.origin);
+            return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+        } catch (err) {
+            return "";
+        }
+    }
+
     function bind() {
-        els.section = byId('ai-chat-section');
-        els.summarySection = byId('ai-summary-section');
-        els.bubbles = byId('ai-chat-bubbles');
-        els.options = byId('ai-chat-options');
-        els.headerAvatar = byId('ai-chat-avatar');
-        els.headerName = byId('ai-chat-name');
-        els.headerRole = byId('ai-chat-role');
-        els.progress = byId('ai-chat-progress');
-        els.summaryCard = byId('ai-summary-card');
+        allscentedEnsureComposer();
+        if (els.bound) return;
+        els.section = byId("ai-chat-section");
+        els.summarySection = byId("ai-summary-section");
+        els.bubbles = byId("ai-chat-bubbles");
+        els.options = byId("ai-chat-options");
+        els.composer = byId("ai-chat-composer");
+        els.input = byId("ai-chat-input");
+        els.send = byId("ai-chat-send");
+        els.restart = byId("ai-chat-restart");
+        els.status = byId("ai-chat-status");
+        els.headerAvatar = byId("ai-chat-avatar");
+        els.headerName = byId("ai-chat-name");
+        els.headerRole = byId("ai-chat-role");
+        els.progress = byId("ai-chat-progress");
+        els.summaryCard = byId("ai-summary-card");
+
+        if (els.send) els.send.addEventListener("click", submitInput);
+        if (els.restart) els.restart.addEventListener("click", function () {
+            if (state.active) reset();
+        });
+        if (els.input) {
+            els.input.addEventListener("keydown", onComposerKeyDown);
+            els.input.addEventListener("input", autoGrowInput);
+        }
+        els.bound = true;
     }
 
     function scrollBottom() {
@@ -1446,17 +1648,17 @@ var EchoRitual = (function () {
 
     function scrollToChat() {
         if (els.section && els.section.scrollIntoView) {
-            els.section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            els.section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
         }
     }
 
     function clearOptions() {
-        if (els.options) els.options.innerHTML = '';
+        if (els.options) els.options.innerHTML = "";
     }
 
     function disableOptions() {
         if (!els.options) return;
-        var buttons = els.options.querySelectorAll('button, input');
+        var buttons = els.options.querySelectorAll("button, input");
         for (var i = 0; i < buttons.length; i++) buttons[i].disabled = true;
     }
 
@@ -1466,19 +1668,52 @@ var EchoRitual = (function () {
             : fallback;
     }
 
+    function autoGrowInput() {
+        if (!els.input) return;
+        els.input.style.height = "auto";
+        var next = Math.min(els.input.scrollHeight || 44, 120);
+        els.input.style.height = next + "px";
+    }
+
+    function setComposerEnabled(enabled) {
+        var on = enabled !== false;
+        if (els.composer) els.composer.classList.toggle("is-busy", !on);
+        if (els.input) {
+            els.input.disabled = !on;
+            els.input.readOnly = !on;
+            if (on) els.input.removeAttribute("aria-disabled");
+            else els.input.setAttribute("aria-disabled", "true");
+        }
+        if (els.send) els.send.disabled = !on;
+    }
+
+    function setComposerPlaceholder(text) {
+        if (!els.input) return;
+        els.input.placeholder = text || intro("free_placeholder", "Or write your question in one sentence");
+    }
+
+    function onComposerKeyDown(event) {
+        if (!state.active) return;
+        if (event.key !== "Enter" && event.keyCode !== 13) return;
+        if (event.shiftKey) return;
+        if (event.isComposing || event.keyCode === 229) return;
+        event.preventDefault();
+        submitInput();
+    }
+
     function setHeader() {
         var persona = state.persona || {};
-        if (els.headerName) els.headerName.textContent = persona.name || 'Echo';
-        if (els.headerRole) els.headerRole.textContent = persona.role || 'Tarot reflection · Ritual';
+        if (els.headerName) els.headerName.textContent = persona.name || "Echo";
+        if (els.headerRole) els.headerRole.textContent = persona.role || "Tarot reflection · Ritual";
         if (!els.headerAvatar) return;
-        els.headerAvatar.innerHTML = '';
+        els.headerAvatar.innerHTML = "";
         if (persona.avatar) {
-            var img = document.createElement('img');
+            var img = document.createElement("img");
             img.src = persona.avatar;
-            img.alt = '';
+            img.alt = "";
             els.headerAvatar.appendChild(img);
         } else {
-            var icon = createEl('span', 'material-symbols-outlined', persona.icon || 'auto_awesome');
+            var icon = createEl("span", "material-symbols-outlined", persona.icon || "auto_awesome");
             els.headerAvatar.appendChild(icon);
         }
     }
@@ -1486,30 +1721,39 @@ var EchoRitual = (function () {
     function updateProgress() {
         if (!els.progress) return;
         if (state.crisis) {
-            els.progress.textContent = '已暂停';
+            els.progress.textContent = "Paused for now";
+            els.progress.setAttribute("aria-label", "Paused for now");
             return;
         }
         if (state.closed) {
-            els.progress.textContent = '收尾完成';
+            els.progress.textContent = "Reading complete";
+            els.progress.setAttribute("aria-label", "Reading complete");
             return;
         }
-        var template = intro('progress', '第 {drawn} 张 / 最多 {max} 张');
-        els.progress.textContent = String(template)
-            .replace('{drawn}', String(state.drawn))
-            .replace('{max}', String(state.maxRounds));
+        if (state.drawn < 1) {
+            els.progress.textContent = "Choose a card";
+            els.progress.setAttribute("aria-label", "Choose a card");
+            return;
+        }
+        var template = intro("progress", "Card {drawn} of {max}");
+        var label = String(template)
+            .split("{drawn}").join(String(state.drawn))
+            .split("{max}").join(String(state.maxRounds));
+        els.progress.textContent = label;
+        els.progress.setAttribute("aria-label", label);
     }
 
     function renderUser(text) {
-        var row = createEl('div', 'ai-chat-row ai-chat-row-user');
-        row.appendChild(createEl('div', 'ai-chat-bubble ai-chat-bubble-user', text));
+        var row = createEl("div", "ai-chat-row ai-chat-row-user");
+        row.appendChild(createEl("div", "ai-chat-bubble ai-chat-bubble-user", text));
         if (els.bubbles) els.bubbles.appendChild(row);
         scrollBottom();
     }
 
     function addSystemMessage(text, className) {
-        var row = createEl('div', 'ai-chat-row ai-chat-row-ai');
-        var bubble = createEl('div', 'ai-chat-bubble ai-chat-bubble-ai' + (className ? ' ' + className : ''));
-        bubble.appendChild(createEl('div', 'ai-chat-bubble-text', text));
+        var row = createEl("div", "ai-chat-row ai-chat-row-ai");
+        var bubble = createEl("div", "ai-chat-bubble ai-chat-bubble-ai" + (className ? " " + className : ""));
+        bubble.appendChild(createEl("div", "ai-chat-bubble-text", text));
         row.appendChild(bubble);
         if (els.bubbles) els.bubbles.appendChild(row);
         scrollBottom();
@@ -1518,12 +1762,12 @@ var EchoRitual = (function () {
 
     function typeInto(body, text, speed) {
         return new Promise(function (resolve) {
-            var chars = Array.from(String(text || ''));
+            var chars = Array.from(String(text || ""));
             var ms = parseInt(speed, 10);
             if (isNaN(ms)) ms = 18;
             ms = Math.min(25, Math.max(15, ms));
             if (reduceMotion || chars.length === 0) {
-                body.textContent = String(text || '');
+                body.textContent = String(text || "");
                 scrollBottom();
                 resolve();
                 return;
@@ -1531,7 +1775,7 @@ var EchoRitual = (function () {
             var index = 0;
             var timer = setInterval(function () {
                 index += 1;
-                body.textContent = chars.slice(0, index).join('');
+                body.textContent = chars.slice(0, index).join("");
                 scrollBottom();
                 if (index >= chars.length) {
                     clearInterval(timer);
@@ -1542,31 +1786,50 @@ var EchoRitual = (function () {
     }
 
     function typeMessage(text) {
-        var row = createEl('div', 'ai-chat-row ai-chat-row-ai');
-        var bubble = createEl('div', 'ai-chat-bubble ai-chat-bubble-ai');
-        var body = createEl('div', 'ai-chat-bubble-text');
+        var row = createEl("div", "ai-chat-row ai-chat-row-ai");
+        var bubble = createEl("div", "ai-chat-bubble ai-chat-bubble-ai");
+        var body = createEl("div", "ai-chat-bubble-text");
         bubble.appendChild(body);
         row.appendChild(bubble);
         if (els.bubbles) els.bubbles.appendChild(row);
         scrollBottom();
-        return typeInto(body, text, intro('type_ms', 18));
+        return typeInto(body, text, intro("type_ms", 18));
+    }
+
+    function typeSegments(segments) {
+        if (!segments || !segments.length) return Promise.resolve();
+        var row = createEl("div", "ai-chat-row ai-chat-row-ai");
+        var bubble = createEl("div", "ai-chat-bubble ai-chat-bubble-ai echo-followup");
+        bubble.appendChild(createEl("span", "echo-followup-label", intro("followup_label", "Follow-up")));
+        var body = createEl("div", "echo-followup-body");
+        bubble.appendChild(body);
+        row.appendChild(bubble);
+        if (els.bubbles) els.bubbles.appendChild(row);
+        scrollBottom();
+        return segments.reduce(function (chain, segment) {
+            return chain.then(function () {
+                var p = createEl("p", "echo-followup-p");
+                body.appendChild(p);
+                return typeInto(p, segment, intro("type_ms", 18));
+            });
+        }, Promise.resolve());
     }
 
     function ajax(action, params) {
         var cfg = window.allscented_public || {};
         if (!cfg.ajax_url) {
-            return Promise.reject(new Error('The reading service is unavailable on this preview.'));
+            return Promise.reject(new Error("The reading service is unavailable on this preview."));
         }
         var body = new URLSearchParams();
-        body.append('action', action);
-        body.append('nonce', cfg.nonce || '');
+        body.append("action", action);
+        body.append("nonce", cfg.nonce || "");
         Object.keys(params || {}).forEach(function (key) {
-            body.append(key, params[key] === undefined || params[key] === null ? '' : String(params[key]));
+            body.append(key, params[key] === undefined || params[key] === null ? "" : String(params[key]));
         });
         return fetch(cfg.ajax_url, {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
             body: body.toString()
         }).then(function (response) {
             return response.text().then(function (raw) {
@@ -1574,8 +1837,8 @@ var EchoRitual = (function () {
                 try { json = JSON.parse(raw); } catch (err) { json = null; }
                 if (json && json.success && json.data) return json.data;
                 var data = json && json.data ? json.data : {};
-                var error = new Error(data.message || 'The reading service did not respond.');
-                error.code = data.code || ('http_' + response.status);
+                var error = new Error(data.message || "The reading service did not respond.");
+                error.code = data.code || ("http_" + response.status);
                 throw error;
             });
         });
@@ -1584,133 +1847,117 @@ var EchoRitual = (function () {
     function showCrisis(payload) {
         state.crisis = true;
         state.busy = false;
-        state.closed = true;
-        state.token = '';
+        state.stage = "closed";
         clearOptions();
+        setComposerEnabled(false);
         updateProgress();
-        var copy = (payload && payload.copy) || (state.config && state.config.safety && state.config.safety.copy) || '';
-        var region = (payload && payload.region) || (state.config && state.config.safety && state.config.safety.region) || 'cn';
-        var hotlines = (payload && payload.hotlines) || { cn: '400-161-9995', na: '988' };
-        var local = region === 'na'
-            ? '你现在可以拨/发 988（北美）。'
-            : '你现在可以拨 400-161-9995（中国境内）。';
-        var card = createEl('div', 'echo-crisis-card');
-        card.setAttribute('role', 'alert');
-        card.appendChild(createEl('span', 'echo-crisis-eyebrow', '先停一下'));
-        card.appendChild(createEl('p', 'echo-crisis-copy', copy));
-        card.appendChild(createEl('p', 'echo-crisis-hotline', local));
+        var safety = (state.config && state.config.safety) || {};
+        var copy = (payload && (payload.copy_en || payload.copy)) || safety.copy_en || safety.copy || "";
+        var hotlineText = (payload && payload.hotline_text_en) || safety.hotline_text_en || "";
+        if (!hotlineText) {
+            var region = (payload && payload.region) || safety.region || "cn";
+            var hotlines = (payload && payload.hotlines) || safety.hotlines || { cn: "400-161-9995", na: "988" };
+            hotlineText = region === "na"
+                ? "You can call or text " + hotlines.na + " (North America) right now."
+                : "You can call " + hotlines.cn + " (mainland China) right now.";
+        }
+        var card = createEl("div", "echo-crisis-card");
+        card.setAttribute("role", "alert");
+        card.appendChild(createEl("span", "echo-crisis-eyebrow", "Pause here"));
+        card.appendChild(createEl("p", "echo-crisis-copy", copy));
+        card.appendChild(createEl("p", "echo-crisis-hotline", hotlineText));
         if (els.bubbles) els.bubbles.appendChild(card);
         scrollBottom();
     }
 
     function renderTopics() {
         if (!els.options || !state.config) return;
+        state.stage = "topic";
+        state.busy = false;
         clearOptions();
-        var panel = createEl('div', 'echo-topic-panel');
-        panel.appendChild(createEl('p', 'echo-question', intro('question', '今天想问哪一块？')));
-        var pills = createEl('div', 'echo-topic-pills');
+        state.followupsUsed = 0;
         (state.config.topics || []).forEach(function (topic) {
-            var button = createEl('button', 'ai-chat-option echo-topic-pill', topic.label);
-            button.type = 'button';
-            button.setAttribute('data-topic', topic.id);
-            button.addEventListener('click', function () {
-                beginReading(topic.id, '', topic.label);
+            var button = createEl("button", "ai-chat-option echo-topic-pill", topic.label);
+            button.type = "button";
+            button.setAttribute("data-topic", topic.id);
+            button.addEventListener("click", function () {
+                beginReading(topic.id, "", topic.label);
             });
-            pills.appendChild(button);
+            els.options.appendChild(button);
         });
-        panel.appendChild(pills);
-
-        var free = state.config.free_input || {};
-        if (free.enabled) {
-            var form = createEl('form', 'echo-free-form');
-            var label = createEl('label', 'echo-free-label', intro('free_placeholder', '或者，用一句话写下你的问题'));
-            label.setAttribute('for', 'echo-free-input');
-            var input = createEl('input', 'echo-free-input');
-            input.type = 'text';
-            input.id = 'echo-free-input';
-            input.name = 'echo-question';
-            input.maxLength = 160;
-            input.autocomplete = 'off';
-            input.placeholder = intro('free_placeholder', '或者，用一句话写下你的问题');
-            var submit = createEl('button', 'echo-free-submit', intro('free_submit', '开始抽牌'));
-            submit.type = 'submit';
-            form.appendChild(label);
-            form.appendChild(input);
-            form.appendChild(submit);
-            if (free.note) form.appendChild(createEl('p', 'echo-free-note', free.note));
-            form.addEventListener('submit', function (event) {
-                event.preventDefault();
-                var text = input.value.trim();
-                if (!text) {
-                    input.focus();
-                    return;
-                }
-                beginReading('', text, text);
-            });
-            panel.appendChild(form);
-        }
-        els.options.appendChild(panel);
+        setComposerPlaceholder(intro("free_placeholder", "Or write your question in one sentence"));
+        setComposerEnabled(true);
         scrollBottom();
     }
 
     function beginReading(topicId, freeText, spokenLabel) {
-        if (state.busy || state.crisis) return;
+        if (state.busy || state.crisis || state.closed || state.stage === "closed") return;
         state.busy = true;
+        state.stage = "intro";
+        setComposerEnabled(false);
         disableOptions();
+        clearOptions();
         renderUser(spokenLabel || freeText || String(topicId));
-        typeMessage('好，我洗牌。').then(function () {
-            return ajax('allscented_echo_start', { topic: topicId, text: freeText });
+        typeMessage(intro("shuffle", "Let me shuffle for you.")).then(function () {
+            return ajax("allscented_echo_start", { topic: topicId, text: freeText });
         }).then(function (data) {
             if (data && data.crisis) {
                 showCrisis(data);
                 return;
             }
-            state.token = data.token || '';
+            state.token = data.token || "";
             state.topic = data.topic || null;
             state.maxRounds = parseInt(data.max_rounds || 4, 10) || 4;
             state.drawn = 0;
+            state.closed = false;
+            state.followupsUsed = 0;
             updateProgress();
-            return typeMessage(intro('draw_hint', '从三张牌背里选一张。')).then(function () {
+            return typeMessage(intro("draw_hint", "Choose one of the three card backs.")).then(function () {
                 state.busy = false;
                 renderDeck(1);
             });
         }).catch(function (error) {
             state.busy = false;
-            addSystemMessage('这次没连上抽牌服务：' + (error.message || '请稍后再试。'), 'echo-error');
+            addSystemMessage("The draw service could not be reached: " + (error.message || "please try again in a moment."), "echo-error");
             clearOptions();
-            var retry = createEl('button', 'ai-chat-option echo-retry', '重新选择主题');
-            retry.type = 'button';
-            retry.addEventListener('click', function () {
+            var retry = createEl("button", "ai-chat-option echo-retry", "Choose a topic again");
+            retry.type = "button";
+            retry.addEventListener("click", function () {
                 state.busy = false;
+                state.stage = "topic";
                 renderTopics();
             });
             if (els.options) els.options.appendChild(retry);
+            setComposerEnabled(true);
         });
     }
 
     function renderDeck(round) {
         if (!els.bubbles || state.crisis || state.closed) return;
+        state.stage = "deck";
         clearOptions();
-        var wrapper = createEl('div', 'echo-round');
-        wrapper.appendChild(createEl('p', 'echo-deck-hint', intro('draw_hint', '从三张牌背里选一张。')));
-        var deck = createEl('div', 'echo-deck');
-        deck.setAttribute('role', 'group');
-        deck.setAttribute('aria-label', '三张牌背，选择一张');
+        setComposerEnabled(false);
+        setComposerPlaceholder("Pick a card to continue.");
+        var wrapper = createEl("div", "echo-round");
+        wrapper.appendChild(createEl("p", "echo-deck-hint", intro("draw_hint", "Choose one of the three card backs.")));
+        var deck = createEl("div", "echo-deck");
+        deck.setAttribute("role", "group");
+        deck.setAttribute("aria-label", "Card backs — choose one");
         for (var i = 0; i < 3; i++) {
-            var card = createEl('button', 'echo-card');
-            card.type = 'button';
-            card.setAttribute('aria-label', '牌背 ' + (i + 1));
-            card.style.setProperty('--echo-tilt', ((Math.random() * 4) - 2).toFixed(2) + 'deg');
-            var inner = createEl('span', 'echo-card-inner');
-            var back = createEl('span', 'echo-card-face echo-card-back');
-            back.appendChild(createEl('span', 'echo-card-star', '✶'));
-            back.appendChild(createEl('span', 'echo-card-back-line', ''));
-            var front = createEl('span', 'echo-card-face echo-card-front');
+            var card = createEl("button", "echo-card");
+            card.type = "button";
+            card.setAttribute("aria-label", "Card back " + (i + 1));
+            card.style.setProperty("--echo-tilt", ((Math.random() * 4) - 2).toFixed(2) + "deg");
+            var inner = createEl("span", "echo-card-inner");
+            var back = createEl("span", "echo-card-face echo-card-back");
+            back.appendChild(createEl("span", "echo-card-star", "✶"));
+            back.appendChild(createEl("span", "echo-card-back-line", ""));
+            var front = createEl("span", "echo-card-face echo-card-front");
             inner.appendChild(back);
             inner.appendChild(front);
             card.appendChild(inner);
             (function (node) {
-                node.addEventListener('click', function () {
+                node.addEventListener("click", function () {
                     chooseCard(node, round);
                 });
             })(card);
@@ -1724,29 +1971,30 @@ var EchoRitual = (function () {
     function chooseCard(card, round) {
         if (state.busy || state.crisis || state.closed) return;
         state.busy = true;
-        var buttons = card.parentNode ? card.parentNode.querySelectorAll('.echo-card') : [];
+        var buttons = card.parentNode ? card.parentNode.querySelectorAll(".echo-card") : [];
         for (var i = 0; i < buttons.length; i++) buttons[i].disabled = true;
-        card.classList.add('echo-card-selected');
+        card.classList.add("echo-card-selected");
 
-        ajax('allscented_echo_draw', { token: state.token, round: round }).then(function (data) {
+        ajax("allscented_echo_draw", { token: state.token, round: round }).then(function (data) {
             if (data && data.crisis) {
                 showCrisis(data);
                 return null;
             }
             state.drawn = parseInt(data.drawn_count || (state.drawn + 1), 10);
             state.maxRounds = parseInt(data.max_rounds || state.maxRounds, 10) || state.maxRounds;
+            state.followupsUsed = 0;
             var draw = data.draw || {};
-            var front = card.querySelector('.echo-card-front');
+            var front = card.querySelector(".echo-card-front");
             if (front) {
-                front.innerHTML = '';
-                front.appendChild(createEl('span', 'echo-card-front-star', '✶'));
-                front.appendChild(createEl('span', 'echo-card-front-position', draw.position_label || ''));
-                front.appendChild(createEl('span', 'echo-card-front-name', draw.name_cn || ''));
-                front.appendChild(createEl('span', 'echo-card-front-orientation', draw.orientation_label || ''));
+                front.innerHTML = "";
+                front.appendChild(createEl("span", "echo-card-front-star", "✶"));
+                front.appendChild(createEl("span", "echo-card-front-position", draw.position_label || ""));
+                front.appendChild(createEl("span", "echo-card-front-name", draw.name || ""));
+                front.appendChild(createEl("span", "echo-card-front-orientation", draw.orientation_label || ""));
             }
-            card.classList.add('is-flipped');
+            card.classList.add("is-flipped");
             updateProgress();
-            var wait = reduceMotion ? 0 : (parseInt(intro('flip_ms', 600), 10) || 600);
+            var wait = reduceMotion ? 0 : (parseInt(intro("flip_ms", 600), 10) || 600);
             return new Promise(function (resolve) { setTimeout(resolve, wait); }).then(function () {
                 return showReading(data.reading || {}, draw);
             }).then(function () {
@@ -1754,74 +2002,161 @@ var EchoRitual = (function () {
                 return null;
             }).then(function () {
                 state.busy = false;
-                renderRoundActions(data);
+                var suggestions = (data.reading && data.reading.suggestions) || [];
+                renderRoundActions(suggestions, false);
                 return null;
             });
         }).catch(function (error) {
             state.busy = false;
-            card.classList.remove('echo-card-selected');
+            card.classList.remove("echo-card-selected");
             for (var j = 0; j < buttons.length; j++) buttons[j].disabled = false;
-            addSystemMessage(error.message || '抽牌没有完成，请再试一次。', 'echo-error');
+            addSystemMessage(error.message || "The draw did not complete. Please try again.", "echo-error");
+            setComposerEnabled(true);
         });
     }
 
     function showReading(reading, draw) {
-        var row = createEl('div', 'ai-chat-row ai-chat-row-ai');
-        var bubble = createEl('div', 'ai-chat-bubble ai-chat-bubble-ai echo-reading');
-        var head = createEl('div', 'echo-reading-head');
-        head.appendChild(createEl('span', 'echo-reading-position', draw.position_label || reading.position_label || ''));
-        head.appendChild(createEl('span', 'echo-reading-name', (draw.name_cn || '') + ' · ' + (draw.orientation_label || '')));
-        var body = createEl('div', 'echo-reading-text');
+        var row = createEl("div", "ai-chat-row ai-chat-row-ai");
+        var bubble = createEl("div", "ai-chat-bubble ai-chat-bubble-ai echo-reading");
+        var head = createEl("div", "echo-reading-head");
+        head.appendChild(createEl("span", "echo-reading-position", draw.position_label || reading.position_label || ""));
+        head.appendChild(createEl("span", "echo-reading-name", (draw.name || "") + (draw.orientation_label ? " · " + draw.orientation_label : "")));
+        var body = createEl("div", "echo-reading-text");
         bubble.appendChild(head);
         bubble.appendChild(body);
         row.appendChild(bubble);
         if (els.bubbles) els.bubbles.appendChild(row);
         scrollBottom();
-        return typeInto(body, reading.text || '', intro('type_ms', 18));
+        return typeInto(body, reading.text || "", intro("type_ms", 18));
     }
 
     function showRelation(relation) {
         var text = relation && relation.paragraphs && relation.paragraphs.length
-            ? relation.paragraphs.join('\n\n')
-            : (relation && relation.text) || '';
+            ? relation.paragraphs.join("\n\n")
+            : (relation && relation.text) || "";
         if (!text) return Promise.resolve();
-        var row = createEl('div', 'ai-chat-row ai-chat-row-ai');
-        var bubble = createEl('div', 'ai-chat-bubble ai-chat-bubble-ai echo-relation');
-        bubble.appendChild(createEl('span', 'echo-relation-label', intro('relation_label', '牌间关系')));
-        var body = createEl('div', 'echo-reading-text');
+        var row = createEl("div", "ai-chat-row ai-chat-row-ai");
+        var bubble = createEl("div", "ai-chat-bubble ai-chat-bubble-ai echo-relation");
+        bubble.appendChild(createEl("span", "echo-relation-label", intro("relation_label", "Relationship between the cards")));
+        var body = createEl("div", "echo-relation-text");
         bubble.appendChild(body);
         row.appendChild(bubble);
         if (els.bubbles) els.bubbles.appendChild(row);
         scrollBottom();
-        return typeInto(body, text, intro('type_ms', 18));
+        return typeInto(body, text, intro("type_ms", 18));
     }
 
-    function renderRoundActions(data) {
-        if (!els.options || state.crisis) return;
+    function renderRoundActions(suggestions, limitReached, guidance) {
+        if (!els.options) return;
         clearOptions();
-        var canDeepen = !!data.can_deepen;
-        if (canDeepen) {
-            var deepen = createEl('button', 'ai-chat-option echo-deepen', intro('deepen', '往深看 · 再抽一张'));
-            deepen.type = 'button';
-            deepen.addEventListener('click', function () {
-                if (state.busy || state.crisis) return;
-                state.busy = false;
+        state.stage = "reading";
+        if (!limitReached) {
+            (suggestions || []).slice(0, 3).forEach(function (question) {
+                var chip = createEl("button", "ai-chat-option echo-followup-suggestion", question);
+                chip.type = "button";
+                chip.addEventListener("click", function () {
+                    if (state.busy || state.crisis || state.closed) return;
+                    sendFollowup(question);
+                });
+                els.options.appendChild(chip);
+            });
+        }
+        if (state.drawn < state.maxRounds) {
+            var deepen = createEl("button", "ai-chat-option echo-deepen", intro("deepen", "Go deeper · draw another card"));
+            deepen.type = "button";
+            deepen.addEventListener("click", function () {
+                if (state.busy || state.crisis || state.closed) return;
+                state.stage = "deck";
+                setComposerEnabled(false);
+                clearOptions();
                 renderDeck(state.drawn + 1);
             });
             els.options.appendChild(deepen);
         }
-        var close = createEl('button', 'ai-chat-option echo-close', intro('close', '到这里，收尾'));
-        close.type = 'button';
-        close.addEventListener('click', closeReading);
+        var close = createEl("button", "ai-chat-option echo-close", intro("close", "Close the reading here"));
+        close.type = "button";
+        close.addEventListener("click", closeReading);
         els.options.appendChild(close);
+
+        setComposerPlaceholder(limitReached
+            ? "Two follow-ups used. Draw the next card, close the reading, or type a note."
+            : "Ask about this card, or type what you are noticing.");
+        setComposerEnabled(true);
+        if (guidance) addSystemMessage(guidance, "echo-guidance");
         scrollBottom();
+    }
+
+    function submitInput() {
+        if (!state.active || state.busy || state.crisis) return;
+        if (!els.input) return;
+        var text = String(els.input.value || "").trim();
+        if (!text) {
+            els.input.focus();
+            return;
+        }
+        els.input.value = "";
+        autoGrowInput();
+        if (state.stage === "topic") {
+            beginReading("", text, text);
+            return;
+        }
+        if (state.stage === "reading") {
+            sendFollowup(text);
+            return;
+        }
+        if (state.stage === "closed") {
+            renderUser(text);
+            addSystemMessage("This reading is closed. Use \"Draw again\" to start a new one.", "echo-note");
+            return;
+        }
+        els.input.focus();
+    }
+
+    function sendFollowup(text) {
+        if (state.busy || state.crisis || state.closed || !state.token) return;
+        var message = String(text || "").trim();
+        if (!message) return;
+        state.busy = true;
+        setComposerEnabled(false);
+        disableOptions();
+        clearOptions();
+        renderUser(message);
+        ajax("allscented_echo_followup", { token: state.token, text: message, round: state.drawn }).then(function (data) {
+            if (data && data.crisis) {
+                showCrisis(data);
+                return null;
+            }
+            if (data && data.limit_reached) {
+                state.busy = false;
+                state.followupsUsed = parseInt(data.followups_used || 2, 10);
+                renderRoundActions([], true, data.guidance || intro("followup_limit", "You have asked two follow-ups for this card."));
+                return null;
+            }
+            state.followupsUsed = parseInt(data.followups_used || (state.followupsUsed + 1), 10);
+            var segments = (data && data.segments && data.segments.length)
+                ? data.segments
+                : (data && data.text ? [data.text] : []);
+            return typeSegments(segments).then(function () {
+                state.busy = false;
+                var reached = state.followupsUsed >= 2 || !!(data && data.limit_reached);
+                renderRoundActions((data && data.suggestions) || [], reached, reached
+                    ? intro("followup_limit", "You have asked two follow-ups for this card. Draw the next card when you are ready, or close the reading.")
+                    : "");
+            });
+        }).catch(function (error) {
+            state.busy = false;
+            addSystemMessage(error.message || "The follow-up did not go through. Please try again.", "echo-error");
+            renderRoundActions([], state.followupsUsed >= 2);
+        });
     }
 
     function closeReading() {
         if (state.busy || state.crisis || state.closed || !state.token) return;
         state.busy = true;
+        state.stage = "closing";
         clearOptions();
-        ajax('allscented_echo_close', { token: state.token }).then(function (data) {
+        setComposerEnabled(false);
+        ajax("allscented_echo_close", { token: state.token }).then(function (data) {
             if (data && data.crisis) {
                 showCrisis(data);
                 return;
@@ -1829,39 +2164,59 @@ var EchoRitual = (function () {
             showClosing(data);
         }).catch(function (error) {
             state.busy = false;
-            addSystemMessage(error.message || '收尾没有完成，请再试一次。', 'echo-error');
-            var retry = createEl('button', 'ai-chat-option', intro('close', '到这里，收尾'));
-            retry.type = 'button';
-            retry.addEventListener('click', closeReading);
+            addSystemMessage(error.message || "The closing did not complete. Please try again.", "echo-error");
+            var retry = createEl("button", "ai-chat-option echo-close", intro("close", "Close the reading here"));
+            retry.type = "button";
+            retry.addEventListener("click", closeReading);
             if (els.options) els.options.appendChild(retry);
+            setComposerEnabled(true);
         });
     }
 
+    function whyBlock(card) {
+        var wrap = createEl("div", "echo-scent-why-block");
+        var rows = [
+            ["Why", card.why_notes],
+            ["Ritual", card.why_ritual],
+            ["Caveat", card.why_caveat]
+        ];
+        var rendered = false;
+        rows.forEach(function (row) {
+            if (!row[1]) return;
+            var line = createEl("p", "echo-scent-why-line");
+            line.appendChild(createEl("span", "echo-scent-why-label", row[0]));
+            line.appendChild(createEl("span", "echo-scent-why-text", row[1]));
+            wrap.appendChild(line);
+            rendered = true;
+        });
+        if (!rendered && card.why_read) {
+            wrap.appendChild(createEl("p", "echo-scent-why", card.why_read));
+        }
+        return wrap;
+    }
+
     function buildScentCard(card, index) {
-        var article = createEl('article', 'echo-scent-card');
+        var article = createEl("article", "echo-scent-card");
         if (card.img) {
-            var media = createEl('div', 'echo-scent-media');
-            var img = createEl('img', '');
+            var media = createEl("div", "echo-scent-media");
+            var img = createEl("img", "");
             img.src = card.img;
-            img.alt = card.name || '';
-            img.loading = 'lazy';
+            img.alt = card.name || "";
+            img.loading = "lazy";
             media.appendChild(img);
             article.appendChild(media);
         }
-        var body = createEl('div', 'echo-scent-body');
-        body.appendChild(createEl('span', 'echo-scent-role', index === 0 ? '主推' : '备选'));
-        body.appendChild(createEl('h3', 'echo-scent-name', card.name || ''));
-        if (card.price) body.appendChild(createEl('span', 'echo-scent-price', card.price));
+        var body = createEl("div", "echo-scent-body");
+        body.appendChild(createEl("span", "echo-scent-role", index === 0 ? "Primary pick" : "Backup pick"));
+        body.appendChild(createEl("h3", "echo-scent-name", card.name || ""));
+        if (card.price) body.appendChild(createEl("span", "echo-scent-price", card.price));
         if (card.family || card.notes) {
-            body.appendChild(createEl('span', 'echo-scent-notes',
-                [card.family, card.notes].filter(Boolean).join(' · ')));
+            body.appendChild(createEl("span", "echo-scent-notes",
+                [card.family, card.notes].filter(Boolean).join(" · ")));
         }
-        if (card.why_read) body.appendChild(createEl('p', 'echo-scent-why', card.why_read));
-        if (card.caveat && String(card.why_read || '').indexOf(card.caveat) === -1) {
-            body.appendChild(createEl('p', 'echo-scent-caveat', card.caveat));
-        }
+        body.appendChild(whyBlock(card));
         if (card.link) {
-            var link = createEl('a', 'echo-scent-link', '查看这支香 →');
+            var link = createEl("a", "echo-scent-link", "View this scent →");
             link.href = card.link;
             body.appendChild(link);
         }
@@ -1869,37 +2224,77 @@ var EchoRitual = (function () {
         return article;
     }
 
+    function buildExternalCard(card) {
+        var article = createEl("article", "echo-scent-card echo-scent-external");
+        var body = createEl("div", "echo-scent-body");
+        body.appendChild(createEl("span", "echo-external-badge", "External pick"));
+        if (card.brand) body.appendChild(createEl("span", "echo-scent-brand", card.brand));
+        body.appendChild(createEl("h3", "echo-scent-name", card.name || ""));
+        if (card.retailer) body.appendChild(createEl("span", "echo-scent-retailer", "Sold by " + card.retailer));
+        if (card.notes) body.appendChild(createEl("span", "echo-scent-notes", card.notes));
+        body.appendChild(whyBlock(card));
+        var href = safeHref(card.url || card.link);
+        if (href) {
+            var retailer = card.retailer || "the retailer";
+            var link = createEl("a", "echo-scent-link", "View at " + retailer + " →");
+            link.href = href;
+            link.target = "_blank";
+            link.rel = card.sponsored ? "noopener noreferrer sponsored" : "noopener noreferrer";
+            body.appendChild(link);
+        } else {
+            body.appendChild(createEl("span", "echo-scent-note", "Check this scent with " + (card.retailer || "an external retailer") + "."));
+        }
+        article.appendChild(body);
+        return article;
+    }
+
     function showClosing(data) {
         state.closed = true;
+        state.stage = "closed";
         state.busy = false;
         clearOptions();
         updateProgress();
+        setComposerEnabled(true);
+        setComposerPlaceholder("This reading is complete. Use \"Draw again\" to start over.");
         if (!els.summaryCard || !els.summarySection) return;
-        els.summaryCard.innerHTML = '';
-        els.summarySection.style.display = 'block';
+        els.summaryCard.innerHTML = "";
+        els.summarySection.style.display = "block";
 
-        var inner = createEl('div', 'ai-summary-inner echo-closing');
-        var top = createEl('div', 'echo-closing-top');
-        top.appendChild(createEl('span', 'echo-closing-eyebrow', intro('closing_label', '收尾 · 香气方向')));
-        top.appendChild(createEl('h2', 'echo-energy-word', data.energy_word || ''));
-        if (data.energy_note) top.appendChild(createEl('p', 'echo-energy-note', data.energy_note));
+        var inner = createEl("div", "ai-summary-inner echo-closing");
+        var top = createEl("div", "echo-closing-top");
+        top.appendChild(createEl("span", "echo-closing-eyebrow", intro("closing_label", "Closing · scent direction")));
+        top.appendChild(createEl("h2", "echo-energy-word", data.energy_word || ""));
+        if (data.energy_note) top.appendChild(createEl("p", "echo-energy-note", data.energy_note));
         inner.appendChild(top);
 
-        if (data.summary) inner.appendChild(createEl('p', 'echo-closing-summary', data.summary));
+        if (data.summary) inner.appendChild(createEl("p", "echo-closing-summary", data.summary));
 
-        var grid = createEl('div', 'echo-scent-grid');
+        inner.appendChild(createEl("p", "echo-scent-section-label", "On-site picks"));
+        var grid = createEl("div", "echo-scent-grid");
         (data.cards || []).slice(0, 2).forEach(function (card, index) {
             grid.appendChild(buildScentCard(card, index));
         });
         inner.appendChild(grid);
 
-        if (data.sovereignty_line) {
-            inner.appendChild(createEl('p', 'echo-sovereignty', data.sovereignty_line));
+        var external = Array.isArray(data.external_cards) ? data.external_cards : [];
+        if (external.length) {
+            inner.appendChild(createEl("p", "echo-scent-section-label", "External picks"));
+            inner.appendChild(createEl("p", "echo-scent-section-note",
+                "These are outside our shop. We link out neutrally and are not the seller."));
+            var externalGrid = createEl("div", "echo-scent-grid echo-scent-grid-external");
+            external.forEach(function (card) {
+                externalGrid.appendChild(buildExternalCard(card));
+            });
+            inner.appendChild(externalGrid);
         }
-        var actions = createEl('div', 'ai-summary-actions');
-        var restart = createEl('button', 'ai-start-over echo-restart', '重新抽一次');
-        restart.type = 'button';
-        restart.addEventListener('click', function () {
+
+        var sovereignty = data.sovereignty_text || data.sovereignty_line;
+        if (sovereignty) inner.appendChild(createEl("p", "echo-sovereignty", sovereignty));
+
+        var actions = createEl("div", "ai-summary-actions");
+        var restart = createEl("button", "ai-start-over echo-restart", "Draw again");
+        restart.type = "button";
+        restart.addEventListener("click", function () {
             reset();
         });
         actions.appendChild(restart);
@@ -1907,7 +2302,7 @@ var EchoRitual = (function () {
 
         els.summaryCard.appendChild(inner);
         if (els.summarySection.scrollIntoView) {
-            els.summarySection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            els.summarySection.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
         }
     }
 
@@ -1918,34 +2313,37 @@ var EchoRitual = (function () {
     function start() {
         bind();
         if (!els.bubbles) return;
-        state.config = readJson('echo-public-config') || {};
-        var defaults = readJson('ai-engine-defaults') || {};
+        state.config = readJson("echo-public-config") || {};
+        var defaults = readJson("ai-engine-defaults") || {};
         state.persona = defaults.echo || null;
         if (!state.config.topics || !state.config.topics.length) {
-            addSystemMessage('占卜内容没有加载成功，请刷新页面后再试。', 'echo-error');
-            if (els.section) els.section.style.display = 'block';
+            addSystemMessage("The reading content did not load. Please refresh the page and try again.", "echo-error");
+            if (els.section) els.section.style.display = "block";
             return;
         }
         state.active = true;
-        state.token = '';
+        state.token = "";
         state.topic = null;
         state.drawn = 0;
         state.maxRounds = parseInt(state.config.max_rounds || 4, 10) || 4;
-        state.busy = false;
+        state.followupsUsed = 0;
+        state.stage = "idle";
+        state.busy = true;
         state.closed = false;
         state.crisis = false;
 
-        els.bubbles.innerHTML = '';
+        els.bubbles.innerHTML = "";
         clearOptions();
-        if (els.summaryCard) els.summaryCard.innerHTML = '';
-        if (els.summarySection) els.summarySection.style.display = 'none';
-        if (els.section) els.section.style.display = 'block';
+        if (els.input) els.input.value = "";
+        if (els.summaryCard) els.summaryCard.innerHTML = "";
+        if (els.summarySection) els.summarySection.style.display = "none";
+        if (els.section) els.section.style.display = "block";
         setHeader();
         updateProgress();
+        setComposerEnabled(false);
         scrollToChat();
 
-        state.busy = true;
-        typeMessage(intro('greeting', '我是 Echo。先选一个主题，或者写下你的问题。然后从三张牌背里抽一张。')).then(function () {
+        typeMessage(intro("greeting", "I am Echo. Pick a topic, or write your question. Then draw one card from the three backs.")).then(function () {
             state.busy = false;
             renderTopics();
         });
@@ -1955,22 +2353,25 @@ var EchoRitual = (function () {
         state.active = false;
         state.config = null;
         state.persona = null;
-        state.token = '';
+        state.token = "";
         state.topic = null;
         state.drawn = 0;
         state.maxRounds = 4;
+        state.followupsUsed = 0;
+        state.stage = "idle";
         state.busy = false;
         state.closed = false;
         state.crisis = false;
-        if (els.bubbles) els.bubbles.innerHTML = '';
+        if (els.bubbles) els.bubbles.innerHTML = "";
         clearOptions();
-        if (els.summaryCard) els.summaryCard.innerHTML = '';
-        if (els.section) els.section.style.display = 'none';
-        if (els.summarySection) els.summarySection.style.display = 'none';
-        if (els.progress) els.progress.textContent = '';
-        var cards = document.querySelector('.char-cards-grid');
+        if (els.input) els.input.value = "";
+        if (els.summaryCard) els.summaryCard.innerHTML = "";
+        if (els.section) els.section.style.display = "none";
+        if (els.summarySection) els.summarySection.style.display = "none";
+        if (els.progress) els.progress.textContent = "";
+        var cards = document.querySelector(".char-cards-grid");
         if (cards && cards.scrollIntoView) {
-            cards.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            cards.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
         }
     }
 
@@ -1986,7 +2387,6 @@ var EchoRitual = (function () {
         isActive: isActive
     };
 })();
-
 window.startChat = function (personaId, options) {
     if (personaId === 'echo') {
         EchoRitual.start();

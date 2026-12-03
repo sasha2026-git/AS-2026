@@ -138,6 +138,57 @@ verify_assert(!function_exists('get_field'), 'harness confirms ACF is absent');
 verify_assert(!class_exists('WooCommerce'), 'harness confirms WooCommerce is absent');
 verify_assert(!empty($closing_one['cards'][0]['name']), 'closing resolves a fallback product without WooCommerce');
 
+
+/* ---- Interaction layer (Task B) ---- */
+$follow_draw = $first[0];
+$follow = allscented_echo_build_followup($follow_draw, 'work', 'why is this card here for me?', 0);
+$follow_text = $follow['text'];
+verify_assert(strpos($follow_text, allscented_echo_card_name($follow_draw['card'])) !== false,
+    'follow-up cites the exact card name');
+verify_assert(strpos($follow_text, $follow['position_label']) !== false,
+    'follow-up cites the card position');
+verify_assert(strpos($follow_text, $follow['orientation_label']) !== false,
+    'follow-up cites the upright/reversed orientation');
+verify_assert(strpos($follow_text, 'why is this card here for me?') !== false,
+    'follow-up quotes the user question back in context');
+verify_assert(!empty($follow['suggestions']), 'first follow-up returns next suggestions');
+$follow_limited = allscented_echo_build_followup($follow_draw, 'work', 'one more', 2);
+verify_assert(!empty($follow_limited['limit_reached']), 'third follow-up on the same card hits the limit');
+verify_assert(empty($follow_limited['suggestions']) && !empty($follow_limited['guidance']),
+    'limit response returns guidance instead of new suggestions');
+verify_assert(strpos($follow_limited['guidance'], 'Draw the next card') !== false,
+    'limit guidance points to the next card or closing');
+
+$public_card = allscented_echo_card_public_en($follow_draw['card'], $follow_draw['orientation'], 1);
+verify_assert(!array_key_exists('name_cn', $public_card), 'public card payload exposes no name_cn');
+verify_assert(!empty($public_card['name']) && !preg_match('/[\x{4e00}-\x{9fff}]/u', $public_card['name']),
+    'public card name is the English render name');
+
+$externals = $closing_four['external_cards'];
+verify_assert(is_array($externals) && count($externals) >= 1,
+    'closing includes at least one external pick', 'got ' . count((array) $externals));
+if (!empty($externals)) {
+    $ext = $externals[0];
+    verify_assert(!empty($ext['brand']) && !empty($ext['name']) && !empty($ext['notes'])
+        && !empty($ext['retailer']) && !empty($ext['url']),
+        'external pick carries brand/name/notes/retailer/url');
+    verify_assert(!empty($ext['why_notes']) && !empty($ext['why_ritual']) && !empty($ext['why_caveat']),
+        'external pick carries why notes, ritual and caveat');
+    verify_assert(strpos($ext['why_read'], 'Why this pairing:') === 0
+        && strpos($ext['why_read'], 'Ritual:') !== false
+        && strpos($ext['why_read'], 'Caveat:') !== false,
+        'external why_read has Why / Ritual / Caveat');
+    verify_assert(isset($ext['sponsored']) && is_bool($ext['sponsored']),
+        'external pick carries an explicit sponsored boolean');
+}
+
+$echo_cfg_en = allscented_echo_public_config_en();
+verify_assert(!empty($echo_cfg_en['free_input']['note']), 'public config carries the unified free-input note');
+verify_assert(!empty($echo_cfg_en['safety']['copy_en']), 'public config carries English crisis copy');
+verify_assert(!empty($echo_cfg_en['followup']['max_per_round'])
+    && (int) $echo_cfg_en['followup']['max_per_round'] === 2,
+    'public config enforces two follow-ups per card');
+
 echo "========================\n";
 if ($failures) {
     echo 'RESULT: FAIL (' . count($failures) . ' of ' . $tests . " checks failed)\n";

@@ -743,7 +743,7 @@
             lines.push('Still thinking? The live advisor timed out — switching to guided mode.');
         }
         lines.push(offline);
-        lines.push('Free typing is available when the live advisor is online.');
+        lines.push('You can keep typing freely — guided mode will match your words to the closest options.');
         return lines.join('\n');
     }
 
@@ -760,8 +760,8 @@
         state.controller = null;
         renderOptions([], false, false);
         if (els.composer) {
-            els.composer.hidden = true;
-            els.composer.style.display = 'none';
+            els.composer.hidden = false;
+            els.composer.style.display = '';
         }
         clearTarot();
         addSystemMessage(fallbackNotice(reason));
@@ -1245,7 +1245,7 @@
         }
 
         if (external.length) {
-            wrap.appendChild(cardsHeading('Also matched on Amazon'));
+            wrap.appendChild(cardsHeading('External picks'));
             var externalGrid = document.createElement('div');
             externalGrid.className = 'as-advisor-card-grid as-advisor-card-grid-external';
             external.slice(0, 5).forEach(function (product) {
@@ -1356,7 +1356,7 @@
         if (href) {
             card.href = href;
             card.target = '_blank';
-            card.rel = 'noopener noreferrer nofollow';
+            card.rel = affiliate ? 'sponsored noopener noreferrer nofollow' : 'noopener noreferrer';
         }
 
         var brand = stringValue(product.brand) || 'Partner';
@@ -1383,15 +1383,9 @@
 
         var footer = document.createElement('div');
         footer.className = 'as-advisor-card-footer';
-        if (!affiliate) {
-            var note = document.createElement('span');
-            note.className = 'as-advisor-affiliate-note';
-            note.textContent = 'Affiliate links coming soon';
-            footer.appendChild(note);
-        }
         var badge = document.createElement('span');
         badge.className = 'as-advisor-retailer-badge';
-        badge.textContent = 'Amazon';
+        badge.textContent = product.retailer ? 'External pick · ' + product.retailer : 'External pick';
         footer.appendChild(badge);
         body.appendChild(footer);
 

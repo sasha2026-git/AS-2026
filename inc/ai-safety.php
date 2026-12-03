@@ -12,9 +12,11 @@ if (!defined('ABSPATH')) {
 
 function allscented_ai_crisis_keywords() {
     return array(
-        '自杀', '自残', '轻生', '不想活', '活不下去', '想死', '死了算了',
-        '结束生命', '结束自己', '伤害自己', '割腕', '跳楼', '上吊', '吞药',
-        '安眠药', '一了百了',
+        "\u{81ea}\u{6740}", "\u{81ea}\u{6b8b}", "\u{8f7b}\u{751f}", "\u{4e0d}\u{60f3}\u{6d3b}",
+        "\u{6d3b}\u{4e0d}\u{4e0b}\u{53bb}", "\u{60f3}\u{6b7b}", "\u{6b7b}\u{4e86}\u{7b97}\u{4e86}",
+        "\u{7ed3}\u{675f}\u{751f}\u{547d}", "\u{7ed3}\u{675f}\u{81ea}\u{5df1}", "\u{4f24}\u{5bb3}\u{81ea}\u{5df1}",
+        "\u{5272}\u{8155}", "\u{8df3}\u{697c}", "\u{4e0a}\u{540a}", "\u{541e}\u{836f}", "\u{5b89}\u{7720}\u{836f}",
+        "\u{4e00}\u{4e86}\u{767e}\u{4e86}",
         'suicide', 'kill myself', 'self-harm', 'self harm', 'end my life',
         'want to die', "don't want to live", 'do not want to live', 'hurt myself',
     );
@@ -36,9 +38,10 @@ function allscented_ai_detect_crisis($text) {
     if ($normalized === '') {
         return false;
     }
-    // Common harmless use: "想死你了" means "miss you", not a crisis signal.
-    if (strpos($normalized, '想死你') !== false) {
-        $normalized = str_replace('想死你', '想你', $normalized);
+    $harmless = "\u{60f3}\u{6b7b}\u{4f60}";
+    $replacement = "\u{60f3}\u{4f60}";
+    if (strpos($normalized, $harmless) !== false) {
+        $normalized = str_replace($harmless, $replacement, $normalized);
     }
     foreach (allscented_ai_crisis_keywords() as $needle) {
         if (strpos($normalized, $needle) !== false) {
@@ -62,17 +65,31 @@ function allscented_ai_site_region() {
     return stripos($locale, 'zh') === 0 ? 'cn' : 'na';
 }
 
+function allscented_ai_crisis_copy_en() {
+    return 'What you just wrote matters, and it is bigger than a scent reading. Please pause this and reach a real person right now: a friend you trust, a local crisis line, or emergency services. You do not have to carry this alone.';
+}
+
+function allscented_ai_crisis_hotline_text_en($region) {
+    if ($region === 'cn') {
+        return 'Mainland China: Beijing Suicide Research and Prevention Center 400-161-9995. If you are in immediate danger, call 110 or go to the nearest emergency room.';
+    }
+    return 'US & Canada: 988 Suicide & Crisis Lifeline — call or text 988. If you are in immediate danger, call 911 or go to the nearest emergency room.';
+}
+
 function allscented_ai_crisis_payload($persona = 'unknown') {
+    $region = allscented_ai_site_region();
     return array(
         'crisis' => true,
         'abort' => true,
         'persona' => $persona,
         'copy' => allscented_ai_crisis_copy(),
-        'region' => allscented_ai_site_region(),
+        'copy_en' => allscented_ai_crisis_copy_en(),
+        'region' => $region,
         'hotlines' => array(
             'cn' => '400-161-9995',
             'na' => '988',
         ),
+        'hotline_text_en' => allscented_ai_crisis_hotline_text_en($region),
     );
 }
 

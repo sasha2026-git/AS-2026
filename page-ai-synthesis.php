@@ -51,7 +51,7 @@ $ai_placeholder = isset($ai_ui_strings['placeholder']) ? $ai_ui_strings['placeho
 $ai_send_label  = isset($ai_ui_strings['send']) ? $ai_ui_strings['send'] : 'Send';
 $ai_restart_label = isset($ai_ui_strings['restart']) ? $ai_ui_strings['restart'] : 'Start over';
 
-// ===== 数字人头像 & 对话/案例头像（v1.4.2 新增，可后台修改）=====
+// ===== Digital-human avatars & conversation/case avatars (v1.4.2, editable in WP admin) =====
 $g1_avatar = allscented_image_url('allscented_ai_g1_avatar', '');
 $g1_role   = allscented_field('allscented_ai_g1_role', 'CLINICAL AROMATHERAPIST · LUNÁ');
 $g1_short  = allscented_field('allscented_ai_g1_shortname', 'Luná');
@@ -109,13 +109,13 @@ $ai_engine_defaults = array(
         'avatar'  => $g1_avatar,
         'greeting' => "I'm Luná. Scent tends to arrive before words do, so we can take this slowly.\n\nIs there a smell in this room right now — anything at all, even faint?",
         'safety_note' => 'For general wellness use only — please consult a professional if you have specific health concerns.',
-        'summary_template' => 'Your synthesis reads {state} energy that peaks {time}. You are craving {craving}, delivered as {format}, with {sensitivity} as your boundary. I am narrowing the shortlist toward a scent ritual that supports your nervous system rather than overpowering it. 为什么这支香：{why_scent}',
+        'summary_template' => 'Your synthesis reads {state} energy that peaks {time}. You are craving {craving}, delivered as {format}, with {sensitivity} as your boundary. I am narrowing the shortlist toward a scent ritual that supports your nervous system rather than overpowering it. Why this scent: {why_scent}',
         'why_lines' => array(
-            '机制：{mechanism}',
-            '匹配：{match}',
-            '仪式：{ritual}',
+            'Mechanism: {mechanism}',
+            'Match: {match}',
+            'Ritual: {ritual}',
         ),
-        'closing' => 'Your intake is complete. I have translated the five signals into a synthesis and product direction. 想让它成为你的日常仪式，它就在站内；不需要也没关系——问诊本身已经完成它的事了。',
+        'closing' => 'Your intake is complete. I have translated the five signals into a synthesis and product direction. If you want to make it a daily ritual, the matches are in our collection — and you do not need any of it. The intake itself has already done its work.',
         'slots' => array('state', 'time', 'craving', 'format', 'sensitivity'),
         'fallback_categories' => array('home', 'personal'),
         'fallback_reason' => 'Best available match for your aromatherapy intake.',
@@ -555,7 +555,7 @@ $ai_external_json = wp_json_encode($ai_external_catalog, JSON_HEX_TAG | JSON_HEX
 if (!$ai_external_json) {
     $ai_external_json = '[]';
 }
-$echo_public_json = wp_json_encode(allscented_echo_public_config(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+$echo_public_json = wp_json_encode(allscented_echo_public_config_en(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 if (!$echo_public_json) {
     $echo_public_json = '{}';
 }
@@ -667,13 +667,14 @@ if (!$luna_content_json) {
                 <div id="ai-chat-progress" class="font-label-caps ai-chat-progress"></div>
             </div>
             <div id="as-tarot" class="as-tarot" role="group" aria-label="<?php echo esc_attr__('Drawn tarot card', 'allscented'); ?>" hidden></div>
-            <div id="ai-chat-bubbles" class="ai-chat-bubbles" role="log" aria-live="polite" aria-label="AI Synthesis conversation"></div>
-            <div id="ai-chat-options" class="ai-chat-options" aria-label="Conversation options"></div>
-            <div id="ai-chat-composer" class="ai-chat-composer" hidden>
+            <div id="ai-chat-bubbles" class="ai-chat-bubbles" role="log" aria-live="polite" aria-label="AI conversation"></div>
+            <div id="ai-chat-composer" class="ai-chat-composer">
+                <div id="ai-chat-options" class="ai-chat-options" role="group" aria-label="Suggested replies"></div>
+                <p id="ai-chat-composer-hint" class="ai-chat-composer-hint">You can type freely, or pick one of our suggestions.</p>
                 <div class="ai-chat-composer-row">
-                    <label class="sr-only" for="ai-chat-input">Message to your scent advisor</label>
-                    <textarea id="ai-chat-input" class="ai-chat-input" rows="1" maxlength="1000" placeholder="<?php echo esc_attr($ai_placeholder); ?>"></textarea>
-                    <button type="button" id="ai-chat-send" class="ai-chat-send"><?php echo esc_html($ai_send_label); ?></button>
+                    <label class="sr-only" for="ai-chat-input">Message your guide</label>
+                    <textarea id="ai-chat-input" class="ai-chat-input" rows="1" maxlength="1000" aria-label="Type your message" placeholder="<?php echo esc_attr($ai_placeholder); ?>"></textarea>
+                    <button type="button" id="ai-chat-send" class="ai-chat-send" aria-label="<?php echo esc_attr($ai_send_label); ?>"><?php echo esc_html($ai_send_label); ?></button>
                 </div>
                 <div class="ai-chat-composer-meta">
                     <button type="button" id="ai-chat-restart" class="ai-chat-restart"><?php echo esc_html($ai_restart_label); ?></button>

@@ -449,7 +449,7 @@ if (function_exists('acf_add_local_field_group')) {
 
     acf_add_local_field_group(array(
         'key' => 'group_allscented_home',
-        'title' => '🏠 首页内容（AllScented Home）',
+        'title' => '🏠 Home content (AllScented Home)',
         'fields' => array(
             array(
                 'key' => 'tab_hero',
@@ -458,7 +458,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_hero_badge',
-                'label' => 'Hero 顶部小字',
+                'label' => 'Hero eyebrow',
                 'name' => 'allscented_home_hero_badge',
                 'type' => 'text',
                 'default_value' => 'ALLSCENTED · SENSORY INTELLIGENCE',
@@ -466,7 +466,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_hero_title',
-                'label' => 'Hero 大标题',
+                'label' => 'Hero heading',
                 'name' => 'allscented_home_hero_title',
                 'type' => 'text',
                 'default_value' => 'Where Memory Becomes Scent',
@@ -474,7 +474,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_hero_subtitle',
-                'label' => 'Hero 副标题',
+                'label' => 'Hero subheading',
                 'name' => 'allscented_home_hero_subtitle',
                 'type' => 'textarea',
                 'default_value' => 'AI-powered fragrance synthesis from your most intimate narratives',
@@ -484,7 +484,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_hero_cta',
-                'label' => 'Hero 按钮文字',
+                'label' => 'Hero button text',
                 'name' => 'allscented_home_hero_cta',
                 'type' => 'text',
                 'default_value' => 'BEGIN YOUR AI SYNTHESIS',
@@ -492,30 +492,30 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_hero_image',
-                'label' => 'Hero 背景图',
+                'label' => 'Hero background image',
                 'name' => 'allscented_home_hero_image',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '50',
                 'wrapper' => array('width' => 50),
             ),
             array(
-                'key' => 'tab_ai_顾问卡片',
-                'label' => 'AI 顾问卡片',
+                'key' => 'tab_ai_advisor_cards',
+                'label' => 'AI advisor cards',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_h_g1_group',
-                'label' => '顾问 1 · Luná（The Healer）',
+                'label' => 'Advisor 1 · Luná (The Healer)',
                 'name' => 'allscented_home_g1',
                 'type' => 'group',
                 'layout' => 'block',
                 'sub_fields' => array(
                     array(
                         'key' => 'field_h_g1_icon',
-                        'label' => '图标（图标名，默认 spa）',
+                        'label' => 'Icon (icon name, default spa)',
                         'name' => 'icon',
                         'type' => 'text',
                         'default_value' => 'spa',
@@ -523,17 +523,17 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g1_avatar',
-                        'label' => '头像图片（可选，上传后替代图标）',
+                        'label' => 'Avatar image (optional; replaces the icon when uploaded)',
                         'name' => 'avatar',
                         'type' => 'image',
                         'return_format' => 'url',
                         'preview_size' => 'medium',
-                        'instructions' => '上传数字人头像图片；留空则显示默认图标',
+                        'instructions' => 'Upload a digital-human avatar image; leave empty to show the default icon.',
                         'wrapper' => array('width' => 50),
                     ),
                     array(
                         'key' => 'field_h_g1_label',
-                        'label' => '小标签',
+                        'label' => 'Eyebrow',
                         'name' => 'label',
                         'type' => 'text',
                         'default_value' => 'AI SCENT THERAPIST · LUNÁ',
@@ -541,7 +541,7 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g1_name',
-                        'label' => '名字',
+                        'label' => 'Name',
                         'name' => 'name',
                         'type' => 'text',
                         'default_value' => 'The Healer',
@@ -549,7 +549,7 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g1_desc',
-                        'label' => '描述',
+                        'label' => 'Description',
                         'name' => 'desc',
                         'type' => 'textarea',
                         'default_value' => 'Tell me how you feel today. I listen, I understand — and I find a fragrance that speaks to your heart.',
@@ -559,7 +559,7 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g1_tag1',
-                        'label' => '标签 1',
+                        'label' => 'Label 1',
                         'name' => 'tag1',
                         'type' => 'text',
                         'default_value' => 'EMOTIONAL',
@@ -567,7 +567,7 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g1_tag2',
-                        'label' => '标签 2',
+                        'label' => 'Label 2',
                         'name' => 'tag2',
                         'type' => 'text',
                         'default_value' => 'THERAPEUTIC',
@@ -575,7 +575,7 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g1_cta',
-                        'label' => '按钮文字',
+                        'label' => 'Button text',
                         'name' => 'cta',
                         'type' => 'text',
                         'default_value' => 'Start consultation',
@@ -583,26 +583,26 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g1_link',
-                        'label' => '首页Guide卡链接 / Guide card link',
+                        'label' => 'Home guide card link',
                         'name' => 'link',
                         'type' => 'url',
                         'return_format' => 'url',
                         'default_value' => '',
-                        'instructions' => '留空则默认跳转 AI Synthesis 并自动选择该顾问；填写完整 URL 则直接使用。',
+                        'instructions' => 'Leave empty to open AI Synthesis with this advisor preselected; enter a full URL to use it directly.',
                         'wrapper' => array('width' => 100),
                     ),
                 ),
             ),
             array(
                 'key' => 'field_h_g2_group',
-                'label' => '顾问 2 · Echo（The Mystic）',
+                'label' => 'Advisor 2 · Echo (The Mystic)',
                 'name' => 'allscented_home_g2',
                 'type' => 'group',
                 'layout' => 'block',
                 'sub_fields' => array(
                     array(
                         'key' => 'field_h_g2_icon',
-                        'label' => '图标（图标名，默认 auto_awesome）',
+                        'label' => 'Icon (icon name, default auto_awesome)',
                         'name' => 'icon',
                         'type' => 'text',
                         'default_value' => 'auto_awesome',
@@ -610,17 +610,17 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g2_avatar',
-                        'label' => '头像图片（可选，上传后替代图标）',
+                        'label' => 'Avatar image (optional; replaces the icon when uploaded)',
                         'name' => 'avatar',
                         'type' => 'image',
                         'return_format' => 'url',
                         'preview_size' => 'medium',
-                        'instructions' => '上传数字人头像图片；留空则显示默认图标',
+                        'instructions' => 'Upload a digital-human avatar image; leave empty to show the default icon.',
                         'wrapper' => array('width' => 50),
                     ),
                     array(
                         'key' => 'field_h_g2_label',
-                        'label' => '小标签',
+                        'label' => 'Eyebrow',
                         'name' => 'label',
                         'type' => 'text',
                         'default_value' => 'AI SCENT FORTUNE TELLER · ECHO',
@@ -628,7 +628,7 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g2_name',
-                        'label' => '名字',
+                        'label' => 'Name',
                         'name' => 'name',
                         'type' => 'text',
                         'default_value' => 'The Mystic',
@@ -636,7 +636,7 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g2_desc',
-                        'label' => '描述',
+                        'label' => 'Description',
                         'name' => 'desc',
                         'type' => 'textarea',
                         'default_value' => 'Curious what the universe has in store for you? Let the stars guide your scent — for fun, for hope, for destiny.',
@@ -646,7 +646,7 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g2_tag1',
-                        'label' => '标签 1',
+                        'label' => 'Label 1',
                         'name' => 'tag1',
                         'type' => 'text',
                         'default_value' => 'DIVINATION',
@@ -654,7 +654,7 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g2_tag2',
-                        'label' => '标签 2',
+                        'label' => 'Label 2',
                         'name' => 'tag2',
                         'type' => 'text',
                         'default_value' => 'RITUAL',
@@ -662,7 +662,7 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g2_cta',
-                        'label' => '按钮文字',
+                        'label' => 'Button text',
                         'name' => 'cta',
                         'type' => 'text',
                         'default_value' => 'Cast your fortune',
@@ -670,26 +670,26 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g2_link',
-                        'label' => '首页Guide卡链接 / Guide card link',
+                        'label' => 'Home guide card link',
                         'name' => 'link',
                         'type' => 'url',
                         'return_format' => 'url',
                         'default_value' => '',
-                        'instructions' => '留空则默认跳转 AI Synthesis 并自动选择该顾问；填写完整 URL 则直接使用。',
+                        'instructions' => 'Leave empty to open AI Synthesis with this advisor preselected; enter a full URL to use it directly.',
                         'wrapper' => array('width' => 100),
                     ),
                 ),
             ),
             array(
                 'key' => 'field_h_g3_group',
-                'label' => '顾问 3 · Sage（The Strategist）',
+                'label' => 'Advisor 3 · Sage (The Strategist)',
                 'name' => 'allscented_home_g3',
                 'type' => 'group',
                 'layout' => 'block',
                 'sub_fields' => array(
                     array(
                         'key' => 'field_h_g3_icon',
-                        'label' => '图标（图标名，默认 business_center）',
+                        'label' => 'Icon (icon name, default business_center)',
                         'name' => 'icon',
                         'type' => 'text',
                         'default_value' => 'business_center',
@@ -697,17 +697,17 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g3_avatar',
-                        'label' => '头像图片（可选，上传后替代图标）',
+                        'label' => 'Avatar image (optional; replaces the icon when uploaded)',
                         'name' => 'avatar',
                         'type' => 'image',
                         'return_format' => 'url',
                         'preview_size' => 'medium',
-                        'instructions' => '上传数字人头像图片；留空则显示默认图标',
+                        'instructions' => 'Upload a digital-human avatar image; leave empty to show the default icon.',
                         'wrapper' => array('width' => 50),
                     ),
                     array(
                         'key' => 'field_h_g3_label',
-                        'label' => '小标签',
+                        'label' => 'Eyebrow',
                         'name' => 'label',
                         'type' => 'text',
                         'default_value' => 'SCENT MEMORY CONSULTANT · SAGE',
@@ -715,7 +715,7 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g3_name',
-                        'label' => '名字',
+                        'label' => 'Name',
                         'name' => 'name',
                         'type' => 'text',
                         'default_value' => 'The Strategist',
@@ -723,7 +723,7 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g3_desc',
-                        'label' => '描述',
+                        'label' => 'Description',
                         'name' => 'desc',
                         'type' => 'textarea',
                         'default_value' => 'For hotels, boutiques, and brands. I design a scent strategy that becomes part of your identity and drives results.',
@@ -733,7 +733,7 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g3_tag1',
-                        'label' => '标签 1',
+                        'label' => 'Label 1',
                         'name' => 'tag1',
                         'type' => 'text',
                         'default_value' => 'COMMERCIAL',
@@ -741,7 +741,7 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g3_tag2',
-                        'label' => '标签 2',
+                        'label' => 'Label 2',
                         'name' => 'tag2',
                         'type' => 'text',
                         'default_value' => 'BRANDING',
@@ -749,7 +749,7 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g3_cta',
-                        'label' => '按钮文字',
+                        'label' => 'Button text',
                         'name' => 'cta',
                         'type' => 'text',
                         'default_value' => 'Request consultation',
@@ -757,24 +757,24 @@ if (function_exists('acf_add_local_field_group')) {
                     ),
                     array(
                         'key' => 'field_h_g3_link',
-                        'label' => '首页Guide卡链接 / Guide card link',
+                        'label' => 'Home guide card link',
                         'name' => 'link',
                         'type' => 'url',
                         'return_format' => 'url',
                         'default_value' => '',
-                        'instructions' => '留空则默认跳转 AI Synthesis 并自动选择该顾问；填写完整 URL 则直接使用。',
+                        'instructions' => 'Leave empty to open AI Synthesis with this advisor preselected; enter a full URL to use it directly.',
                         'wrapper' => array('width' => 100),
                     ),
                 ),
             ),
             array(
-                'key' => 'tab_the_archive_板块',
-                'label' => 'THE ARCHIVE 板块',
+                'key' => 'tab_the_archive_section',
+                'label' => 'THE ARCHIVE section',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_h_arc_eyebrow',
-                'label' => 'ARCHIVE 顶部小字',
+                'label' => 'ARCHIVE eyebrow',
                 'name' => 'allscented_home_arc_eyebrow',
                 'type' => 'text',
                 'default_value' => 'THE ARCHIVE',
@@ -782,7 +782,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_arc_title',
-                'label' => 'ARCHIVE 标题',
+                'label' => 'ARCHIVE heading',
                 'name' => 'allscented_home_arc_title',
                 'type' => 'text',
                 'default_value' => 'Curated Synthetics',
@@ -790,7 +790,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_arc_btn',
-                'label' => 'ARCHIVE 按钮文字',
+                'label' => 'ARCHIVE button text',
                 'name' => 'allscented_home_arc_btn',
                 'type' => 'text',
                 'default_value' => 'Explore More',
@@ -798,18 +798,18 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_arc1_img',
-                'label' => '卡片 1 图片',
+                'label' => 'Card 1 image',
                 'name' => 'allscented_home_arc1_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '50',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_h_arc1_tag',
-                'label' => '卡片 1 标签',
+                'label' => 'Card 1 label',
                 'name' => 'allscented_home_arc1_tag',
                 'type' => 'text',
                 'default_value' => 'FOR PERSONAL',
@@ -817,7 +817,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_arc1_title',
-                'label' => '卡片 1 标题',
+                'label' => 'Card 1 title',
                 'name' => 'allscented_home_arc1_title',
                 'type' => 'text',
                 'default_value' => 'The Intimate Narrative',
@@ -825,7 +825,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_arc1_desc',
-                'label' => '卡片 1 描述',
+                'label' => 'Card 1 description',
                 'name' => 'allscented_home_arc1_desc',
                 'type' => 'textarea',
                 'default_value' => 'How AI decoded the scent of childhood nostalgia for a private collection.',
@@ -835,28 +835,28 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_arc1_link',
-                'label' => '卡片 1 链接(URL)',
+                'label' => 'Card 1 link (URL)',
                 'name' => 'allscented_home_arc1_link',
                 'type' => 'url',
                 'default_value' => '',
-                'placeholder' => 'https:// 或 /journal/xxx 文章链接',
-                'instructions' => '点击卡片跳转的文章链接；留空则跳到 Journal 列表页',
+                'placeholder' => 'https:// or /journal/xxx article link',
+                'instructions' => 'Article link opened by the card; leave empty to go to the Journal index.',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_h_arc2_img',
-                'label' => '卡片 2 图片',
+                'label' => 'Card 2 image',
                 'name' => 'allscented_home_arc2_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '50',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_h_arc2_tag',
-                'label' => '卡片 2 标签',
+                'label' => 'Card 2 label',
                 'name' => 'allscented_home_arc2_tag',
                 'type' => 'text',
                 'default_value' => 'FOR HOME',
@@ -864,7 +864,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_arc2_title',
-                'label' => '卡片 2 标题',
+                'label' => 'Card 2 title',
                 'name' => 'allscented_home_arc2_title',
                 'type' => 'text',
                 'default_value' => 'Atmospheric Flux',
@@ -872,7 +872,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_arc2_desc',
-                'label' => '卡片 2 描述',
+                'label' => 'Card 2 description',
                 'name' => 'allscented_home_arc2_desc',
                 'type' => 'textarea',
                 'default_value' => 'Scents that adapt to light cycles and biometric data.',
@@ -882,28 +882,28 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_arc2_link',
-                'label' => '卡片 2 链接(URL)',
+                'label' => 'Card 2 link (URL)',
                 'name' => 'allscented_home_arc2_link',
                 'type' => 'url',
                 'default_value' => '',
-                'placeholder' => 'https:// 或 /journal/xxx 文章链接',
-                'instructions' => '点击卡片跳转的文章链接；留空则跳到 Journal 列表页',
+                'placeholder' => 'https:// or /journal/xxx article link',
+                'instructions' => 'Article link opened by the card; leave empty to go to the Journal index.',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_h_arc3_img',
-                'label' => '卡片 3 图片',
+                'label' => 'Card 3 image',
                 'name' => 'allscented_home_arc3_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '50',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_h_arc3_tag',
-                'label' => '卡片 3 标签',
+                'label' => 'Card 3 label',
                 'name' => 'allscented_home_arc3_tag',
                 'type' => 'text',
                 'default_value' => 'FOR COMMERCIAL',
@@ -911,7 +911,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_arc3_title',
-                'label' => '卡片 3 标题',
+                'label' => 'Card 3 title',
                 'name' => 'allscented_home_arc3_title',
                 'type' => 'text',
                 'default_value' => 'Brand Osmosis',
@@ -919,7 +919,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_arc3_desc',
-                'label' => '卡片 3 描述',
+                'label' => 'Card 3 description',
                 'name' => 'allscented_home_arc3_desc',
                 'type' => 'textarea',
                 'default_value' => 'Architectural scenting for luxury retail.',
@@ -929,22 +929,22 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_arc3_link',
-                'label' => '卡片 3 链接(URL)',
+                'label' => 'Card 3 link (URL)',
                 'name' => 'allscented_home_arc3_link',
                 'type' => 'url',
                 'default_value' => '',
-                'placeholder' => 'https:// 或 /journal/xxx 文章链接',
-                'instructions' => '点击卡片跳转的文章链接；留空则跳到 Journal 列表页',
+                'placeholder' => 'https:// or /journal/xxx article link',
+                'instructions' => 'Article link opened by the card; leave empty to go to the Journal index.',
                 'wrapper' => array('width' => 50),
             ),
             array(
-                'key' => 'tab_the_collection_板块',
-                'label' => 'THE COLLECTION 板块',
+                'key' => 'tab_the_collection_section',
+                'label' => 'THE COLLECTION section',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_h_col_eyebrow',
-                'label' => 'COLLECTION 顶部小字',
+                'label' => 'COLLECTION eyebrow',
                 'name' => 'allscented_home_col_eyebrow',
                 'type' => 'text',
                 'default_value' => 'THE COLLECTION',
@@ -952,7 +952,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_col_title',
-                'label' => 'COLLECTION 标题',
+                'label' => 'COLLECTION heading',
                 'name' => 'allscented_home_col_title',
                 'type' => 'text',
                 'default_value' => 'Signature Molecules',
@@ -960,18 +960,18 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_col_main_img',
-                'label' => '左侧大图',
+                'label' => 'Large image',
                 'name' => 'allscented_home_col_main_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=800&q=80',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_h_col_main_label',
-                'label' => '大图上小字',
+                'label' => 'Large image eyebrow',
                 'name' => 'allscented_home_col_main_label',
                 'type' => 'text',
                 'default_value' => 'THE ATELIER',
@@ -979,7 +979,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_col_main_title',
-                'label' => '大图标题',
+                'label' => 'Large image title',
                 'name' => 'allscented_home_col_main_title',
                 'type' => 'text',
                 'default_value' => 'AI-Designed for You',
@@ -987,28 +987,28 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_col_main_link',
-                'label' => '左侧大图链接(URL)',
+                'label' => 'Large image link (URL)',
                 'name' => 'allscented_home_col_main_link',
                 'type' => 'url',
                 'default_value' => '',
-                'placeholder' => 'https:// 或 /the-atelier/',
-                'instructions' => '点击大图跳转的链接；留空则跳到 THE ATELIER 页',
+                'placeholder' => 'https:// or /the-atelier/',
+                'instructions' => 'Link opened by the large image; leave empty to go to THE ATELIER page.',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_h_colp1_img',
-                'label' => '右侧产品 1 图片',
+                'label' => 'Right-side product 1 image',
                 'name' => 'allscented_home_colp1_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '50',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_h_colp1_name',
-                'label' => '右侧产品 1 名字',
+                'label' => 'Right-side product 1 name',
                 'name' => 'allscented_home_colp1_name',
                 'type' => 'text',
                 'default_value' => 'Aura No. 1',
@@ -1016,7 +1016,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_colp1_tag1',
-                'label' => '产品 1 标签1',
+                'label' => 'Product 1 label 1',
                 'name' => 'allscented_home_colp1_tag1',
                 'type' => 'text',
                 'default_value' => 'SERENE',
@@ -1024,7 +1024,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_colp1_tag2',
-                'label' => '产品 1 标签2',
+                'label' => 'Product 1 label 2',
                 'name' => 'allscented_home_colp1_tag2',
                 'type' => 'text',
                 'default_value' => 'MORNING',
@@ -1032,7 +1032,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_colp1_price',
-                'label' => '产品 1 价格',
+                'label' => 'Product 1 price',
                 'name' => 'allscented_home_colp1_price',
                 'type' => 'text',
                 'default_value' => '$185.00',
@@ -1040,28 +1040,28 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_colp1_link',
-                'label' => '产品 1 链接(URL)',
+                'label' => 'Product 1 link (URL)',
                 'name' => 'allscented_home_colp1_link',
                 'type' => 'url',
                 'default_value' => '',
-                'placeholder' => 'https:// 或 /product/xxx 产品链接',
-                'instructions' => '点击产品卡片跳转的产品链接；留空则跳到 THE ATELIER 页',
+                'placeholder' => 'https:// or /product/xxx product link',
+                'instructions' => 'Product link opened by the card; leave empty to go to THE ATELIER page.',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_h_colp2_img',
-                'label' => '右侧产品 2 图片',
+                'label' => 'Right-side product 2 image',
                 'name' => 'allscented_home_colp2_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '50',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_h_colp2_name',
-                'label' => '右侧产品 2 名字',
+                'label' => 'Right-side product 2 name',
                 'name' => 'allscented_home_colp2_name',
                 'type' => 'text',
                 'default_value' => 'Aura No. 2',
@@ -1069,7 +1069,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_colp2_tag1',
-                'label' => '产品 2 标签1',
+                'label' => 'Product 2 label 1',
                 'name' => 'allscented_home_colp2_tag1',
                 'type' => 'text',
                 'default_value' => 'SEDUCTIVE',
@@ -1077,7 +1077,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_colp2_tag2',
-                'label' => '产品 2 标签2',
+                'label' => 'Product 2 label 2',
                 'name' => 'allscented_home_colp2_tag2',
                 'type' => 'text',
                 'default_value' => 'TWILIGHT',
@@ -1085,7 +1085,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_colp2_price',
-                'label' => '产品 2 价格',
+                'label' => 'Product 2 price',
                 'name' => 'allscented_home_colp2_price',
                 'type' => 'text',
                 'default_value' => '$210.00',
@@ -1093,17 +1093,17 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_h_colp2_link',
-                'label' => '产品 2 链接(URL)',
+                'label' => 'Product 2 link (URL)',
                 'name' => 'allscented_home_colp2_link',
                 'type' => 'url',
                 'default_value' => '',
-                'placeholder' => 'https:// 或 /product/xxx 产品链接',
-                'instructions' => '点击产品卡片跳转的产品链接；留空则跳到 THE ATELIER 页',
+                'placeholder' => 'https:// or /product/xxx product link',
+                'instructions' => 'Product link opened by the card; leave empty to go to THE ATELIER page.',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_h_col_cta',
-                'label' => 'COLLECTION 按钮文字',
+                'label' => 'COLLECTION button text',
                 'name' => 'allscented_home_col_cta',
                 'type' => 'text',
                 'default_value' => 'SHOP THE ATELIER',
@@ -1144,16 +1144,16 @@ if (function_exists('acf_add_local_field_group')) {
 
     acf_add_local_field_group(array(
         'key' => 'group_allscented_archive',
-        'title' => '🗂️ Journal 页内容',
+        'title' => '🗂️ Journal page content',
         'fields' => array(
             array(
-                'key' => 'tab_archive_页面标题区',
-                'label' => '页面标题区',
+                'key' => 'tab_archive_title_area',
+                'label' => 'Page title area',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_a_eyebrow',
-                'label' => '顶部小字',
+                'label' => 'Eyebrow',
                 'name' => 'allscented_archive_eyebrow',
                 'type' => 'text',
                 'default_value' => 'FRAGRANCE ARCHIVE',
@@ -1161,7 +1161,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_title',
-                'label' => '大标题',
+                'label' => 'Heading',
                 'name' => 'allscented_archive_title',
                 'type' => 'text',
                 'default_value' => 'Browse by Category',
@@ -1169,7 +1169,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_desc',
-                'label' => '描述文字',
+                'label' => 'Body copy',
                 'name' => 'allscented_archive_desc',
                 'type' => 'textarea',
                 'default_value' => 'Explore our complete library of AI-synthesized fragrances.',
@@ -1178,24 +1178,24 @@ if (function_exists('acf_add_local_field_group')) {
                 'wrapper' => array('width' => 100),
             ),
             array(
-                'key' => 'tab_产品_1-4',
-                'label' => '产品 1-4',
+                'key' => 'tab_products_1_4',
+                'label' => 'Products 1-4',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_a_p1_img',
-                'label' => '产品 1 图片',
+                'label' => 'Product 1 image',
                 'name' => 'allscented_archive_p1_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_a_p1_name',
-                'label' => '产品 1 名字',
+                'label' => 'Product 1 name',
                 'name' => 'allscented_archive_p1_name',
                 'type' => 'text',
                 'default_value' => 'Vesper Muse',
@@ -1203,7 +1203,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p1_desc',
-                'label' => '产品 1 描述',
+                'label' => 'Product 1 description',
                 'name' => 'allscented_archive_p1_desc',
                 'type' => 'textarea',
                 'default_value' => 'Night-blooming jasmine, metallic aldehydes, grey amber.',
@@ -1213,7 +1213,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p1_tag1',
-                'label' => '产品 1 标签1',
+                'label' => 'Product 1 label 1',
                 'name' => 'allscented_archive_p1_tag1',
                 'type' => 'text',
                 'default_value' => 'INTIMATE',
@@ -1221,7 +1221,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p1_tag2',
-                'label' => '产品 1 标签2',
+                'label' => 'Product 1 label 2',
                 'name' => 'allscented_archive_p1_tag2',
                 'type' => 'text',
                 'default_value' => 'EVENING',
@@ -1229,7 +1229,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p1_price',
-                'label' => '产品 1 价格',
+                'label' => 'Product 1 price',
                 'name' => 'allscented_archive_p1_price',
                 'type' => 'text',
                 'default_value' => '$185.00',
@@ -1237,7 +1237,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p1_cat',
-                'label' => '产品 1 分类',
+                'label' => 'Product 1 category',
                 'name' => 'allscented_archive_p1_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -1246,7 +1246,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p1_custom',
-                'label' => '产品 1 CUSTOM 标(留空=不显示)',
+                'label' => 'Product 1 CUSTOM badge (blank = hidden)',
                 'name' => 'allscented_archive_p1_custom',
                 'type' => 'text',
                 'default_value' => '',
@@ -1254,18 +1254,18 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p2_img',
-                'label' => '产品 2 图片',
+                'label' => 'Product 2 image',
                 'name' => 'allscented_archive_p2_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_a_p2_name',
-                'label' => '产品 2 名字',
+                'label' => 'Product 2 name',
                 'name' => 'allscented_archive_p2_name',
                 'type' => 'text',
                 'default_value' => 'Aura No. 1',
@@ -1273,7 +1273,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p2_desc',
-                'label' => '产品 2 描述',
+                'label' => 'Product 2 description',
                 'name' => 'allscented_archive_p2_desc',
                 'type' => 'textarea',
                 'default_value' => 'Ozone, white musk, sea salt. A morning walk through coastal mist.',
@@ -1283,7 +1283,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p2_tag1',
-                'label' => '产品 2 标签1',
+                'label' => 'Product 2 label 1',
                 'name' => 'allscented_archive_p2_tag1',
                 'type' => 'text',
                 'default_value' => 'SERENE',
@@ -1291,7 +1291,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p2_tag2',
-                'label' => '产品 2 标签2',
+                'label' => 'Product 2 label 2',
                 'name' => 'allscented_archive_p2_tag2',
                 'type' => 'text',
                 'default_value' => 'MORNING',
@@ -1299,7 +1299,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p2_price',
-                'label' => '产品 2 价格',
+                'label' => 'Product 2 price',
                 'name' => 'allscented_archive_p2_price',
                 'type' => 'text',
                 'default_value' => '$185.00',
@@ -1307,7 +1307,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p2_cat',
-                'label' => '产品 2 分类',
+                'label' => 'Product 2 category',
                 'name' => 'allscented_archive_p2_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -1316,7 +1316,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p2_custom',
-                'label' => '产品 2 CUSTOM 标(留空=不显示)',
+                'label' => 'Product 2 CUSTOM badge (blank = hidden)',
                 'name' => 'allscented_archive_p2_custom',
                 'type' => 'text',
                 'default_value' => '',
@@ -1324,18 +1324,18 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p3_img',
-                'label' => '产品 3 图片',
+                'label' => 'Product 3 image',
                 'name' => 'allscented_archive_p3_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_a_p3_name',
-                'label' => '产品 3 名字',
+                'label' => 'Product 3 name',
                 'name' => 'allscented_archive_p3_name',
                 'type' => 'text',
                 'default_value' => 'Atmospheric Flux',
@@ -1343,7 +1343,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p3_desc',
-                'label' => '产品 3 描述',
+                'label' => 'Product 3 description',
                 'name' => 'allscented_archive_p3_desc',
                 'type' => 'textarea',
                 'default_value' => 'Cedarwood, amber, petrichor. Adapts to light cycles and biometric data.',
@@ -1353,7 +1353,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p3_tag1',
-                'label' => '产品 3 标签1',
+                'label' => 'Product 3 label 1',
                 'name' => 'allscented_archive_p3_tag1',
                 'type' => 'text',
                 'default_value' => 'ADAPTIVE',
@@ -1361,7 +1361,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p3_tag2',
-                'label' => '产品 3 标签2',
+                'label' => 'Product 3 label 2',
                 'name' => 'allscented_archive_p3_tag2',
                 'type' => 'text',
                 'default_value' => 'SPACE',
@@ -1369,7 +1369,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p3_price',
-                'label' => '产品 3 价格',
+                'label' => 'Product 3 price',
                 'name' => 'allscented_archive_p3_price',
                 'type' => 'text',
                 'default_value' => '$240.00',
@@ -1377,7 +1377,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p3_cat',
-                'label' => '产品 3 分类',
+                'label' => 'Product 3 category',
                 'name' => 'allscented_archive_p3_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -1386,7 +1386,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p3_custom',
-                'label' => '产品 3 CUSTOM 标(留空=不显示)',
+                'label' => 'Product 3 CUSTOM badge (blank = hidden)',
                 'name' => 'allscented_archive_p3_custom',
                 'type' => 'text',
                 'default_value' => '',
@@ -1394,18 +1394,18 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p4_img',
-                'label' => '产品 4 图片',
+                'label' => 'Product 4 image',
                 'name' => 'allscented_archive_p4_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_a_p4_name',
-                'label' => '产品 4 名字',
+                'label' => 'Product 4 name',
                 'name' => 'allscented_archive_p4_name',
                 'type' => 'text',
                 'default_value' => 'Brand Osmosis',
@@ -1413,7 +1413,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p4_desc',
-                'label' => '产品 4 描述',
+                'label' => 'Product 4 description',
                 'name' => 'allscented_archive_p4_desc',
                 'type' => 'textarea',
                 'default_value' => 'Saffron, leather, smoke. Architectural scenting for luxury retail environments.',
@@ -1423,7 +1423,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p4_tag1',
-                'label' => '产品 4 标签1',
+                'label' => 'Product 4 label 1',
                 'name' => 'allscented_archive_p4_tag1',
                 'type' => 'text',
                 'default_value' => 'LUXURY',
@@ -1431,7 +1431,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p4_tag2',
-                'label' => '产品 4 标签2',
+                'label' => 'Product 4 label 2',
                 'name' => 'allscented_archive_p4_tag2',
                 'type' => 'text',
                 'default_value' => 'RETAIL',
@@ -1439,7 +1439,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p4_price',
-                'label' => '产品 4 价格',
+                'label' => 'Product 4 price',
                 'name' => 'allscented_archive_p4_price',
                 'type' => 'text',
                 'default_value' => '',
@@ -1447,7 +1447,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p4_cat',
-                'label' => '产品 4 分类',
+                'label' => 'Product 4 category',
                 'name' => 'allscented_archive_p4_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -1456,20 +1456,20 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_p4_custom',
-                'label' => '产品 4 CUSTOM 标(留空=不显示)',
+                'label' => 'Product 4 CUSTOM badge (blank = hidden)',
                 'name' => 'allscented_archive_p4_custom',
                 'type' => 'text',
                 'default_value' => 'CUSTOM',
                 'wrapper' => array('width' => 25),
             ),
             array(
-                'key' => 'tab_archive_底部_cta',
-                'label' => '底部 CTA',
+                'key' => 'tab_archive_bottom_cta',
+                'label' => 'Bottom CTA',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_a_cta_eyebrow',
-                'label' => 'CTA 小字',
+                'label' => 'CTA eyebrow',
                 'name' => 'allscented_archive_cta_eyebrow',
                 'type' => 'text',
                 'default_value' => 'WHOLESALE',
@@ -1477,7 +1477,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_cta_title',
-                'label' => 'CTA 标题',
+                'label' => 'CTA heading',
                 'name' => 'allscented_archive_cta_title',
                 'type' => 'text',
                 'default_value' => 'For Your Space',
@@ -1485,7 +1485,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_cta_desc',
-                'label' => 'CTA 描述',
+                'label' => 'CTA body',
                 'name' => 'allscented_archive_cta_desc',
                 'type' => 'textarea',
                 'default_value' => 'Curate a signature scent for your boutique, hotel, or private residence.',
@@ -1495,7 +1495,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_a_cta_btn',
-                'label' => 'CTA 按钮文字',
+                'label' => 'CTA button text',
                 'name' => 'allscented_archive_cta_btn',
                 'type' => 'text',
                 'default_value' => 'Begin Your Brief',
@@ -1528,16 +1528,16 @@ if (function_exists('acf_add_local_field_group')) {
 
     acf_add_local_field_group(array(
         'key' => 'group_allscented_atelier',
-        'title' => '🛍️ The Atelier 页内容',
+        'title' => '🛍️ The Atelier page content',
         'fields' => array(
             array(
-                'key' => 'tab_atelier_页面标题区',
-                'label' => '页面标题区',
+                'key' => 'tab_atelier_title_area',
+                'label' => 'Page title area',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_t_eyebrow',
-                'label' => '顶部小字',
+                'label' => 'Eyebrow',
                 'name' => 'allscented_atelier_eyebrow',
                 'type' => 'text',
                 'default_value' => 'THE ATELIER',
@@ -1545,7 +1545,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_title',
-                'label' => '大标题',
+                'label' => 'Heading',
                 'name' => 'allscented_atelier_title',
                 'type' => 'text',
                 'default_value' => 'Shop the Collection',
@@ -1553,7 +1553,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_desc',
-                'label' => '描述文字',
+                'label' => 'Body copy',
                 'name' => 'allscented_atelier_desc',
                 'type' => 'textarea',
                 'default_value' => '',
@@ -1562,24 +1562,24 @@ if (function_exists('acf_add_local_field_group')) {
                 'wrapper' => array('width' => 100),
             ),
             array(
-                'key' => 'tab_产品_1-6',
-                'label' => '产品 1-6',
+                'key' => 'tab_products_1_6',
+                'label' => 'Products 1-6',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_t_p1_img',
-                'label' => '产品 1 图片',
+                'label' => 'Product 1 image',
                 'name' => 'allscented_atelier_p1_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_t_p1_name',
-                'label' => '产品 1 名字',
+                'label' => 'Product 1 name',
                 'name' => 'allscented_atelier_p1_name',
                 'type' => 'text',
                 'default_value' => 'Aura No. 1',
@@ -1587,7 +1587,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p1_sub',
-                'label' => '产品 1 副标签',
+                'label' => 'Product 1 sub-label',
                 'name' => 'allscented_atelier_p1_sub',
                 'type' => 'text',
                 'default_value' => 'Personal · Ozone',
@@ -1595,7 +1595,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p1_price',
-                'label' => '产品 1 价格',
+                'label' => 'Product 1 price',
                 'name' => 'allscented_atelier_p1_price',
                 'type' => 'text',
                 'default_value' => '$185.00',
@@ -1603,7 +1603,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p1_cat',
-                'label' => '产品 1 分类',
+                'label' => 'Product 1 category',
                 'name' => 'allscented_atelier_p1_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -1612,7 +1612,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p1_show',
-                'label' => '产品 1 显示',
+                'label' => 'Product 1 show',
                 'name' => 'allscented_atelier_p1_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -1621,27 +1621,27 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p1_link',
-                'label' => '产品 1 链接',
+                'label' => 'Product 1 link',
                 'name' => 'allscented_atelier_p1_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p2_img',
-                'label' => '产品 2 图片',
+                'label' => 'Product 2 image',
                 'name' => 'allscented_atelier_p2_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_t_p2_name',
-                'label' => '产品 2 名字',
+                'label' => 'Product 2 name',
                 'name' => 'allscented_atelier_p2_name',
                 'type' => 'text',
                 'default_value' => 'Aura No. 2',
@@ -1649,7 +1649,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p2_sub',
-                'label' => '产品 2 副标签',
+                'label' => 'Product 2 sub-label',
                 'name' => 'allscented_atelier_p2_sub',
                 'type' => 'text',
                 'default_value' => 'Personal · Oud',
@@ -1657,7 +1657,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p2_price',
-                'label' => '产品 2 价格',
+                'label' => 'Product 2 price',
                 'name' => 'allscented_atelier_p2_price',
                 'type' => 'text',
                 'default_value' => '$210.00',
@@ -1665,7 +1665,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p2_cat',
-                'label' => '产品 2 分类',
+                'label' => 'Product 2 category',
                 'name' => 'allscented_atelier_p2_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -1674,7 +1674,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p2_show',
-                'label' => '产品 2 显示',
+                'label' => 'Product 2 show',
                 'name' => 'allscented_atelier_p2_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -1683,27 +1683,27 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p2_link',
-                'label' => '产品 2 链接',
+                'label' => 'Product 2 link',
                 'name' => 'allscented_atelier_p2_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p3_img',
-                'label' => '产品 3 图片',
+                'label' => 'Product 3 image',
                 'name' => 'allscented_atelier_p3_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_t_p3_name',
-                'label' => '产品 3 名字',
+                'label' => 'Product 3 name',
                 'name' => 'allscented_atelier_p3_name',
                 'type' => 'text',
                 'default_value' => 'Atmospheric Flux',
@@ -1711,7 +1711,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p3_sub',
-                'label' => '产品 3 副标签',
+                'label' => 'Product 3 sub-label',
                 'name' => 'allscented_atelier_p3_sub',
                 'type' => 'text',
                 'default_value' => 'Home · Adaptive',
@@ -1719,7 +1719,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p3_price',
-                'label' => '产品 3 价格',
+                'label' => 'Product 3 price',
                 'name' => 'allscented_atelier_p3_price',
                 'type' => 'text',
                 'default_value' => '$240.00',
@@ -1727,7 +1727,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p3_cat',
-                'label' => '产品 3 分类',
+                'label' => 'Product 3 category',
                 'name' => 'allscented_atelier_p3_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -1736,7 +1736,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p3_show',
-                'label' => '产品 3 显示',
+                'label' => 'Product 3 show',
                 'name' => 'allscented_atelier_p3_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -1745,27 +1745,27 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p3_link',
-                'label' => '产品 3 链接',
+                'label' => 'Product 3 link',
                 'name' => 'allscented_atelier_p3_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p4_img',
-                'label' => '产品 4 图片',
+                'label' => 'Product 4 image',
                 'name' => 'allscented_atelier_p4_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_t_p4_name',
-                'label' => '产品 4 名字',
+                'label' => 'Product 4 name',
                 'name' => 'allscented_atelier_p4_name',
                 'type' => 'text',
                 'default_value' => 'Spatial Bloom',
@@ -1773,7 +1773,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p4_sub',
-                'label' => '产品 4 副标签',
+                'label' => 'Product 4 sub-label',
                 'name' => 'allscented_atelier_p4_sub',
                 'type' => 'text',
                 'default_value' => 'Commercial · Ambient',
@@ -1781,7 +1781,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p4_price',
-                'label' => '产品 4 价格',
+                'label' => 'Product 4 price',
                 'name' => 'allscented_atelier_p4_price',
                 'type' => 'text',
                 'default_value' => '$320.00',
@@ -1789,7 +1789,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p4_cat',
-                'label' => '产品 4 分类',
+                'label' => 'Product 4 category',
                 'name' => 'allscented_atelier_p4_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -1798,7 +1798,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p4_show',
-                'label' => '产品 4 显示',
+                'label' => 'Product 4 show',
                 'name' => 'allscented_atelier_p4_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -1807,27 +1807,27 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p4_link',
-                'label' => '产品 4 链接',
+                'label' => 'Product 4 link',
                 'name' => 'allscented_atelier_p4_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p5_img',
-                'label' => '产品 5 图片',
+                'label' => 'Product 5 image',
                 'name' => 'allscented_atelier_p5_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_t_p5_name',
-                'label' => '产品 5 名字',
+                'label' => 'Product 5 name',
                 'name' => 'allscented_atelier_p5_name',
                 'type' => 'text',
                 'default_value' => 'Vesper Muse',
@@ -1835,7 +1835,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p5_sub',
-                'label' => '产品 5 副标签',
+                'label' => 'Product 5 sub-label',
                 'name' => 'allscented_atelier_p5_sub',
                 'type' => 'text',
                 'default_value' => 'Personal · Floral',
@@ -1843,7 +1843,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p5_price',
-                'label' => '产品 5 价格',
+                'label' => 'Product 5 price',
                 'name' => 'allscented_atelier_p5_price',
                 'type' => 'text',
                 'default_value' => '$185.00',
@@ -1851,7 +1851,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p5_cat',
-                'label' => '产品 5 分类',
+                'label' => 'Product 5 category',
                 'name' => 'allscented_atelier_p5_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -1860,7 +1860,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p5_show',
-                'label' => '产品 5 显示',
+                'label' => 'Product 5 show',
                 'name' => 'allscented_atelier_p5_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -1869,27 +1869,27 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p5_link',
-                'label' => '产品 5 链接',
+                'label' => 'Product 5 link',
                 'name' => 'allscented_atelier_p5_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p6_img',
-                'label' => '产品 6 图片',
+                'label' => 'Product 6 image',
                 'name' => 'allscented_atelier_p6_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_t_p6_name',
-                'label' => '产品 6 名字',
+                'label' => 'Product 6 name',
                 'name' => 'allscented_atelier_p6_name',
                 'type' => 'text',
                 'default_value' => 'Nordic Noir',
@@ -1897,7 +1897,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p6_sub',
-                'label' => '产品 6 副标签',
+                'label' => 'Product 6 sub-label',
                 'name' => 'allscented_atelier_p6_sub',
                 'type' => 'text',
                 'default_value' => 'Commercial · Forest',
@@ -1905,7 +1905,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p6_price',
-                'label' => '产品 6 价格',
+                'label' => 'Product 6 price',
                 'name' => 'allscented_atelier_p6_price',
                 'type' => 'text',
                 'default_value' => '$280.00',
@@ -1913,7 +1913,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p6_cat',
-                'label' => '产品 6 分类',
+                'label' => 'Product 6 category',
                 'name' => 'allscented_atelier_p6_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -1922,7 +1922,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p6_show',
-                'label' => '产品 6 显示',
+                'label' => 'Product 6 show',
                 'name' => 'allscented_atelier_p6_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -1931,21 +1931,21 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p6_link',
-                'label' => '产品 6 链接',
+                'label' => 'Product 6 link',
                 'name' => 'allscented_atelier_p6_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
-                'key' => 'tab_产品_7-14',
-                'label' => '产品 7-14',
+                'key' => 'tab_products_7_14',
+                'label' => 'Products 7-14',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_t_p7_img',
-                'label' => '产品 7 图片',
+                'label' => 'Product 7 image',
                 'name' => 'allscented_atelier_p7_img',
                 'type' => 'image',
                 'return_format' => 'url',
@@ -1953,7 +1953,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p7_name',
-                'label' => '产品 7 名称',
+                'label' => 'Product 7 name',
                 'name' => 'allscented_atelier_p7_name',
                 'type' => 'text',
                 'default_value' => 'Leopard Glass Candle',
@@ -1961,7 +1961,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p7_sub',
-                'label' => '产品 7 副标题',
+                'label' => 'Product 7 subtitle',
                 'name' => 'allscented_atelier_p7_sub',
                 'type' => 'text',
                 'default_value' => 'Home · Soy Candle',
@@ -1969,7 +1969,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p7_price',
-                'label' => '产品 7 价格',
+                'label' => 'Product 7 price',
                 'name' => 'allscented_atelier_p7_price',
                 'type' => 'text',
                 'default_value' => '$55.00',
@@ -1977,7 +1977,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p7_cat',
-                'label' => '产品 7 分类',
+                'label' => 'Product 7 category',
                 'name' => 'allscented_atelier_p7_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -1986,7 +1986,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p7_show',
-                'label' => '产品 7 显示',
+                'label' => 'Product 7 show',
                 'name' => 'allscented_atelier_p7_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -1995,16 +1995,16 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p7_link',
-                'label' => '产品 7 链接',
+                'label' => 'Product 7 link',
                 'name' => 'allscented_atelier_p7_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p8_img',
-                'label' => '产品 8 图片',
+                'label' => 'Product 8 image',
                 'name' => 'allscented_atelier_p8_img',
                 'type' => 'image',
                 'return_format' => 'url',
@@ -2012,7 +2012,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p8_name',
-                'label' => '产品 8 名称',
+                'label' => 'Product 8 name',
                 'name' => 'allscented_atelier_p8_name',
                 'type' => 'text',
                 'default_value' => 'Leopard Diffuser Vessel',
@@ -2020,7 +2020,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p8_sub',
-                'label' => '产品 8 副标题',
+                'label' => 'Product 8 subtitle',
                 'name' => 'allscented_atelier_p8_sub',
                 'type' => 'text',
                 'default_value' => 'Home · Reed Diffuser',
@@ -2028,7 +2028,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p8_price',
-                'label' => '产品 8 价格',
+                'label' => 'Product 8 price',
                 'name' => 'allscented_atelier_p8_price',
                 'type' => 'text',
                 'default_value' => '$45.00',
@@ -2036,7 +2036,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p8_cat',
-                'label' => '产品 8 分类',
+                'label' => 'Product 8 category',
                 'name' => 'allscented_atelier_p8_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -2045,7 +2045,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p8_show',
-                'label' => '产品 8 显示',
+                'label' => 'Product 8 show',
                 'name' => 'allscented_atelier_p8_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -2054,16 +2054,16 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p8_link',
-                'label' => '产品 8 链接',
+                'label' => 'Product 8 link',
                 'name' => 'allscented_atelier_p8_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p9_img',
-                'label' => '产品 9 图片',
+                'label' => 'Product 9 image',
                 'name' => 'allscented_atelier_p9_img',
                 'type' => 'image',
                 'return_format' => 'url',
@@ -2071,7 +2071,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p9_name',
-                'label' => '产品 9 名称',
+                'label' => 'Product 9 name',
                 'name' => 'allscented_atelier_p9_name',
                 'type' => 'text',
                 'default_value' => 'Steel Diffuser Bottle',
@@ -2079,7 +2079,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p9_sub',
-                'label' => '产品 9 副标题',
+                'label' => 'Product 9 subtitle',
                 'name' => 'allscented_atelier_p9_sub',
                 'type' => 'text',
                 'default_value' => 'Home · Diffuser Bottle',
@@ -2087,7 +2087,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p9_price',
-                'label' => '产品 9 价格',
+                'label' => 'Product 9 price',
                 'name' => 'allscented_atelier_p9_price',
                 'type' => 'text',
                 'default_value' => '$35.00',
@@ -2095,7 +2095,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p9_cat',
-                'label' => '产品 9 分类',
+                'label' => 'Product 9 category',
                 'name' => 'allscented_atelier_p9_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -2104,7 +2104,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p9_show',
-                'label' => '产品 9 显示',
+                'label' => 'Product 9 show',
                 'name' => 'allscented_atelier_p9_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -2113,16 +2113,16 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p9_link',
-                'label' => '产品 9 链接',
+                'label' => 'Product 9 link',
                 'name' => 'allscented_atelier_p9_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p10_img',
-                'label' => '产品 10 图片',
+                'label' => 'Product 10 image',
                 'name' => 'allscented_atelier_p10_img',
                 'type' => 'image',
                 'return_format' => 'url',
@@ -2130,7 +2130,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p10_name',
-                'label' => '产品 10 名称',
+                'label' => 'Product 10 name',
                 'name' => 'allscented_atelier_p10_name',
                 'type' => 'text',
                 'default_value' => 'Dessert Candle',
@@ -2138,7 +2138,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p10_sub',
-                'label' => '产品 10 副标题',
+                'label' => 'Product 10 subtitle',
                 'name' => 'allscented_atelier_p10_sub',
                 'type' => 'text',
                 'default_value' => 'Home · Scented Candle',
@@ -2146,7 +2146,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p10_price',
-                'label' => '产品 10 价格',
+                'label' => 'Product 10 price',
                 'name' => 'allscented_atelier_p10_price',
                 'type' => 'text',
                 'default_value' => '$37.00',
@@ -2154,7 +2154,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p10_cat',
-                'label' => '产品 10 分类',
+                'label' => 'Product 10 category',
                 'name' => 'allscented_atelier_p10_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -2163,7 +2163,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p10_show',
-                'label' => '产品 10 显示',
+                'label' => 'Product 10 show',
                 'name' => 'allscented_atelier_p10_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -2172,16 +2172,16 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p10_link',
-                'label' => '产品 10 链接',
+                'label' => 'Product 10 link',
                 'name' => 'allscented_atelier_p10_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p11_img',
-                'label' => '产品 11 图片',
+                'label' => 'Product 11 image',
                 'name' => 'allscented_atelier_p11_img',
                 'type' => 'image',
                 'return_format' => 'url',
@@ -2189,7 +2189,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p11_name',
-                'label' => '产品 11 名称',
+                'label' => 'Product 11 name',
                 'name' => 'allscented_atelier_p11_name',
                 'type' => 'text',
                 'default_value' => 'Cinnamon & Brandy Refill',
@@ -2197,7 +2197,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p11_sub',
-                'label' => '产品 11 副标题',
+                'label' => 'Product 11 subtitle',
                 'name' => 'allscented_atelier_p11_sub',
                 'type' => 'text',
                 'default_value' => 'Commercial · 300ml',
@@ -2205,7 +2205,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p11_price',
-                'label' => '产品 11 价格',
+                'label' => 'Product 11 price',
                 'name' => 'allscented_atelier_p11_price',
                 'type' => 'text',
                 'default_value' => '$59.00',
@@ -2213,7 +2213,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p11_cat',
-                'label' => '产品 11 分类',
+                'label' => 'Product 11 category',
                 'name' => 'allscented_atelier_p11_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -2222,7 +2222,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p11_show',
-                'label' => '产品 11 显示',
+                'label' => 'Product 11 show',
                 'name' => 'allscented_atelier_p11_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -2231,16 +2231,16 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p11_link',
-                'label' => '产品 11 链接',
+                'label' => 'Product 11 link',
                 'name' => 'allscented_atelier_p11_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p12_img',
-                'label' => '产品 12 图片',
+                'label' => 'Product 12 image',
                 'name' => 'allscented_atelier_p12_img',
                 'type' => 'image',
                 'return_format' => 'url',
@@ -2248,7 +2248,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p12_name',
-                'label' => '产品 12 名称',
+                'label' => 'Product 12 name',
                 'name' => 'allscented_atelier_p12_name',
                 'type' => 'text',
                 'default_value' => 'Honey & Currant Refill',
@@ -2256,7 +2256,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p12_sub',
-                'label' => '产品 12 副标题',
+                'label' => 'Product 12 subtitle',
                 'name' => 'allscented_atelier_p12_sub',
                 'type' => 'text',
                 'default_value' => 'Commercial · 300ml',
@@ -2264,7 +2264,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p12_price',
-                'label' => '产品 12 价格',
+                'label' => 'Product 12 price',
                 'name' => 'allscented_atelier_p12_price',
                 'type' => 'text',
                 'default_value' => '$59.00',
@@ -2272,7 +2272,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p12_cat',
-                'label' => '产品 12 分类',
+                'label' => 'Product 12 category',
                 'name' => 'allscented_atelier_p12_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -2281,7 +2281,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p12_show',
-                'label' => '产品 12 显示',
+                'label' => 'Product 12 show',
                 'name' => 'allscented_atelier_p12_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -2290,16 +2290,16 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p12_link',
-                'label' => '产品 12 链接',
+                'label' => 'Product 12 link',
                 'name' => 'allscented_atelier_p12_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p13_img',
-                'label' => '产品 13 图片',
+                'label' => 'Product 13 image',
                 'name' => 'allscented_atelier_p13_img',
                 'type' => 'image',
                 'return_format' => 'url',
@@ -2307,7 +2307,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p13_name',
-                'label' => '产品 13 名称',
+                'label' => 'Product 13 name',
                 'name' => 'allscented_atelier_p13_name',
                 'type' => 'text',
                 'default_value' => 'Nutmeg & Freesia Refill',
@@ -2315,7 +2315,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p13_sub',
-                'label' => '产品 13 副标题',
+                'label' => 'Product 13 subtitle',
                 'name' => 'allscented_atelier_p13_sub',
                 'type' => 'text',
                 'default_value' => 'Commercial · 300ml',
@@ -2323,7 +2323,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p13_price',
-                'label' => '产品 13 价格',
+                'label' => 'Product 13 price',
                 'name' => 'allscented_atelier_p13_price',
                 'type' => 'text',
                 'default_value' => '$59.00',
@@ -2331,7 +2331,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p13_cat',
-                'label' => '产品 13 分类',
+                'label' => 'Product 13 category',
                 'name' => 'allscented_atelier_p13_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -2340,7 +2340,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p13_show',
-                'label' => '产品 13 显示',
+                'label' => 'Product 13 show',
                 'name' => 'allscented_atelier_p13_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -2349,16 +2349,16 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p13_link',
-                'label' => '产品 13 链接',
+                'label' => 'Product 13 link',
                 'name' => 'allscented_atelier_p13_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p14_img',
-                'label' => '产品 14 图片',
+                'label' => 'Product 14 image',
                 'name' => 'allscented_atelier_p14_img',
                 'type' => 'image',
                 'return_format' => 'url',
@@ -2366,7 +2366,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p14_name',
-                'label' => '产品 14 名称',
+                'label' => 'Product 14 name',
                 'name' => 'allscented_atelier_p14_name',
                 'type' => 'text',
                 'default_value' => 'Extra Large Reed Diffuser',
@@ -2374,7 +2374,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p14_sub',
-                'label' => '产品 14 副标题',
+                'label' => 'Product 14 subtitle',
                 'name' => 'allscented_atelier_p14_sub',
                 'type' => 'text',
                 'default_value' => 'Commercial · 2800ml',
@@ -2382,7 +2382,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p14_price',
-                'label' => '产品 14 价格',
+                'label' => 'Product 14 price',
                 'name' => 'allscented_atelier_p14_price',
                 'type' => 'text',
                 'default_value' => '$399.00',
@@ -2390,7 +2390,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p14_cat',
-                'label' => '产品 14 分类',
+                'label' => 'Product 14 category',
                 'name' => 'allscented_atelier_p14_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -2399,7 +2399,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p14_show',
-                'label' => '产品 14 显示',
+                'label' => 'Product 14 show',
                 'name' => 'allscented_atelier_p14_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -2408,21 +2408,21 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p14_link',
-                'label' => '产品 14 链接',
+                'label' => 'Product 14 link',
                 'name' => 'allscented_atelier_p14_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
-                'key' => 'tab_产品_15-23',
-                'label' => '产品 15-23',
+                'key' => 'tab_products_15_23',
+                'label' => 'Products 15-23',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_t_p15_img',
-                'label' => '产品 15 图片',
+                'label' => 'Product 15 image',
                 'name' => 'allscented_atelier_p15_img',
                 'type' => 'image',
                 'return_format' => 'url',
@@ -2430,7 +2430,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p15_name',
-                'label' => '产品 15 名称',
+                'label' => 'Product 15 name',
                 'name' => 'allscented_atelier_p15_name',
                 'type' => 'text',
                 'default_value' => '4 Pack Donut Candle Set',
@@ -2438,7 +2438,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p15_sub',
-                'label' => '产品 15 副标题',
+                'label' => 'Product 15 subtitle',
                 'name' => 'allscented_atelier_p15_sub',
                 'type' => 'text',
                 'default_value' => 'Home · Scented Candle',
@@ -2446,7 +2446,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p15_price',
-                'label' => '产品 15 价格',
+                'label' => 'Product 15 price',
                 'name' => 'allscented_atelier_p15_price',
                 'type' => 'text',
                 'default_value' => '$37.00',
@@ -2454,7 +2454,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p15_cat',
-                'label' => '产品 15 分类',
+                'label' => 'Product 15 category',
                 'name' => 'allscented_atelier_p15_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -2463,7 +2463,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p15_show',
-                'label' => '产品 15 显示',
+                'label' => 'Product 15 show',
                 'name' => 'allscented_atelier_p15_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -2472,16 +2472,16 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p15_link',
-                'label' => '产品 15 链接',
+                'label' => 'Product 15 link',
                 'name' => 'allscented_atelier_p15_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p16_img',
-                'label' => '产品 16 图片',
+                'label' => 'Product 16 image',
                 'name' => 'allscented_atelier_p16_img',
                 'type' => 'image',
                 'return_format' => 'url',
@@ -2489,7 +2489,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p16_name',
-                'label' => '产品 16 名称',
+                'label' => 'Product 16 name',
                 'name' => 'allscented_atelier_p16_name',
                 'type' => 'text',
                 'default_value' => 'Puppy Salon Scented Tablet Set',
@@ -2497,7 +2497,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p16_sub',
-                'label' => '产品 16 副标题',
+                'label' => 'Product 16 subtitle',
                 'name' => 'allscented_atelier_p16_sub',
                 'type' => 'text',
                 'default_value' => 'Personal · Scented Tablet',
@@ -2505,7 +2505,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p16_price',
-                'label' => '产品 16 价格',
+                'label' => 'Product 16 price',
                 'name' => 'allscented_atelier_p16_price',
                 'type' => 'text',
                 'default_value' => '$18.50',
@@ -2513,7 +2513,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p16_cat',
-                'label' => '产品 16 分类',
+                'label' => 'Product 16 category',
                 'name' => 'allscented_atelier_p16_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -2522,7 +2522,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p16_show',
-                'label' => '产品 16 显示',
+                'label' => 'Product 16 show',
                 'name' => 'allscented_atelier_p16_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -2531,16 +2531,16 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p16_link',
-                'label' => '产品 16 链接',
+                'label' => 'Product 16 link',
                 'name' => 'allscented_atelier_p16_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p17_img',
-                'label' => '产品 17 图片',
+                'label' => 'Product 17 image',
                 'name' => 'allscented_atelier_p17_img',
                 'type' => 'image',
                 'return_format' => 'url',
@@ -2548,7 +2548,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p17_name',
-                'label' => '产品 17 名称',
+                'label' => 'Product 17 name',
                 'name' => 'allscented_atelier_p17_name',
                 'type' => 'text',
                 'default_value' => 'Puppy Salon Reed Diffuser — Elephants',
@@ -2556,7 +2556,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p17_sub',
-                'label' => '产品 17 副标题',
+                'label' => 'Product 17 subtitle',
                 'name' => 'allscented_atelier_p17_sub',
                 'type' => 'text',
                 'default_value' => 'Home · Reed Diffuser',
@@ -2564,7 +2564,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p17_price',
-                'label' => '产品 17 价格',
+                'label' => 'Product 17 price',
                 'name' => 'allscented_atelier_p17_price',
                 'type' => 'text',
                 'default_value' => '$48.00',
@@ -2572,7 +2572,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p17_cat',
-                'label' => '产品 17 分类',
+                'label' => 'Product 17 category',
                 'name' => 'allscented_atelier_p17_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -2581,7 +2581,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p17_show',
-                'label' => '产品 17 显示',
+                'label' => 'Product 17 show',
                 'name' => 'allscented_atelier_p17_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -2590,16 +2590,16 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p17_link',
-                'label' => '产品 17 链接',
+                'label' => 'Product 17 link',
                 'name' => 'allscented_atelier_p17_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p18_img',
-                'label' => '产品 18 图片',
+                'label' => 'Product 18 image',
                 'name' => 'allscented_atelier_p18_img',
                 'type' => 'image',
                 'return_format' => 'url',
@@ -2607,7 +2607,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p18_name',
-                'label' => '产品 18 名称',
+                'label' => 'Product 18 name',
                 'name' => 'allscented_atelier_p18_name',
                 'type' => 'text',
                 'default_value' => 'Puppy Salon Reed Diffuser — Cat',
@@ -2615,7 +2615,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p18_sub',
-                'label' => '产品 18 副标题',
+                'label' => 'Product 18 subtitle',
                 'name' => 'allscented_atelier_p18_sub',
                 'type' => 'text',
                 'default_value' => 'Home · Reed Diffuser',
@@ -2623,7 +2623,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p18_price',
-                'label' => '产品 18 价格',
+                'label' => 'Product 18 price',
                 'name' => 'allscented_atelier_p18_price',
                 'type' => 'text',
                 'default_value' => '$48.00',
@@ -2631,7 +2631,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p18_cat',
-                'label' => '产品 18 分类',
+                'label' => 'Product 18 category',
                 'name' => 'allscented_atelier_p18_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -2640,7 +2640,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p18_show',
-                'label' => '产品 18 显示',
+                'label' => 'Product 18 show',
                 'name' => 'allscented_atelier_p18_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -2649,16 +2649,16 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p18_link',
-                'label' => '产品 18 链接',
+                'label' => 'Product 18 link',
                 'name' => 'allscented_atelier_p18_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p19_img',
-                'label' => '产品 19 图片',
+                'label' => 'Product 19 image',
                 'name' => 'allscented_atelier_p19_img',
                 'type' => 'image',
                 'return_format' => 'url',
@@ -2666,7 +2666,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p19_name',
-                'label' => '产品 19 名称',
+                'label' => 'Product 19 name',
                 'name' => 'allscented_atelier_p19_name',
                 'type' => 'text',
                 'default_value' => 'Puppy Salon Reed Diffuser — 52 Hertz',
@@ -2674,7 +2674,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p19_sub',
-                'label' => '产品 19 副标题',
+                'label' => 'Product 19 subtitle',
                 'name' => 'allscented_atelier_p19_sub',
                 'type' => 'text',
                 'default_value' => 'Home · Reed Diffuser',
@@ -2682,7 +2682,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p19_price',
-                'label' => '产品 19 价格',
+                'label' => 'Product 19 price',
                 'name' => 'allscented_atelier_p19_price',
                 'type' => 'text',
                 'default_value' => '$48.00',
@@ -2690,7 +2690,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p19_cat',
-                'label' => '产品 19 分类',
+                'label' => 'Product 19 category',
                 'name' => 'allscented_atelier_p19_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -2699,7 +2699,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p19_show',
-                'label' => '产品 19 显示',
+                'label' => 'Product 19 show',
                 'name' => 'allscented_atelier_p19_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -2708,16 +2708,16 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p19_link',
-                'label' => '产品 19 链接',
+                'label' => 'Product 19 link',
                 'name' => 'allscented_atelier_p19_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p20_img',
-                'label' => '产品 20 图片',
+                'label' => 'Product 20 image',
                 'name' => 'allscented_atelier_p20_img',
                 'type' => 'image',
                 'return_format' => 'url',
@@ -2725,7 +2725,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p20_name',
-                'label' => '产品 20 名称',
+                'label' => 'Product 20 name',
                 'name' => 'allscented_atelier_p20_name',
                 'type' => 'text',
                 'default_value' => 'Puppy Salon Candle — I\'m Your Eyes',
@@ -2733,7 +2733,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p20_sub',
-                'label' => '产品 20 副标题',
+                'label' => 'Product 20 subtitle',
                 'name' => 'allscented_atelier_p20_sub',
                 'type' => 'text',
                 'default_value' => 'Personal · Scented Candle',
@@ -2741,7 +2741,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p20_price',
-                'label' => '产品 20 价格',
+                'label' => 'Product 20 price',
                 'name' => 'allscented_atelier_p20_price',
                 'type' => 'text',
                 'default_value' => '$59.00',
@@ -2749,7 +2749,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p20_cat',
-                'label' => '产品 20 分类',
+                'label' => 'Product 20 category',
                 'name' => 'allscented_atelier_p20_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -2758,7 +2758,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p20_show',
-                'label' => '产品 20 显示',
+                'label' => 'Product 20 show',
                 'name' => 'allscented_atelier_p20_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -2767,16 +2767,16 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p20_link',
-                'label' => '产品 20 链接',
+                'label' => 'Product 20 link',
                 'name' => 'allscented_atelier_p20_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p21_img',
-                'label' => '产品 21 图片',
+                'label' => 'Product 21 image',
                 'name' => 'allscented_atelier_p21_img',
                 'type' => 'image',
                 'return_format' => 'url',
@@ -2784,7 +2784,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p21_name',
-                'label' => '产品 21 名称',
+                'label' => 'Product 21 name',
                 'name' => 'allscented_atelier_p21_name',
                 'type' => 'text',
                 'default_value' => 'Puppy Salon Candle — Whale Song',
@@ -2792,7 +2792,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p21_sub',
-                'label' => '产品 21 副标题',
+                'label' => 'Product 21 subtitle',
                 'name' => 'allscented_atelier_p21_sub',
                 'type' => 'text',
                 'default_value' => 'Personal · Scented Candle',
@@ -2800,7 +2800,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p21_price',
-                'label' => '产品 21 价格',
+                'label' => 'Product 21 price',
                 'name' => 'allscented_atelier_p21_price',
                 'type' => 'text',
                 'default_value' => '$49.00',
@@ -2808,7 +2808,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p21_cat',
-                'label' => '产品 21 分类',
+                'label' => 'Product 21 category',
                 'name' => 'allscented_atelier_p21_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -2817,7 +2817,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p21_show',
-                'label' => '产品 21 显示',
+                'label' => 'Product 21 show',
                 'name' => 'allscented_atelier_p21_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -2826,16 +2826,16 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p21_link',
-                'label' => '产品 21 链接',
+                'label' => 'Product 21 link',
                 'name' => 'allscented_atelier_p21_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p22_img',
-                'label' => '产品 22 图片',
+                'label' => 'Product 22 image',
                 'name' => 'allscented_atelier_p22_img',
                 'type' => 'image',
                 'return_format' => 'url',
@@ -2843,7 +2843,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p22_name',
-                'label' => '产品 22 名称',
+                'label' => 'Product 22 name',
                 'name' => 'allscented_atelier_p22_name',
                 'type' => 'text',
                 'default_value' => 'Puppy Salon Candle — Cat Series',
@@ -2851,7 +2851,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p22_sub',
-                'label' => '产品 22 副标题',
+                'label' => 'Product 22 subtitle',
                 'name' => 'allscented_atelier_p22_sub',
                 'type' => 'text',
                 'default_value' => 'Personal · Scented Candle',
@@ -2859,7 +2859,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p22_price',
-                'label' => '产品 22 价格',
+                'label' => 'Product 22 price',
                 'name' => 'allscented_atelier_p22_price',
                 'type' => 'text',
                 'default_value' => '$49.00',
@@ -2867,7 +2867,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p22_cat',
-                'label' => '产品 22 分类',
+                'label' => 'Product 22 category',
                 'name' => 'allscented_atelier_p22_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -2876,7 +2876,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p22_show',
-                'label' => '产品 22 显示',
+                'label' => 'Product 22 show',
                 'name' => 'allscented_atelier_p22_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -2885,16 +2885,16 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p22_link',
-                'label' => '产品 22 链接',
+                'label' => 'Product 22 link',
                 'name' => 'allscented_atelier_p22_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
                 'key' => 'field_t_p23_img',
-                'label' => '产品 23 图片',
+                'label' => 'Product 23 image',
                 'name' => 'allscented_atelier_p23_img',
                 'type' => 'image',
                 'return_format' => 'url',
@@ -2902,7 +2902,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p23_name',
-                'label' => '产品 23 名称',
+                'label' => 'Product 23 name',
                 'name' => 'allscented_atelier_p23_name',
                 'type' => 'text',
                 'default_value' => 'Puppy Salon Candle — Elephant',
@@ -2910,7 +2910,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p23_sub',
-                'label' => '产品 23 副标题',
+                'label' => 'Product 23 subtitle',
                 'name' => 'allscented_atelier_p23_sub',
                 'type' => 'text',
                 'default_value' => 'Personal · Scented Candle',
@@ -2918,7 +2918,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p23_price',
-                'label' => '产品 23 价格',
+                'label' => 'Product 23 price',
                 'name' => 'allscented_atelier_p23_price',
                 'type' => 'text',
                 'default_value' => '$49.00',
@@ -2926,7 +2926,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p23_cat',
-                'label' => '产品 23 分类',
+                'label' => 'Product 23 category',
                 'name' => 'allscented_atelier_p23_cat',
                 'type' => 'select',
                 'choices' => array('personal' => 'personal', 'home' => 'home', 'commercial' => 'commercial'),
@@ -2935,7 +2935,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p23_show',
-                'label' => '产品 23 显示',
+                'label' => 'Product 23 show',
                 'name' => 'allscented_atelier_p23_show',
                 'type' => 'true_false',
                 'default_value' => 1,
@@ -2944,21 +2944,21 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_p23_link',
-                'label' => '产品 23 链接',
+                'label' => 'Product 23 link',
                 'name' => 'allscented_atelier_p23_link',
                 'type' => 'url',
-                'instructions' => '留空则不显示链接；填写 WooCommerce 产品 URL 后卡片可点击跳转',
+                'instructions' => 'Leave empty to hide the link; add a WooCommerce product URL to make the card clickable.',
                 'wrapper' => array('width' => 50),
             ),
 
             array(
-                'key' => 'tab_atelier_底部_cta',
-                'label' => '底部 CTA',
+                'key' => 'tab_atelier_bottom_cta',
+                'label' => 'Bottom CTA',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_t_cta_eyebrow',
-                'label' => 'CTA 小字',
+                'label' => 'CTA eyebrow',
                 'name' => 'allscented_atelier_cta_eyebrow',
                 'type' => 'text',
                 'default_value' => 'WHOLESALE',
@@ -2966,7 +2966,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_cta_title',
-                'label' => 'CTA 标题',
+                'label' => 'CTA heading',
                 'name' => 'allscented_atelier_cta_title',
                 'type' => 'text',
                 'default_value' => 'For Your Space',
@@ -2974,7 +2974,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_cta_desc',
-                'label' => 'CTA 描述',
+                'label' => 'CTA body',
                 'name' => 'allscented_atelier_cta_desc',
                 'type' => 'textarea',
                 'default_value' => 'Curate a signature scent for your boutique, hotel, or private residence.',
@@ -2984,7 +2984,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_t_cta_btn',
-                'label' => 'CTA 按钮文字',
+                'label' => 'CTA button text',
                 'name' => 'allscented_atelier_cta_btn',
                 'type' => 'text',
                 'default_value' => 'Request Consultation',
@@ -3017,16 +3017,16 @@ if (function_exists('acf_add_local_field_group')) {
 
     acf_add_local_field_group(array(
         'key' => 'group_allscented_ai',
-        'title' => '✨ AI Synthesis 页内容',
+        'title' => '✨ AI Synthesis page content',
         'fields' => array(
             array(
-                'key' => 'tab_ai_页面标题区',
-                'label' => '页面标题区',
+                'key' => 'tab_ai_title_area',
+                'label' => 'Page title area',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_s_eyebrow',
-                'label' => '顶部小字',
+                'label' => 'Eyebrow',
                 'name' => 'allscented_ai_eyebrow',
                 'type' => 'text',
                 'default_value' => 'AI SYNTHESIS',
@@ -3034,7 +3034,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_title',
-                'label' => '大标题',
+                'label' => 'Heading',
                 'name' => 'allscented_ai_title',
                 'type' => 'text',
                 'default_value' => 'Meet your scent guides.',
@@ -3042,7 +3042,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_desc',
-                'label' => '描述文字',
+                'label' => 'Body copy',
                 'name' => 'allscented_ai_desc',
                 'type' => 'textarea',
                 'default_value' => 'Three ways to find your fragrance — each with a different purpose, a different voice.',
@@ -3051,13 +3051,13 @@ if (function_exists('acf_add_local_field_group')) {
                 'wrapper' => array('width' => 100),
             ),
             array(
-                'key' => 'tab_ai_顾问',
-                'label' => 'AI 顾问',
+                'key' => 'tab_ai_advisors',
+                'label' => 'AI advisors',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_s_g1_name',
-                'label' => '顾问 1 名字',
+                'label' => 'Advisor 1 name',
                 'name' => 'allscented_ai_g1_name',
                 'type' => 'text',
                 'default_value' => 'The Healer',
@@ -3065,7 +3065,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_g1_desc',
-                'label' => '顾问 1 描述',
+                'label' => 'Advisor 1 description',
                 'name' => 'allscented_ai_g1_desc',
                 'type' => 'textarea',
                 'default_value' => 'Tell me how you feel today. I listen, I understand — and I find a fragrance that speaks to your heart. Because scent is not just smell, it\'s comfort.',
@@ -3075,7 +3075,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_g2_name',
-                'label' => '顾问 2 名字',
+                'label' => 'Advisor 2 name',
                 'name' => 'allscented_ai_g2_name',
                 'type' => 'text',
                 'default_value' => 'The Mystic',
@@ -3083,7 +3083,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_g2_desc',
-                'label' => '顾问 2 描述',
+                'label' => 'Advisor 2 description',
                 'name' => 'allscented_ai_g2_desc',
                 'type' => 'textarea',
                 'default_value' => 'Curious what the universe has in store for you? Let the stars guide your scent — from incense and agarwood to sacred resins. For fun, for hope, for destiny.',
@@ -3093,7 +3093,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_g3_name',
-                'label' => '顾问 3 名字',
+                'label' => 'Advisor 3 name',
                 'name' => 'allscented_ai_g3_name',
                 'type' => 'text',
                 'default_value' => 'The Strategist',
@@ -3101,7 +3101,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_g3_desc',
-                'label' => '顾问 3 描述',
+                'label' => 'Advisor 3 description',
                 'name' => 'allscented_ai_g3_desc',
                 'type' => 'textarea',
                 'default_value' => 'For hotels, boutiques, and brands. Backed by real case studies and AI data — I design a scent strategy that becomes part of your identity and drives results.',
@@ -3110,24 +3110,24 @@ if (function_exists('acf_add_local_field_group')) {
                 'wrapper' => array('width' => 50),
             ),
             array(
-                'key' => 'tab_产品卡（第1页）',
-                'label' => '产品卡（第1页）',
+                'key' => 'tab_product_cards_page_1',
+                'label' => 'Product cards (page 1)',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_s_p1_1_img',
-                'label' => '产品 1 图片',
+                'label' => 'Product 1 image',
                 'name' => 'allscented_ai_p1_1_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_s_p1_1_name',
-                'label' => '产品 1 名字',
+                'label' => 'Product 1 name',
                 'name' => 'allscented_ai_p1_1_name',
                 'type' => 'text',
                 'default_value' => 'Aura No. 2',
@@ -3135,7 +3135,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p1_1_notes',
-                'label' => '产品 1 香调说明',
+                'label' => 'Product 1 scent notes',
                 'name' => 'allscented_ai_p1_1_notes',
                 'type' => 'textarea',
                 'default_value' => 'Saffron, Oud, Labdanum — a smoky, deep signature for the bold spirit.',
@@ -3145,7 +3145,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p1_1_price',
-                'label' => '产品 1 价格',
+                'label' => 'Product 1 price',
                 'name' => 'allscented_ai_p1_1_price',
                 'type' => 'text',
                 'default_value' => '$210.00',
@@ -3153,7 +3153,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p1_1_why',
-                'label' => '产品 1 WHY THIS MATCHES YOU',
+                'label' => 'Product 1 WHY THIS MATCHES YOU',
                 'name' => 'allscented_ai_p1_1_why',
                 'type' => 'textarea',
                 'default_value' => 'The deep, smoky warmth of this fragrance mirrors your craving for security and transformation. The labdanum base creates a lingering sense of comfort that lasts through autumn evenings — like being wrapped in something both bold and tender.',
@@ -3163,7 +3163,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p1_1_btn',
-                'label' => '产品 1 按钮文字',
+                'label' => 'Product 1 button text',
                 'name' => 'allscented_ai_p1_1_btn',
                 'type' => 'text',
                 'default_value' => 'View on Amazon',
@@ -3171,18 +3171,18 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p1_2_img',
-                'label' => '产品 2 图片',
+                'label' => 'Product 2 image',
                 'name' => 'allscented_ai_p1_2_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_s_p1_2_name',
-                'label' => '产品 2 名字',
+                'label' => 'Product 2 name',
                 'name' => 'allscented_ai_p1_2_name',
                 'type' => 'text',
                 'default_value' => 'Comforting Embrace',
@@ -3190,7 +3190,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p1_2_notes',
-                'label' => '产品 2 香调说明',
+                'label' => 'Product 2 scent notes',
                 'name' => 'allscented_ai_p1_2_notes',
                 'type' => 'textarea',
                 'default_value' => 'Chamomile, Lavender, Soft Musk — a warm blanket for the soul.',
@@ -3200,7 +3200,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p1_2_price',
-                'label' => '产品 2 价格',
+                'label' => 'Product 2 price',
                 'name' => 'allscented_ai_p1_2_price',
                 'type' => 'text',
                 'default_value' => '$145.00',
@@ -3208,7 +3208,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p1_2_why',
-                'label' => '产品 2 WHY THIS MATCHES YOU',
+                'label' => 'Product 2 WHY THIS MATCHES YOU',
                 'name' => 'allscented_ai_p1_2_why',
                 'type' => 'textarea',
                 'default_value' => 'The chamomile and lavender echoes your desire for softness and warmth. The soft musk base keeps the scent intimate and close to the skin — exactly what you described wanting. Think of it as a cashmere blanket, not a spotlight.',
@@ -3218,7 +3218,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p1_2_btn',
-                'label' => '产品 2 按钮文字',
+                'label' => 'Product 2 button text',
                 'name' => 'allscented_ai_p1_2_btn',
                 'type' => 'text',
                 'default_value' => 'View on Amazon',
@@ -3226,18 +3226,18 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p1_3_img',
-                'label' => '产品 3 图片',
+                'label' => 'Product 3 image',
                 'name' => 'allscented_ai_p1_3_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_s_p1_3_name',
-                'label' => '产品 3 名字',
+                'label' => 'Product 3 name',
                 'name' => 'allscented_ai_p1_3_name',
                 'type' => 'text',
                 'default_value' => 'Vesper Muse',
@@ -3245,7 +3245,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p1_3_notes',
-                'label' => '产品 3 香调说明',
+                'label' => 'Product 3 scent notes',
                 'name' => 'allscented_ai_p1_3_notes',
                 'type' => 'textarea',
                 'default_value' => 'Night-blooming jasmine, metallic aldehydes, grey amber — an evening ritual.',
@@ -3255,7 +3255,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p1_3_price',
-                'label' => '产品 3 价格',
+                'label' => 'Product 3 price',
                 'name' => 'allscented_ai_p1_3_price',
                 'type' => 'text',
                 'default_value' => '$85.00',
@@ -3263,7 +3263,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p1_3_why',
-                'label' => '产品 3 WHY THIS MATCHES YOU',
+                'label' => 'Product 3 WHY THIS MATCHES YOU',
                 'name' => 'allscented_ai_p1_3_why',
                 'type' => 'textarea',
                 'default_value' => 'The night-blooming jasmine speaks to the introspective side of your autumn mood, while the grey amber adds a touch of mystery. An affordable option that still carries emotional depth — perfect for your quiet evening rituals.',
@@ -3273,31 +3273,31 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p1_3_btn',
-                'label' => '产品 3 按钮文字',
+                'label' => 'Product 3 button text',
                 'name' => 'allscented_ai_p1_3_btn',
                 'type' => 'text',
                 'default_value' => 'View on Amazon',
                 'wrapper' => array('width' => 50),
             ),
             array(
-                'key' => 'tab_产品卡（第2页）',
-                'label' => '产品卡（第2页）',
+                'key' => 'tab_product_cards_page_2',
+                'label' => 'Product cards (page 2)',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_s_p2_1_img',
-                'label' => '产品 1 图片',
+                'label' => 'Product 1 image',
                 'name' => 'allscented_ai_p2_1_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_s_p2_1_name',
-                'label' => '产品 1 名字',
+                'label' => 'Product 1 name',
                 'name' => 'allscented_ai_p2_1_name',
                 'type' => 'text',
                 'default_value' => 'Aura No. 1',
@@ -3305,7 +3305,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p2_1_notes',
-                'label' => '产品 1 香调说明',
+                'label' => 'Product 1 scent notes',
                 'name' => 'allscented_ai_p2_1_notes',
                 'type' => 'textarea',
                 'default_value' => 'Ozone, white musk, sea salt — a morning walk through coastal mist.',
@@ -3315,7 +3315,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p2_1_price',
-                'label' => '产品 1 价格',
+                'label' => 'Product 1 price',
                 'name' => 'allscented_ai_p2_1_price',
                 'type' => 'text',
                 'default_value' => '$185.00',
@@ -3323,7 +3323,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p2_1_why',
-                'label' => '产品 1 WHY THIS MATCHES YOU',
+                'label' => 'Product 1 WHY THIS MATCHES YOU',
                 'name' => 'allscented_ai_p2_1_why',
                 'type' => 'textarea',
                 'default_value' => 'The cleansing ozone and white musk align with the cards\' message of renewal — a burning away of the old. This scent clears the energy and opens the heart to new beginnings, like walking through coastal mist at dawn after a spiritual practice.',
@@ -3333,7 +3333,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p2_1_btn',
-                'label' => '产品 1 按钮文字',
+                'label' => 'Product 1 button text',
                 'name' => 'allscented_ai_p2_1_btn',
                 'type' => 'text',
                 'default_value' => 'View on Amazon',
@@ -3341,18 +3341,18 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p2_2_img',
-                'label' => '产品 2 图片',
+                'label' => 'Product 2 image',
                 'name' => 'allscented_ai_p2_2_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_s_p2_2_name',
-                'label' => '产品 2 名字',
+                'label' => 'Product 2 name',
                 'name' => 'allscented_ai_p2_2_name',
                 'type' => 'text',
                 'default_value' => 'Sacred Resin',
@@ -3360,7 +3360,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p2_2_notes',
-                'label' => '产品 2 香调说明',
+                'label' => 'Product 2 scent notes',
                 'name' => 'allscented_ai_p2_2_notes',
                 'type' => 'textarea',
                 'default_value' => 'Incense, agarwood, saffron — a ritual wrapped in a bottle.',
@@ -3370,7 +3370,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p2_2_price',
-                'label' => '产品 2 价格',
+                'label' => 'Product 2 price',
                 'name' => 'allscented_ai_p2_2_price',
                 'type' => 'text',
                 'default_value' => '$95.00',
@@ -3378,7 +3378,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p2_2_why',
-                'label' => '产品 2 WHY THIS MATCHES YOU',
+                'label' => 'Product 2 WHY THIS MATCHES YOU',
                 'name' => 'allscented_ai_p2_2_why',
                 'type' => 'textarea',
                 'default_value' => 'The incense and agarwood directly mirror the cards\' divination of fire and smoke. This fragrance embodies the sacred-wild duality — affordable enough to explore without commitment, deep enough to ground your spiritual practice.',
@@ -3388,7 +3388,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p2_2_btn',
-                'label' => '产品 2 按钮文字',
+                'label' => 'Product 2 button text',
                 'name' => 'allscented_ai_p2_2_btn',
                 'type' => 'text',
                 'default_value' => 'View on Amazon',
@@ -3396,18 +3396,18 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p2_3_img',
-                'label' => '产品 3 图片',
+                'label' => 'Product 3 image',
                 'name' => 'allscented_ai_p2_3_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_s_p2_3_name',
-                'label' => '产品 3 名字',
+                'label' => 'Product 3 name',
                 'name' => 'allscented_ai_p2_3_name',
                 'type' => 'text',
                 'default_value' => 'Midnight Prayer',
@@ -3415,7 +3415,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p2_3_notes',
-                'label' => '产品 3 香调说明',
+                'label' => 'Product 3 scent notes',
                 'name' => 'allscented_ai_p2_3_notes',
                 'type' => 'textarea',
                 'default_value' => 'Black amber, labdanum, benzoin — the scent of midnight prayers.',
@@ -3425,7 +3425,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p2_3_price',
-                'label' => '产品 3 价格',
+                'label' => 'Product 3 price',
                 'name' => 'allscented_ai_p2_3_price',
                 'type' => 'text',
                 'default_value' => '$260.00',
@@ -3433,7 +3433,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p2_3_why',
-                'label' => '产品 3 WHY THIS MATCHES YOU',
+                'label' => 'Product 3 WHY THIS MATCHES YOU',
                 'name' => 'allscented_ai_p2_3_why',
                 'type' => 'textarea',
                 'default_value' => 'The black amber and benzoin align with your craving for transformation. This is the invest-in-yourself option — a premium ritual scent that matches the depth of the shift you\'re experiencing. The universe whispers yes.',
@@ -3443,31 +3443,31 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p2_3_btn',
-                'label' => '产品 3 按钮文字',
+                'label' => 'Product 3 button text',
                 'name' => 'allscented_ai_p2_3_btn',
                 'type' => 'text',
                 'default_value' => 'View on Amazon',
                 'wrapper' => array('width' => 50),
             ),
             array(
-                'key' => 'tab_产品卡（第3页）',
-                'label' => '产品卡（第3页）',
+                'key' => 'tab_product_cards_page_3',
+                'label' => 'Product cards (page 3)',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_s_p3_1_img',
-                'label' => '产品 1 图片',
+                'label' => 'Product 1 image',
                 'name' => 'allscented_ai_p3_1_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_s_p3_1_name',
-                'label' => '产品 1 名字',
+                'label' => 'Product 1 name',
                 'name' => 'allscented_ai_p3_1_name',
                 'type' => 'text',
                 'default_value' => 'White Linen',
@@ -3475,7 +3475,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p3_1_notes',
-                'label' => '产品 1 香调说明',
+                'label' => 'Product 1 scent notes',
                 'name' => 'allscented_ai_p3_1_notes',
                 'type' => 'textarea',
                 'default_value' => 'Bergamot, linen, white tea — a clean slate.',
@@ -3485,7 +3485,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p3_1_price',
-                'label' => '产品 1 价格',
+                'label' => 'Product 1 price',
                 'name' => 'allscented_ai_p3_1_price',
                 'type' => 'text',
                 'default_value' => '$120.00',
@@ -3493,7 +3493,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p3_1_why',
-                'label' => '产品 1 WHY THIS MATCHES YOU',
+                'label' => 'Product 1 WHY THIS MATCHES YOU',
                 'name' => 'allscented_ai_p3_1_why',
                 'type' => 'textarea',
                 'default_value' => 'The clean, fresh notes balance the heaviness of autumn — a bright counterpoint to your reflective mood. Think of it as a morning breath after a long night.',
@@ -3503,7 +3503,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p3_1_btn',
-                'label' => '产品 1 按钮文字',
+                'label' => 'Product 1 button text',
                 'name' => 'allscented_ai_p3_1_btn',
                 'type' => 'text',
                 'default_value' => 'View on Amazon',
@@ -3511,18 +3511,18 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p3_2_img',
-                'label' => '产品 2 图片',
+                'label' => 'Product 2 image',
                 'name' => 'allscented_ai_p3_2_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_s_p3_2_name',
-                'label' => '产品 2 名字',
+                'label' => 'Product 2 name',
                 'name' => 'allscented_ai_p3_2_name',
                 'type' => 'text',
                 'default_value' => 'Fig Leaf Study',
@@ -3530,7 +3530,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p3_2_notes',
-                'label' => '产品 2 香调说明',
+                'label' => 'Product 2 scent notes',
                 'name' => 'allscented_ai_p3_2_notes',
                 'type' => 'textarea',
                 'default_value' => 'Fig, black tea, leather — contemplative depths.',
@@ -3540,7 +3540,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p3_2_price',
-                'label' => '产品 2 价格',
+                'label' => 'Product 2 price',
                 'name' => 'allscented_ai_p3_2_price',
                 'type' => 'text',
                 'default_value' => '$155.00',
@@ -3548,7 +3548,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p3_2_why',
-                'label' => '产品 2 WHY THIS MATCHES YOU',
+                'label' => 'Product 2 WHY THIS MATCHES YOU',
                 'name' => 'allscented_ai_p3_2_why',
                 'type' => 'textarea',
                 'default_value' => 'The fig and black tea evoke quiet afternoons with a book — perfect for the introspective season you\'re in. Leather adds a grounded, sensual touch.',
@@ -3558,7 +3558,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p3_2_btn',
-                'label' => '产品 2 按钮文字',
+                'label' => 'Product 2 button text',
                 'name' => 'allscented_ai_p3_2_btn',
                 'type' => 'text',
                 'default_value' => 'View on Amazon',
@@ -3566,18 +3566,18 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p3_3_img',
-                'label' => '产品 3 图片',
+                'label' => 'Product 3 image',
                 'name' => 'allscented_ai_p3_3_img',
                 'type' => 'image',
                 'return_format' => 'array',
                 'preview_size' => 'medium',
-                'instructions' => '选择图片上传，或粘贴图片 URL（图片地址会自动显示）',
+                'instructions' => 'Upload an image or paste an image URL (the preview updates automatically).',
                 'default_value' => '40',
                 'wrapper' => array('width' => 50),
             ),
             array(
                 'key' => 'field_s_p3_3_name',
-                'label' => '产品 3 名字',
+                'label' => 'Product 3 name',
                 'name' => 'allscented_ai_p3_3_name',
                 'type' => 'text',
                 'default_value' => 'Pear & Freesia',
@@ -3585,7 +3585,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p3_3_notes',
-                'label' => '产品 3 香调说明',
+                'label' => 'Product 3 scent notes',
                 'name' => 'allscented_ai_p3_3_notes',
                 'type' => 'textarea',
                 'default_value' => 'Pear, freesia, white cedar — fresh and approachable.',
@@ -3595,7 +3595,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p3_3_price',
-                'label' => '产品 3 价格',
+                'label' => 'Product 3 price',
                 'name' => 'allscented_ai_p3_3_price',
                 'type' => 'text',
                 'default_value' => '$75.00',
@@ -3603,7 +3603,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p3_3_why',
-                'label' => '产品 3 WHY THIS MATCHES YOU',
+                'label' => 'Product 3 WHY THIS MATCHES YOU',
                 'name' => 'allscented_ai_p3_3_why',
                 'type' => 'textarea',
                 'default_value' => 'A great entry point if you\'re not ready to commit to a heavy scent. Bright, uplifting, and effortless — like a gentle nudge toward joy on grey days.',
@@ -3613,20 +3613,20 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_p3_3_btn',
-                'label' => '产品 3 按钮文字',
+                'label' => 'Product 3 button text',
                 'name' => 'allscented_ai_p3_3_btn',
                 'type' => 'text',
                 'default_value' => 'View on Amazon',
                 'wrapper' => array('width' => 50),
             ),
             array(
-                'key' => 'tab_ai_底部_cta',
-                'label' => '底部 CTA',
+                'key' => 'tab_ai_bottom_cta',
+                'label' => 'Bottom CTA',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_s_cta_title',
-                'label' => 'CTA 标题',
+                'label' => 'CTA heading',
                 'name' => 'allscented_ai_cta_title',
                 'type' => 'text',
                 'default_value' => 'Not sure where to start?',
@@ -3634,7 +3634,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_s_cta_desc',
-                'label' => 'CTA 描述',
+                'label' => 'CTA body',
                 'name' => 'allscented_ai_cta_desc',
                 'type' => 'textarea',
                 'default_value' => 'Tell us a little about yourself — your mood, your curiosity, or your business. One of our guides will find the perfect match.',
@@ -3644,15 +3644,15 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_digital_tab',
-                'label' => '数字人 & 对话（可上传头像图片、修改文字）',
+                'label' => 'Digital humans & conversations (upload avatars, edit copy)',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_ai_g1_avatar',
-                'label' => '顾问1 头像（数字人头像）',
+                'label' => 'Advisor 1 avatar (digital human)',
                 'name' => 'allscented_ai_g1_avatar',
                 'type' => 'image',
-                'instructions' => '上传后替代默认图标；建议方形图片，自动裁圆',
+                'instructions' => 'Replaces the default icon when uploaded; use a square image, auto-cropped to a circle.',
                 'return_format' => 'url',
                 'preview_size' => 'medium',
                 'library' => 'all',
@@ -3660,7 +3660,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_g1_role',
-                'label' => '顾问1 角色标签',
+                'label' => 'Advisor 1 role label',
                 'name' => 'allscented_ai_g1_role',
                 'type' => 'text',
                 'default_value' => 'AI SCENT THERAPIST · LUNÁ',
@@ -3668,7 +3668,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_g1_shortname',
-                'label' => '顾问1 短名',
+                'label' => 'Advisor 1 short name',
                 'name' => 'allscented_ai_g1_shortname',
                 'type' => 'text',
                 'default_value' => 'Luná',
@@ -3676,7 +3676,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_g1_cta',
-                'label' => '顾问1 按钮文字',
+                'label' => 'Advisor 1 button text',
                 'name' => 'allscented_ai_g1_cta',
                 'type' => 'text',
                 'default_value' => 'SHARE YOUR MOOD',
@@ -3684,10 +3684,10 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_g2_avatar',
-                'label' => '顾问2 头像（数字人头像）',
+                'label' => 'Advisor 2 avatar (digital human)',
                 'name' => 'allscented_ai_g2_avatar',
                 'type' => 'image',
-                'instructions' => '上传后替代默认图标；建议方形图片，自动裁圆',
+                'instructions' => 'Replaces the default icon when uploaded; use a square image, auto-cropped to a circle.',
                 'return_format' => 'url',
                 'preview_size' => 'medium',
                 'library' => 'all',
@@ -3695,7 +3695,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_g2_role',
-                'label' => '顾问2 角色标签',
+                'label' => 'Advisor 2 role label',
                 'name' => 'allscented_ai_g2_role',
                 'type' => 'text',
                 'default_value' => 'AI SCENT FORTUNE TELLER · ECHO',
@@ -3703,7 +3703,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_g2_shortname',
-                'label' => '顾问2 短名',
+                'label' => 'Advisor 2 short name',
                 'name' => 'allscented_ai_g2_shortname',
                 'type' => 'text',
                 'default_value' => 'Echo',
@@ -3711,7 +3711,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_g2_cta',
-                'label' => '顾问2 按钮文字',
+                'label' => 'Advisor 2 button text',
                 'name' => 'allscented_ai_g2_cta',
                 'type' => 'text',
                 'default_value' => 'CAST YOUR FORTUNE',
@@ -3719,10 +3719,10 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_g3_avatar',
-                'label' => '顾问3 头像（数字人头像）',
+                'label' => 'Advisor 3 avatar (digital human)',
                 'name' => 'allscented_ai_g3_avatar',
                 'type' => 'image',
-                'instructions' => '上传后替代默认图标；建议方形图片，自动裁圆',
+                'instructions' => 'Replaces the default icon when uploaded; use a square image, auto-cropped to a circle.',
                 'return_format' => 'url',
                 'preview_size' => 'medium',
                 'library' => 'all',
@@ -3730,7 +3730,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_g3_role',
-                'label' => '顾问3 角色标签',
+                'label' => 'Advisor 3 role label',
                 'name' => 'allscented_ai_g3_role',
                 'type' => 'text',
                 'default_value' => 'SCENT MEMORY CONSULTANT · SAGE',
@@ -3738,7 +3738,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_g3_shortname',
-                'label' => '顾问3 短名',
+                'label' => 'Advisor 3 short name',
                 'name' => 'allscented_ai_g3_shortname',
                 'type' => 'text',
                 'default_value' => 'Sage',
@@ -3746,7 +3746,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_g3_cta',
-                'label' => '顾问3 按钮文字',
+                'label' => 'Advisor 3 button text',
                 'name' => 'allscented_ai_g3_cta',
                 'type' => 'text',
                 'default_value' => 'REQUEST CONSULTATION',
@@ -3754,10 +3754,10 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_chat_user',
-                'label' => '对话-用户头像（Alice）',
+                'label' => 'Chat — user avatar (Alice)',
                 'name' => 'allscented_ai_chat_user_avatar',
                 'type' => 'image',
-                'instructions' => '三个对话预览共用；建议 100x100 以上方形图',
+                'instructions' => 'Shared across all three chat previews; use a square image at least 100x100.',
                 'return_format' => 'url',
                 'preview_size' => 'medium',
                 'library' => 'all',
@@ -3765,10 +3765,10 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_chat_g1',
-                'label' => '对话-Luná 头像',
+                'label' => 'Chat — Luná avatar',
                 'name' => 'allscented_ai_chat_g1_avatar',
                 'type' => 'image',
-                'instructions' => '对话预览中的顾问头像',
+                'instructions' => 'Advisor avatar in the chat preview',
                 'return_format' => 'url',
                 'preview_size' => 'medium',
                 'library' => 'all',
@@ -3776,10 +3776,10 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_chat_g2',
-                'label' => '对话-Echo 头像',
+                'label' => 'Chat — Echo avatar',
                 'name' => 'allscented_ai_chat_g2_avatar',
                 'type' => 'image',
-                'instructions' => '对话预览中的顾问头像',
+                'instructions' => 'Advisor avatar in the chat preview',
                 'return_format' => 'url',
                 'preview_size' => 'medium',
                 'library' => 'all',
@@ -3787,10 +3787,10 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_chat_g3',
-                'label' => '对话-Sage 头像',
+                'label' => 'Chat — Sage avatar',
                 'name' => 'allscented_ai_chat_g3_avatar',
                 'type' => 'image',
-                'instructions' => '对话预览中的顾问头像',
+                'instructions' => 'Advisor avatar in the chat preview',
                 'return_format' => 'url',
                 'preview_size' => 'medium',
                 'library' => 'all',
@@ -3798,15 +3798,15 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_cases_tab',
-                'label' => '案例卡片（Sample Consultations）',
+                'label' => 'Sample consultation cards',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_ai_case1_avatar',
-                'label' => '案例1 头像',
+                'label' => 'Case 1 avatar',
                 'name' => 'allscented_ai_case1_avatar',
                 'type' => 'image',
-                'instructions' => '疗愈师案例卡片头像',
+                'instructions' => 'Healer sample card avatar',
                 'return_format' => 'url',
                 'preview_size' => 'medium',
                 'library' => 'all',
@@ -3814,7 +3814,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_case1_label',
-                'label' => '案例1 标签',
+                'label' => 'Case 1 label',
                 'name' => 'allscented_ai_case1_label',
                 'type' => 'text',
                 'default_value' => 'AI SCENT THERAPIST',
@@ -3822,7 +3822,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_case1_pct',
-                'label' => '案例1 合成度',
+                'label' => 'Case 1 synthesis',
                 'name' => 'allscented_ai_case1_pct',
                 'type' => 'text',
                 'default_value' => '96% SYNTHESIS',
@@ -3830,7 +3830,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_case1_title',
-                'label' => '案例1 标题',
+                'label' => 'Case 1 title',
                 'name' => 'allscented_ai_case1_title',
                 'type' => 'text',
                 'default_value' => '"You need to feel held."',
@@ -3838,7 +3838,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_case1_summary',
-                'label' => '案例1 总结文字',
+                'label' => 'Case 1 summary text',
                 'name' => 'allscented_ai_case1_summary',
                 'type' => 'textarea',
                 'default_value' => 'After our conversation, I know you need something soft, warm, and tender. Chamomile to soothe. Rice steam to comfort. Lavender to release. A fragrance that stays close to the skin — like a cashmere blanket, not a spotlight.',
@@ -3848,10 +3848,10 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_case2_avatar',
-                'label' => '案例2 头像',
+                'label' => 'Case 2 avatar',
                 'name' => 'allscented_ai_case2_avatar',
                 'type' => 'image',
-                'instructions' => '占卜师案例卡片头像',
+                'instructions' => 'Mystic sample card avatar',
                 'return_format' => 'url',
                 'preview_size' => 'medium',
                 'library' => 'all',
@@ -3859,7 +3859,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_case2_label',
-                'label' => '案例2 标签',
+                'label' => 'Case 2 label',
                 'name' => 'allscented_ai_case2_label',
                 'type' => 'text',
                 'default_value' => 'AI SCENT FORTUNE TELLER · ECHO',
@@ -3867,7 +3867,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_case2_pct',
-                'label' => '案例2 合成度',
+                'label' => 'Case 2 synthesis',
                 'name' => 'allscented_ai_case2_pct',
                 'type' => 'text',
                 'default_value' => '92% SYNTHESIS',
@@ -3875,7 +3875,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_case2_title',
-                'label' => '案例2 标题',
+                'label' => 'Case 2 title',
                 'name' => 'allscented_ai_case2_title',
                 'type' => 'text',
                 'default_value' => '"The universe whispers in amber."',
@@ -3883,7 +3883,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_case2_summary',
-                'label' => '案例2 总结文字',
+                'label' => 'Case 2 summary text',
                 'name' => 'allscented_ai_case2_summary',
                 'type' => 'textarea',
                 'default_value' => 'Your birth chart says you\'re craving transformation under this waning crescent. The cards reveal fire and smoke — but not destruction. A burning away of the old. I see incense. I see oud. I see a fragrance that knows what it means to be both sacred and wild.',
@@ -3893,10 +3893,10 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_case3_avatar',
-                'label' => '案例3 头像',
+                'label' => 'Case 3 avatar',
                 'name' => 'allscented_ai_case3_avatar',
                 'type' => 'image',
-                'instructions' => '顾问案例卡片头像',
+                'instructions' => 'Advisor sample card avatar',
                 'return_format' => 'url',
                 'preview_size' => 'medium',
                 'library' => 'all',
@@ -3904,7 +3904,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_case3_label',
-                'label' => '案例3 标签',
+                'label' => 'Case 3 label',
                 'name' => 'allscented_ai_case3_label',
                 'type' => 'text',
                 'default_value' => 'SCENT MEMORY CONSULTANT · SAGE',
@@ -3912,7 +3912,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_case3_pct',
-                'label' => '案例3 合成度',
+                'label' => 'Case 3 synthesis',
                 'name' => 'allscented_ai_case3_pct',
                 'type' => 'text',
                 'default_value' => '88% SYNTHESIS',
@@ -3920,7 +3920,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_case3_title',
-                'label' => '案例3 标题',
+                'label' => 'Case 3 title',
                 'name' => 'allscented_ai_case3_title',
                 'type' => 'text',
                 'default_value' => '"Your brand needs a signature."',
@@ -3928,7 +3928,7 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'field_ai_case3_summary',
-                'label' => '案例3 总结文字',
+                'label' => 'Case 3 summary text',
                 'name' => 'allscented_ai_case3_summary',
                 'type' => 'textarea',
                 'default_value' => 'You described a boutique hotel in Dali with 12 rooms, whitewashed walls, and a courtyard full of jasmine. Based on 3 case studies with similar spatial profiles, I recommend an adaptive scent system: calming jasmine-green tea for the rooms, a crisp petrichor-ozone for the lobby, and warm sandalwood for the lounge.',
@@ -4333,15 +4333,15 @@ if (function_exists('acf_add_local_field_group')) {
             ),
             array(
                 'key' => 'tab_product_stitch',
-                'label' => 'Stitch 版专属',
+                'label' => 'Stitch template only',
                 'type' => 'tab',
             ),
             array(
                 'key' => 'field_product_use_stitch',
-                'label' => '详情页使用 Stitch 模板',
+                'label' => 'Use Stitch template for product page',
                 'name' => 'product_use_stitch',
                 'type' => 'true_false',
-                'instructions' => '开启后，该商品自己的详情页 URL 将以 Stitch 设计渲染（不再使用默认单商品模板）',
+                'instructions' => 'When enabled, this product page renders with the Stitch design instead of the default single-product template.',
                 'default_value' => 0,
                 'ui' => 1,
                 'wrapper' => array('width' => 100),
@@ -4613,7 +4613,7 @@ function allscented_handle_contact_form() {
     }
 
     $to = 'info@allscented.com';
-    $subject = '[AllScented 官网] 新表单提交 - ' . $name;
+    $subject = '[AllScented] New form submission - ' . $name;
     $body = "Name: " . $name . "\nEmail: " . $email . "\n\nMessage:\n" . $message;
     $headers = array(
         'Reply-To: ' . $name . ' <' . $email . '>',
@@ -4699,7 +4699,7 @@ add_action('customize_register', 'allscented_customize_register');
 function allscented_customize_register($wp_customize) {
     // —— 页眉设置 ——
     $wp_customize->add_section('allscented_header_settings', array(
-        'title'    => '页眉设置（Header）',
+        'title'    => 'Header settings',
         'priority' => 30,
     ));
     $wp_customize->add_setting('allscented_header_logo', array(
@@ -4707,8 +4707,8 @@ function allscented_customize_register($wp_customize) {
         'sanitize_callback' => 'esc_url_raw',
     ));
     $wp_customize->add_control(new WP_Customize_Image_Control($wp_customize, 'allscented_header_logo', array(
-        'label'       => '页眉 Logo 图片',
-        'description' => '上传后替代默认 Logo（建议透明背景 PNG，高度约 30px）。不填则显示默认 Logo / 品牌文字。',
+        'label'       => 'Header logo image',
+        'description' => 'Replaces the default logo when uploaded (transparent PNG, about 30px tall). Leave empty to use the default logo / brand text.',
         'section'     => 'allscented_header_settings',
     )));
     $wp_customize->add_setting('allscented_brand_text', array(
@@ -4716,14 +4716,14 @@ function allscented_customize_register($wp_customize) {
         'sanitize_callback' => 'sanitize_text_field',
     ));
     $wp_customize->add_control('allscented_brand_text', array(
-        'label'   => '品牌文字（无 Logo 图片时显示）',
+        'label'   => 'Brand text (shown when no logo image is set)',
         'section' => 'allscented_header_settings',
         'type'    => 'text',
     ));
 
     // —— 页脚设置 ——
     $wp_customize->add_section('allscented_footer_settings', array(
-        'title'    => '页脚设置（Footer）',
+        'title'    => 'Footer settings',
         'priority' => 31,
     ));
     $wp_customize->add_setting('allscented_footer_logo', array(
@@ -4731,8 +4731,8 @@ function allscented_customize_register($wp_customize) {
         'sanitize_callback' => 'esc_url_raw',
     ));
     $wp_customize->add_control(new WP_Customize_Image_Control($wp_customize, 'allscented_footer_logo', array(
-        'label'       => '页脚 Logo 图片',
-        'description' => '建议透明背景 PNG，高度约 24px。不填则沿用页眉 Logo / 品牌文字。',
+        'label'       => 'Footer logo image',
+        'description' => 'Transparent PNG, about 24px tall. Leave empty to reuse the header logo / brand text.',
         'section'     => 'allscented_footer_settings',
     )));
     $wp_customize->add_setting('allscented_footer_tagline', array(
@@ -4740,7 +4740,7 @@ function allscented_customize_register($wp_customize) {
         'sanitize_callback' => 'sanitize_textarea_field',
     ));
     $wp_customize->add_control('allscented_footer_tagline', array(
-        'label'   => '页脚标语文字',
+        'label'   => 'Footer tagline',
         'section' => 'allscented_footer_settings',
         'type'    => 'textarea',
     ));
@@ -4749,7 +4749,7 @@ function allscented_customize_register($wp_customize) {
         'sanitize_callback' => 'sanitize_text_field',
     ));
     $wp_customize->add_control('allscented_footer_copyright', array(
-        'label'   => '版权文字（自动带 © 年份）',
+        'label'   => 'Copyright text (© year added automatically)',
         'section' => 'allscented_footer_settings',
         'type'    => 'text',
     ));
@@ -4888,9 +4888,9 @@ if (function_exists('acf_add_local_field_group')) {
         'role' => 'Clinical Aromatherapist · Intake',
         'greeting' => "Hi, I'm Luná. No formalities here — let's just begin wherever you are. Think of this as a gentle chat over tea: a few easy questions, no right or wrong answers, and together we'll find the scent that truly feels like you.",
         'safety_note' => 'For general wellness use only — please consult a professional if you have specific health concerns.',
-        'summary_template' => 'Your synthesis reads {state} energy that peaks {time}. You are craving {craving}, delivered as {format}, with {sensitivity} as your boundary. I am narrowing the shortlist toward a scent ritual that supports your nervous system rather than overpowering it. 为什么这支香：{why_scent}',
-        'why_lines' => "机制：{mechanism}\n匹配：{match}\n仪式：{ritual}",
-        'closing' => 'Your intake is complete. I have translated the five signals into a synthesis and product direction. 想让它成为你的日常仪式，它就在站内；不需要也没关系——问诊本身已经完成它的事了。',
+        'summary_template' => 'Your synthesis reads {state} energy that peaks {time}. You are craving {craving}, delivered as {format}, with {sensitivity} as your boundary. I am narrowing the shortlist toward a scent ritual that supports your nervous system rather than overpowering it. Why this scent: {why_scent}',
+        'why_lines' => "Mechanism: {mechanism}\nMatch: {match}\nRitual: {ritual}",
+        'closing' => 'Your intake is complete. I have translated the five signals into a synthesis and product direction. If you want it as a daily ritual, it is here on-site; if not, that is completely fine — the consultation itself has already done its work.',
         'rounds' => array(
             array(
                 'question' => 'Intake one: where is your energy right now?',

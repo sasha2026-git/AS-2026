@@ -65,7 +65,7 @@ function allscented_echo_ajax_start() {
     }
 
     if ($free_text !== '') {
-        $topic = array('id' => 'custom', 'label' => '你自己的问题');
+        $topic = array('id' => 'custom', 'label' => 'Your own question');
     }
 
     $seed = allscented_echo_make_seed();
@@ -93,7 +93,7 @@ function allscented_echo_ajax_start() {
         'topic' => $topic['id'],
     ));
 
-    $position = allscented_echo_position(1);
+    $position = allscented_echo_position_en(1);
     wp_send_json_success(array(
         'token' => $token,
         'topic' => $topic,
@@ -157,7 +157,7 @@ function allscented_echo_ajax_draw() {
         'drawn_count' => count($state['drawn']),
         'max_rounds' => $max_rounds,
         'can_deepen' => $can_deepen,
-        'next_position' => $next_round ? allscented_echo_position($next_round) : null,
+        'next_position' => $next_round ? allscented_echo_position_en($next_round) : null,
     ));
 }
 add_action('wp_ajax_allscented_echo_draw', 'allscented_echo_ajax_draw');
@@ -187,6 +187,84 @@ function allscented_echo_ajax_close() {
 }
 add_action('wp_ajax_allscented_echo_close', 'allscented_echo_ajax_close');
 add_action('wp_ajax_nopriv_allscented_echo_close', 'allscented_echo_ajax_close');
+
+/**
+ * Per-card follow-up. The server holds the current card; the browser only
+ * sends session token, free text, and the round it is looking at. Raw text is
+ * discarded after the answer is built (never stored in the session or logs).
+ */
+function allscented_echo_ajax_followup() {
+    allscented_echo_ajax_nonce();
+    list($token, $state) = allscented_echo_ajax_session();
+
+    if (!empty($state['closed'])) {
+        wp_send_json_error(array('code' => 'closed', 'message' => 'This reading is already closed.'), 409);
+    }
+
+    $text = allscented_echo_ajax_text('text');
+    if (trim($text) === '') {
+        wp_send_json_error(array('code' => 'empty_text', 'message' => 'Write a question first.'), 400);
+    }
+
+    // Crisis detection runs before any counters so a crisis always aborts.
+    if (allscented_echo_ajax_crisis_or_continue('echo', array($text), $token)) {
+        return;
+    }
+
+    $round = isset($_POST['round']) ? absint(wp_unslash($_POST['round'])) : 0;
+    $drawn = isset($state['drawn']) && is_array($state['drawn']) ? $state['drawn'] : array();
+    $drawn_count = count($drawn);
+    if ($round < 1 || $round !== $drawn_count) {
+        wp_send_json_error(array(
+            'code' => 'bad_round',
+            'message' => 'This card is no longer the current one. Please refresh and start again.',
+        ), 409);
+    }
+
+    $draw = $drawn[$drawn_count - 1];
+    $max_per_round = 2;
+    $max_per_session = 8;
+    $followups = isset($state['followups']) && is_array($state['followups']) ? $state['followups'] : array();
+    $used = isset($followups[$round]) ? (int) $followups[$round] : 0;
+    $total = isset($state['followup_total']) ? (int) $state['followup_total'] : 0;
+
+    if ($used >= $max_per_round || $total >= $max_per_session) {
+        wp_send_json_success(array(
+            'round' => $round,
+            'segments' => array(),
+            'text' => '',
+            'suggestions' => array(),
+            'followups_used' => $used,
+            'followups_left' => 0,
+            'limit_reached' => true,
+            'guidance' => 'You have asked two follow-ups for this card. Draw the next card when you are ready, or close the reading.',
+        ));
+    }
+
+    $used++;
+    $total++;
+    $followups[$round] = $used;
+    $state['followups'] = $followups;
+    $state['followup_total'] = $total;
+    allscented_echo_state_set($token, $state);
+
+    $answer = allscented_echo_build_followup($draw, $state['topic'], $text, $used);
+
+    allscented_ai_log_event('echo_followup', array(
+        'session_hash' => substr(hash('sha256', $token), 0, 16),
+        'round' => (int) $round,
+        'count' => (int) $used,
+        'total' => (int) $total,
+    ));
+
+    wp_send_json_success(array_merge($answer, array(
+        'round' => $round,
+        'max_per_round' => $max_per_round,
+        'max_per_session' => $max_per_session,
+    )));
+}
+add_action('wp_ajax_allscented_echo_followup', 'allscented_echo_ajax_followup');
+add_action('wp_ajax_nopriv_allscented_echo_followup', 'allscented_echo_ajax_followup');
 
 /**
  * Shared crisis probe. Luná currently uses fixed option pills, so this is a
