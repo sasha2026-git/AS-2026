@@ -411,7 +411,9 @@ var AIChatEngine = (function () {
         maxRounds: 0,
         answers: [],
         slotValues: {},
-        busy: false
+        lunaRuntime: {},
+        busy: false,
+        crisis: false
     };
 
     var els = {};
@@ -437,6 +439,7 @@ var AIChatEngine = (function () {
         cached.products = readJson('ai-wc-products') || [];
         cached.affiliates = readJson('ai-affiliates') || [];
         cached.externalCatalog = readJson('ai-external-catalog') || [];
+        cached.lunaContent = readJson('ai-luna-content') || null;
         cached.ready = true;
     }
 
@@ -493,6 +496,75 @@ var AIChatEngine = (function () {
         };
     }
 
+    function containsCrisisSignal(text) {
+        if (!cached.lunaContent || !cached.lunaContent.crisis_keywords) return false;
+        var normalized = String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        if (!normalized) return false;
+        normalized = normalized.split('想死你').join('想你');
+        var keywords = cached.lunaContent.crisis_keywords;
+        for (var i = 0; i < keywords.length; i++) {
+            var needle = String(keywords[i] || '').toLowerCase();
+            if (needle && normalized.indexOf(needle) !== -1) return true;
+        }
+        return false;
+    }
+
+    function lunaCrisisFallback() {
+        return {
+            copy: (cached.lunaContent && cached.lunaContent.crisis_copy) || '',
+            region: 'cn',
+            hotlines: { cn: '400-161-9995', na: '988' }
+        };
+    }
+
+    function postLunaCrisis(text) {
+        var cfg = window.allscented_public || {};
+        if (!cfg.ajax_url) return Promise.resolve(lunaCrisisFallback());
+        var body = new URLSearchParams();
+        body.append('action', 'allscented_ai_crisis');
+        body.append('nonce', cfg.nonce || '');
+        body.append('persona', 'luna');
+        body.append('text', text);
+        return fetch(cfg.ajax_url, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+            body: body.toString()
+        }).then(function (response) {
+            return response.json();
+        }).then(function (json) {
+            return json && json.success && json.data ? json.data : lunaCrisisFallback();
+        }).catch(function () {
+            return lunaCrisisFallback();
+        });
+    }
+
+    function showLunaCrisis(payload) {
+        state.crisis = true;
+        state.busy = false;
+        clearOptions();
+        renderProgress();
+        var copy = (payload && payload.copy) || lunaCrisisFallback().copy;
+        var region = (payload && payload.region) || 'cn';
+        var hotlines = (payload && payload.hotlines) || { cn: '400-161-9995', na: '988' };
+        var local = region === 'na'
+            ? '你现在可以拨/发 ' + hotlines.na + '（北美）。'
+            : '你现在可以拨 ' + hotlines.cn + '（中国境内）。';
+        var card = createEl('div', 'echo-crisis-card');
+        card.setAttribute('role', 'alert');
+        card.appendChild(createEl('span', 'echo-crisis-eyebrow', '先停一下'));
+        card.appendChild(createEl('p', 'echo-crisis-copy', copy));
+        card.appendChild(createEl('p', 'echo-crisis-hotline', local));
+        if (els.bubbles) els.bubbles.appendChild(card);
+        scrollToBottom();
+    }
+
+    function handleLunaCrisis(text) {
+        state.crisis = true;
+        renderProgress();
+        postLunaCrisis(text).then(showLunaCrisis);
+    }
+
     function toArray(value) {
         if (Array.isArray(value)) return value;
         if (!value) return [];
@@ -515,6 +587,11 @@ var AIChatEngine = (function () {
 
     function renderProgress() {
         if (!els.progress) return;
+        if (state.crisis) {
+            els.progress.textContent = '已暂停';
+            els.progress.setAttribute('aria-label', '已暂停');
+            return;
+        }
         var label = 'SYNTHESIS READY';
         if (state.round < state.maxRounds) {
             var pattern = uiString('step_label', 'Step %s');
@@ -650,7 +727,7 @@ var AIChatEngine = (function () {
     }
 
     function renderRound() {
-        if (!state.config) return;
+        if (!state.config || state.crisis) return;
         var round = state.config.rounds[state.round];
         if (!round) {
             endConversation();
@@ -663,7 +740,20 @@ var AIChatEngine = (function () {
         });
     }
 
+    function lunaEntry(normalized) {
+        if (state.personaId !== 'luna' || !cached.lunaContent || !cached.lunaContent.rounds) {
+            return null;
+        }
+        var byRound = cached.lunaContent.rounds[String(state.round + 1)];
+        if (!byRound) return null;
+        return byRound[normalized.key] || null;
+    }
+
     function getKnowledge(round, normalized) {
+        var entry = lunaEntry(normalized);
+        if (entry && entry.knowledge) {
+            return entry.knowledge;
+        }
         var base = round && round.knowledge ? round.knowledge : '';
         if (state.config.meanings && state.config.meanings[normalized.label]) {
             base = state.config.meanings[normalized.label] + ' ' + base;
@@ -674,6 +764,10 @@ var AIChatEngine = (function () {
     function getTransition(normalized) {
         var persona = state.config ? state.config.id : '';
         if (persona === 'luna') {
+            var entry = lunaEntry(normalized);
+            if (entry && entry.catch) {
+                return entry.catch;
+            }
             return 'Logged: ' + normalized.label + '. I am narrowing the aromatherapy shortlist to match that intake signal.';
         }
         if (persona === 'echo') {
@@ -683,7 +777,15 @@ var AIChatEngine = (function () {
     }
 
     function handleAnswer(option) {
-        if (state.busy) return;
+        if (state.busy || state.crisis) return;
+        var probe = normalizeOption(option);
+        if (containsCrisisSignal(probe.label + ' ' + probe.key)) {
+            state.busy = true;
+            disableOptions();
+            clearOptions();
+            handleLunaCrisis(probe.label + ' ' + probe.key);
+            return;
+        }
         state.busy = true;
         var normalized = normalizeOption(option);
         state.answers.push({ label: normalized.label, key: normalized.key });
@@ -707,7 +809,13 @@ var AIChatEngine = (function () {
     }
 
     function endConversation() {
-        addAiMessage(state.config.closing || 'Your synthesis is ready.', null, true).then(function () {
+        clearOptions();
+        var closing = state.config.closing || 'Your synthesis is ready.';
+        if (state.personaId === 'luna' && cached.lunaContent && cached.lunaContent.closing_suffix) {
+            var suffix = cached.lunaContent.closing_suffix;
+            if (closing.indexOf(suffix) === -1) closing += ' ' + suffix;
+        }
+        addAiMessage(closing, null, true).then(function () {
             state.busy = false;
             renderSummary();
         });
@@ -715,11 +823,75 @@ var AIChatEngine = (function () {
 
     function fillTemplate(template) {
         var out = String(template || '');
-        Object.keys(state.slotValues).forEach(function (key) {
-            out = out.split('{' + key + '}').join(state.slotValues[key] || 'your selection');
+        var values = Object.assign({}, state.slotValues, state.lunaRuntime || {});
+        Object.keys(values).forEach(function (key) {
+            out = out.split('{' + key + '}').join(values[key] || 'your selection');
         });
         out = out.replace(/\{[^}]+\}/g, 'your selection');
         return out;
+    }
+
+    function normalizeSlug(value) {
+        return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+
+    function findLunaProduct(product) {
+        if (state.personaId !== 'luna' || !cached.lunaContent || !cached.lunaContent.products) {
+            return null;
+        }
+        var catalog = cached.lunaContent.products;
+        var slug = normalizeSlug(product && (product.slug || product.name));
+        if (slug && catalog[slug]) return catalog[slug];
+        var name = normalizeSlug(product && product.name);
+        var keys = Object.keys(catalog);
+        for (var i = 0; i < keys.length; i++) {
+            var meta = catalog[keys[i]];
+            if (normalizeSlug(meta.name) === name || normalizeSlug(meta.name_cn) === name) {
+                return meta;
+            }
+        }
+        return null;
+    }
+
+    function lunaAnswerLabel(index) {
+        var answer = state.answers[index];
+        if (!answer || !answer.label) return '此刻';
+        return String(answer.label).replace(/\s*\(.*$/, '').trim();
+    }
+
+    function lunaMatchSentence(meta) {
+        var family = meta.family || '这一支的香调';
+        var notes = meta.notes || '它的气味';
+        var sentence = '你的「' + lunaAnswerLabel(0) + '」状态在「' + lunaAnswerLabel(1) + '」最难，' +
+            '想要的「' + lunaAnswerLabel(2) + '」需要' + family + '的' + notes + '，以「' +
+            lunaAnswerLabel(3) + '」的方式陪着你';
+        if (state.answers[4]) {
+            sentence += '；「' + lunaAnswerLabel(4) + '」会作为选香的边界';
+        }
+        return sentence;
+    }
+
+    function lunaProductDetails(product) {
+        var meta = findLunaProduct(product);
+        if (!meta) return null;
+        return {
+            meta: meta,
+            mechanism: meta.mechanism || '',
+            match: lunaMatchSentence(meta),
+            ritual: meta.ritual || ''
+        };
+    }
+
+    function buildLunaRuntime(product) {
+        var details = lunaProductDetails(product);
+        if (!details) return {};
+        return {
+            mechanism: details.mechanism,
+            match: details.match,
+            ritual: details.ritual,
+            why_scent: '你在「' + lunaAnswerLabel(0) + '」的状态里，真正想要的是「' +
+                lunaAnswerLabel(2) + '」；' + details.mechanism
+        };
     }
 
     function productKey(product) {
@@ -781,6 +953,13 @@ var AIChatEngine = (function () {
         var sorted = (state.products || []).slice().sort(function (a, b) {
             return (scores[productKey(b)] || 0) - (scores[productKey(a)] || 0);
         });
+
+        if (state.personaId === 'luna') {
+            var lunaCovered = sorted.filter(function (product) {
+                return !!findLunaProduct(product);
+            });
+            if (lunaCovered.length) sorted = lunaCovered;
+        }
 
         var top = sorted.filter(function (product) {
             return (scores[productKey(product)] || 0) > 0;
@@ -934,6 +1113,7 @@ var AIChatEngine = (function () {
 
     function buildProductCard(product) {
         var card = createEl('article', 'ai-recommendation-card');
+        var luna = state.personaId === 'luna' ? lunaProductDetails(product) : null;
         if (product.img) {
             var media = createEl('div', 'ai-recommendation-media');
             var img = createEl('img', '');
@@ -946,7 +1126,23 @@ var AIChatEngine = (function () {
         var body = createEl('div', 'ai-recommendation-body');
         body.appendChild(createEl('h4', 'ai-recommendation-name', product.name || 'Product'));
         if (product.price) body.appendChild(createEl('span', 'ai-recommendation-price', product.price));
-        if (product.reason) body.appendChild(createEl('p', 'ai-recommendation-reason', product.reason));
+        if (luna) {
+            if (luna.meta && (luna.meta.family || luna.meta.notes)) {
+                body.appendChild(createEl('span', 'ai-recommendation-notes',
+                    [luna.meta.family, luna.meta.notes].filter(Boolean).join(' · ')));
+            }
+            var triplet = createEl('div', 'ai-luna-triplet');
+            [['机制', luna.mechanism], ['匹配', luna.match], ['仪式', luna.ritual]].forEach(function (line) {
+                if (!line[1]) return;
+                var row = createEl('p', 'ai-luna-line');
+                row.appendChild(createEl('span', 'ai-luna-line-label', line[0]));
+                row.appendChild(createEl('span', '', line[1]));
+                triplet.appendChild(row);
+            });
+            body.appendChild(triplet);
+        } else if (product.reason) {
+            body.appendChild(createEl('p', 'ai-recommendation-reason', product.reason));
+        }
         if (product.link) {
             var link = createEl('a', 'ai-recommendation-link', 'View Product →');
             link.href = product.link;
@@ -1033,6 +1229,11 @@ var AIChatEngine = (function () {
 
         var products = recommendProducts().map(normalizeInternalCard);
         var external = recommendExternal(products);
+        if (state.personaId === 'luna' && products.length) {
+            state.lunaRuntime = buildLunaRuntime(products[0]);
+        } else {
+            state.lunaRuntime = {};
+        }
         var card = createEl('div', 'ai-summary-inner');
         var top = createEl('div', 'ai-summary-top');
         top.appendChild(createEl('span', 'ai-summary-eyebrow', 'YOUR PERSONALIZED SYNTHESIS'));
@@ -1127,7 +1328,9 @@ var AIChatEngine = (function () {
             maxRounds: Math.min(readMaxTurns(), rounds.length),
             answers: [],
             slotValues: {},
-            busy: false
+            lunaRuntime: {},
+            busy: false,
+            crisis: false
         };
 
         if (!preserveBubbles) els.bubbles.innerHTML = '';
@@ -1162,7 +1365,9 @@ var AIChatEngine = (function () {
             maxRounds: 0,
             answers: [],
             slotValues: {},
-            busy: false
+            lunaRuntime: {},
+            busy: false,
+            crisis: false
         };
         if (els.bubbles) els.bubbles.innerHTML = '';
         clearOptions();
@@ -1183,14 +1388,623 @@ var AIChatEngine = (function () {
     };
 })();
 
+/* ── Echo ritual draw engine (server-side random only) ── */
+var EchoRitual = (function () {
+    'use strict';
+
+    var els = {};
+    var state = {
+        active: false,
+        config: null,
+        persona: null,
+        token: '',
+        topic: null,
+        drawn: 0,
+        maxRounds: 4,
+        busy: false,
+        closed: false,
+        crisis: false
+    };
+    var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    function byId(id) {
+        return document.getElementById(id);
+    }
+
+    function readJson(id) {
+        var node = byId(id);
+        if (!node) return null;
+        try {
+            return JSON.parse(node.textContent || 'null');
+        } catch (err) {
+            return null;
+        }
+    }
+
+    function createEl(tag, className, text) {
+        var el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text !== undefined && text !== null) el.textContent = text;
+        return el;
+    }
+
+    function bind() {
+        els.section = byId('ai-chat-section');
+        els.summarySection = byId('ai-summary-section');
+        els.bubbles = byId('ai-chat-bubbles');
+        els.options = byId('ai-chat-options');
+        els.headerAvatar = byId('ai-chat-avatar');
+        els.headerName = byId('ai-chat-name');
+        els.headerRole = byId('ai-chat-role');
+        els.progress = byId('ai-chat-progress');
+        els.summaryCard = byId('ai-summary-card');
+    }
+
+    function scrollBottom() {
+        if (els.bubbles) els.bubbles.scrollTop = els.bubbles.scrollHeight;
+    }
+
+    function scrollToChat() {
+        if (els.section && els.section.scrollIntoView) {
+            els.section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+    }
+
+    function clearOptions() {
+        if (els.options) els.options.innerHTML = '';
+    }
+
+    function disableOptions() {
+        if (!els.options) return;
+        var buttons = els.options.querySelectorAll('button, input');
+        for (var i = 0; i < buttons.length; i++) buttons[i].disabled = true;
+    }
+
+    function intro(key, fallback) {
+        return state.config && state.config.intro && state.config.intro[key]
+            ? state.config.intro[key]
+            : fallback;
+    }
+
+    function setHeader() {
+        var persona = state.persona || {};
+        if (els.headerName) els.headerName.textContent = persona.name || 'Echo';
+        if (els.headerRole) els.headerRole.textContent = persona.role || 'Tarot reflection · Ritual';
+        if (!els.headerAvatar) return;
+        els.headerAvatar.innerHTML = '';
+        if (persona.avatar) {
+            var img = document.createElement('img');
+            img.src = persona.avatar;
+            img.alt = '';
+            els.headerAvatar.appendChild(img);
+        } else {
+            var icon = createEl('span', 'material-symbols-outlined', persona.icon || 'auto_awesome');
+            els.headerAvatar.appendChild(icon);
+        }
+    }
+
+    function updateProgress() {
+        if (!els.progress) return;
+        if (state.crisis) {
+            els.progress.textContent = '已暂停';
+            return;
+        }
+        if (state.closed) {
+            els.progress.textContent = '收尾完成';
+            return;
+        }
+        var template = intro('progress', '第 {drawn} 张 / 最多 {max} 张');
+        els.progress.textContent = String(template)
+            .replace('{drawn}', String(state.drawn))
+            .replace('{max}', String(state.maxRounds));
+    }
+
+    function renderUser(text) {
+        var row = createEl('div', 'ai-chat-row ai-chat-row-user');
+        row.appendChild(createEl('div', 'ai-chat-bubble ai-chat-bubble-user', text));
+        if (els.bubbles) els.bubbles.appendChild(row);
+        scrollBottom();
+    }
+
+    function addSystemMessage(text, className) {
+        var row = createEl('div', 'ai-chat-row ai-chat-row-ai');
+        var bubble = createEl('div', 'ai-chat-bubble ai-chat-bubble-ai' + (className ? ' ' + className : ''));
+        bubble.appendChild(createEl('div', 'ai-chat-bubble-text', text));
+        row.appendChild(bubble);
+        if (els.bubbles) els.bubbles.appendChild(row);
+        scrollBottom();
+        return bubble;
+    }
+
+    function typeInto(body, text, speed) {
+        return new Promise(function (resolve) {
+            var chars = Array.from(String(text || ''));
+            var ms = parseInt(speed, 10);
+            if (isNaN(ms)) ms = 18;
+            ms = Math.min(25, Math.max(15, ms));
+            if (reduceMotion || chars.length === 0) {
+                body.textContent = String(text || '');
+                scrollBottom();
+                resolve();
+                return;
+            }
+            var index = 0;
+            var timer = setInterval(function () {
+                index += 1;
+                body.textContent = chars.slice(0, index).join('');
+                scrollBottom();
+                if (index >= chars.length) {
+                    clearInterval(timer);
+                    resolve();
+                }
+            }, ms);
+        });
+    }
+
+    function typeMessage(text) {
+        var row = createEl('div', 'ai-chat-row ai-chat-row-ai');
+        var bubble = createEl('div', 'ai-chat-bubble ai-chat-bubble-ai');
+        var body = createEl('div', 'ai-chat-bubble-text');
+        bubble.appendChild(body);
+        row.appendChild(bubble);
+        if (els.bubbles) els.bubbles.appendChild(row);
+        scrollBottom();
+        return typeInto(body, text, intro('type_ms', 18));
+    }
+
+    function ajax(action, params) {
+        var cfg = window.allscented_public || {};
+        if (!cfg.ajax_url) {
+            return Promise.reject(new Error('The reading service is unavailable on this preview.'));
+        }
+        var body = new URLSearchParams();
+        body.append('action', action);
+        body.append('nonce', cfg.nonce || '');
+        Object.keys(params || {}).forEach(function (key) {
+            body.append(key, params[key] === undefined || params[key] === null ? '' : String(params[key]));
+        });
+        return fetch(cfg.ajax_url, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+            body: body.toString()
+        }).then(function (response) {
+            return response.text().then(function (raw) {
+                var json = null;
+                try { json = JSON.parse(raw); } catch (err) { json = null; }
+                if (json && json.success && json.data) return json.data;
+                var data = json && json.data ? json.data : {};
+                var error = new Error(data.message || 'The reading service did not respond.');
+                error.code = data.code || ('http_' + response.status);
+                throw error;
+            });
+        });
+    }
+
+    function showCrisis(payload) {
+        state.crisis = true;
+        state.busy = false;
+        state.closed = true;
+        state.token = '';
+        clearOptions();
+        updateProgress();
+        var copy = (payload && payload.copy) || (state.config && state.config.safety && state.config.safety.copy) || '';
+        var region = (payload && payload.region) || (state.config && state.config.safety && state.config.safety.region) || 'cn';
+        var hotlines = (payload && payload.hotlines) || { cn: '400-161-9995', na: '988' };
+        var local = region === 'na'
+            ? '你现在可以拨/发 988（北美）。'
+            : '你现在可以拨 400-161-9995（中国境内）。';
+        var card = createEl('div', 'echo-crisis-card');
+        card.setAttribute('role', 'alert');
+        card.appendChild(createEl('span', 'echo-crisis-eyebrow', '先停一下'));
+        card.appendChild(createEl('p', 'echo-crisis-copy', copy));
+        card.appendChild(createEl('p', 'echo-crisis-hotline', local));
+        if (els.bubbles) els.bubbles.appendChild(card);
+        scrollBottom();
+    }
+
+    function renderTopics() {
+        if (!els.options || !state.config) return;
+        clearOptions();
+        var panel = createEl('div', 'echo-topic-panel');
+        panel.appendChild(createEl('p', 'echo-question', intro('question', '今天想问哪一块？')));
+        var pills = createEl('div', 'echo-topic-pills');
+        (state.config.topics || []).forEach(function (topic) {
+            var button = createEl('button', 'ai-chat-option echo-topic-pill', topic.label);
+            button.type = 'button';
+            button.setAttribute('data-topic', topic.id);
+            button.addEventListener('click', function () {
+                beginReading(topic.id, '', topic.label);
+            });
+            pills.appendChild(button);
+        });
+        panel.appendChild(pills);
+
+        var free = state.config.free_input || {};
+        if (free.enabled) {
+            var form = createEl('form', 'echo-free-form');
+            var label = createEl('label', 'echo-free-label', intro('free_placeholder', '或者，用一句话写下你的问题'));
+            label.setAttribute('for', 'echo-free-input');
+            var input = createEl('input', 'echo-free-input');
+            input.type = 'text';
+            input.id = 'echo-free-input';
+            input.name = 'echo-question';
+            input.maxLength = 160;
+            input.autocomplete = 'off';
+            input.placeholder = intro('free_placeholder', '或者，用一句话写下你的问题');
+            var submit = createEl('button', 'echo-free-submit', intro('free_submit', '开始抽牌'));
+            submit.type = 'submit';
+            form.appendChild(label);
+            form.appendChild(input);
+            form.appendChild(submit);
+            if (free.note) form.appendChild(createEl('p', 'echo-free-note', free.note));
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                var text = input.value.trim();
+                if (!text) {
+                    input.focus();
+                    return;
+                }
+                beginReading('', text, text);
+            });
+            panel.appendChild(form);
+        }
+        els.options.appendChild(panel);
+        scrollBottom();
+    }
+
+    function beginReading(topicId, freeText, spokenLabel) {
+        if (state.busy || state.crisis) return;
+        state.busy = true;
+        disableOptions();
+        renderUser(spokenLabel || freeText || String(topicId));
+        typeMessage('好，我洗牌。').then(function () {
+            return ajax('allscented_echo_start', { topic: topicId, text: freeText });
+        }).then(function (data) {
+            if (data && data.crisis) {
+                showCrisis(data);
+                return;
+            }
+            state.token = data.token || '';
+            state.topic = data.topic || null;
+            state.maxRounds = parseInt(data.max_rounds || 4, 10) || 4;
+            state.drawn = 0;
+            updateProgress();
+            return typeMessage(intro('draw_hint', '从三张牌背里选一张。')).then(function () {
+                state.busy = false;
+                renderDeck(1);
+            });
+        }).catch(function (error) {
+            state.busy = false;
+            addSystemMessage('这次没连上抽牌服务：' + (error.message || '请稍后再试。'), 'echo-error');
+            clearOptions();
+            var retry = createEl('button', 'ai-chat-option echo-retry', '重新选择主题');
+            retry.type = 'button';
+            retry.addEventListener('click', function () {
+                state.busy = false;
+                renderTopics();
+            });
+            if (els.options) els.options.appendChild(retry);
+        });
+    }
+
+    function renderDeck(round) {
+        if (!els.bubbles || state.crisis || state.closed) return;
+        clearOptions();
+        var wrapper = createEl('div', 'echo-round');
+        wrapper.appendChild(createEl('p', 'echo-deck-hint', intro('draw_hint', '从三张牌背里选一张。')));
+        var deck = createEl('div', 'echo-deck');
+        deck.setAttribute('role', 'group');
+        deck.setAttribute('aria-label', '三张牌背，选择一张');
+        for (var i = 0; i < 3; i++) {
+            var card = createEl('button', 'echo-card');
+            card.type = 'button';
+            card.setAttribute('aria-label', '牌背 ' + (i + 1));
+            card.style.setProperty('--echo-tilt', ((Math.random() * 4) - 2).toFixed(2) + 'deg');
+            var inner = createEl('span', 'echo-card-inner');
+            var back = createEl('span', 'echo-card-face echo-card-back');
+            back.appendChild(createEl('span', 'echo-card-star', '✶'));
+            back.appendChild(createEl('span', 'echo-card-back-line', ''));
+            var front = createEl('span', 'echo-card-face echo-card-front');
+            inner.appendChild(back);
+            inner.appendChild(front);
+            card.appendChild(inner);
+            (function (node) {
+                node.addEventListener('click', function () {
+                    chooseCard(node, round);
+                });
+            })(card);
+            deck.appendChild(card);
+        }
+        wrapper.appendChild(deck);
+        els.bubbles.appendChild(wrapper);
+        scrollBottom();
+    }
+
+    function chooseCard(card, round) {
+        if (state.busy || state.crisis || state.closed) return;
+        state.busy = true;
+        var buttons = card.parentNode ? card.parentNode.querySelectorAll('.echo-card') : [];
+        for (var i = 0; i < buttons.length; i++) buttons[i].disabled = true;
+        card.classList.add('echo-card-selected');
+
+        ajax('allscented_echo_draw', { token: state.token, round: round }).then(function (data) {
+            if (data && data.crisis) {
+                showCrisis(data);
+                return null;
+            }
+            state.drawn = parseInt(data.drawn_count || (state.drawn + 1), 10);
+            state.maxRounds = parseInt(data.max_rounds || state.maxRounds, 10) || state.maxRounds;
+            var draw = data.draw || {};
+            var front = card.querySelector('.echo-card-front');
+            if (front) {
+                front.innerHTML = '';
+                front.appendChild(createEl('span', 'echo-card-front-star', '✶'));
+                front.appendChild(createEl('span', 'echo-card-front-position', draw.position_label || ''));
+                front.appendChild(createEl('span', 'echo-card-front-name', draw.name_cn || ''));
+                front.appendChild(createEl('span', 'echo-card-front-orientation', draw.orientation_label || ''));
+            }
+            card.classList.add('is-flipped');
+            updateProgress();
+            var wait = reduceMotion ? 0 : (parseInt(intro('flip_ms', 600), 10) || 600);
+            return new Promise(function (resolve) { setTimeout(resolve, wait); }).then(function () {
+                return showReading(data.reading || {}, draw);
+            }).then(function () {
+                if (data.relation && state.drawn >= 2) return showRelation(data.relation);
+                return null;
+            }).then(function () {
+                state.busy = false;
+                renderRoundActions(data);
+                return null;
+            });
+        }).catch(function (error) {
+            state.busy = false;
+            card.classList.remove('echo-card-selected');
+            for (var j = 0; j < buttons.length; j++) buttons[j].disabled = false;
+            addSystemMessage(error.message || '抽牌没有完成，请再试一次。', 'echo-error');
+        });
+    }
+
+    function showReading(reading, draw) {
+        var row = createEl('div', 'ai-chat-row ai-chat-row-ai');
+        var bubble = createEl('div', 'ai-chat-bubble ai-chat-bubble-ai echo-reading');
+        var head = createEl('div', 'echo-reading-head');
+        head.appendChild(createEl('span', 'echo-reading-position', draw.position_label || reading.position_label || ''));
+        head.appendChild(createEl('span', 'echo-reading-name', (draw.name_cn || '') + ' · ' + (draw.orientation_label || '')));
+        var body = createEl('div', 'echo-reading-text');
+        bubble.appendChild(head);
+        bubble.appendChild(body);
+        row.appendChild(bubble);
+        if (els.bubbles) els.bubbles.appendChild(row);
+        scrollBottom();
+        return typeInto(body, reading.text || '', intro('type_ms', 18));
+    }
+
+    function showRelation(relation) {
+        var text = relation && relation.paragraphs && relation.paragraphs.length
+            ? relation.paragraphs.join('\n\n')
+            : (relation && relation.text) || '';
+        if (!text) return Promise.resolve();
+        var row = createEl('div', 'ai-chat-row ai-chat-row-ai');
+        var bubble = createEl('div', 'ai-chat-bubble ai-chat-bubble-ai echo-relation');
+        bubble.appendChild(createEl('span', 'echo-relation-label', intro('relation_label', '牌间关系')));
+        var body = createEl('div', 'echo-reading-text');
+        bubble.appendChild(body);
+        row.appendChild(bubble);
+        if (els.bubbles) els.bubbles.appendChild(row);
+        scrollBottom();
+        return typeInto(body, text, intro('type_ms', 18));
+    }
+
+    function renderRoundActions(data) {
+        if (!els.options || state.crisis) return;
+        clearOptions();
+        var canDeepen = !!data.can_deepen;
+        if (canDeepen) {
+            var deepen = createEl('button', 'ai-chat-option echo-deepen', intro('deepen', '往深看 · 再抽一张'));
+            deepen.type = 'button';
+            deepen.addEventListener('click', function () {
+                if (state.busy || state.crisis) return;
+                state.busy = false;
+                renderDeck(state.drawn + 1);
+            });
+            els.options.appendChild(deepen);
+        }
+        var close = createEl('button', 'ai-chat-option echo-close', intro('close', '到这里，收尾'));
+        close.type = 'button';
+        close.addEventListener('click', closeReading);
+        els.options.appendChild(close);
+        scrollBottom();
+    }
+
+    function closeReading() {
+        if (state.busy || state.crisis || state.closed || !state.token) return;
+        state.busy = true;
+        clearOptions();
+        ajax('allscented_echo_close', { token: state.token }).then(function (data) {
+            if (data && data.crisis) {
+                showCrisis(data);
+                return;
+            }
+            showClosing(data);
+        }).catch(function (error) {
+            state.busy = false;
+            addSystemMessage(error.message || '收尾没有完成，请再试一次。', 'echo-error');
+            var retry = createEl('button', 'ai-chat-option', intro('close', '到这里，收尾'));
+            retry.type = 'button';
+            retry.addEventListener('click', closeReading);
+            if (els.options) els.options.appendChild(retry);
+        });
+    }
+
+    function buildScentCard(card, index) {
+        var article = createEl('article', 'echo-scent-card');
+        if (card.img) {
+            var media = createEl('div', 'echo-scent-media');
+            var img = createEl('img', '');
+            img.src = card.img;
+            img.alt = card.name || '';
+            img.loading = 'lazy';
+            media.appendChild(img);
+            article.appendChild(media);
+        }
+        var body = createEl('div', 'echo-scent-body');
+        body.appendChild(createEl('span', 'echo-scent-role', index === 0 ? '主推' : '备选'));
+        body.appendChild(createEl('h3', 'echo-scent-name', card.name || ''));
+        if (card.price) body.appendChild(createEl('span', 'echo-scent-price', card.price));
+        if (card.family || card.notes) {
+            body.appendChild(createEl('span', 'echo-scent-notes',
+                [card.family, card.notes].filter(Boolean).join(' · ')));
+        }
+        if (card.why_read) body.appendChild(createEl('p', 'echo-scent-why', card.why_read));
+        if (card.caveat && String(card.why_read || '').indexOf(card.caveat) === -1) {
+            body.appendChild(createEl('p', 'echo-scent-caveat', card.caveat));
+        }
+        if (card.link) {
+            var link = createEl('a', 'echo-scent-link', '查看这支香 →');
+            link.href = card.link;
+            body.appendChild(link);
+        }
+        article.appendChild(body);
+        return article;
+    }
+
+    function showClosing(data) {
+        state.closed = true;
+        state.busy = false;
+        clearOptions();
+        updateProgress();
+        if (!els.summaryCard || !els.summarySection) return;
+        els.summaryCard.innerHTML = '';
+        els.summarySection.style.display = 'block';
+
+        var inner = createEl('div', 'ai-summary-inner echo-closing');
+        var top = createEl('div', 'echo-closing-top');
+        top.appendChild(createEl('span', 'echo-closing-eyebrow', intro('closing_label', '收尾 · 香气方向')));
+        top.appendChild(createEl('h2', 'echo-energy-word', data.energy_word || ''));
+        if (data.energy_note) top.appendChild(createEl('p', 'echo-energy-note', data.energy_note));
+        inner.appendChild(top);
+
+        if (data.summary) inner.appendChild(createEl('p', 'echo-closing-summary', data.summary));
+
+        var grid = createEl('div', 'echo-scent-grid');
+        (data.cards || []).slice(0, 2).forEach(function (card, index) {
+            grid.appendChild(buildScentCard(card, index));
+        });
+        inner.appendChild(grid);
+
+        if (data.sovereignty_line) {
+            inner.appendChild(createEl('p', 'echo-sovereignty', data.sovereignty_line));
+        }
+        var actions = createEl('div', 'ai-summary-actions');
+        var restart = createEl('button', 'ai-start-over echo-restart', '重新抽一次');
+        restart.type = 'button';
+        restart.addEventListener('click', function () {
+            reset();
+        });
+        actions.appendChild(restart);
+        inner.appendChild(actions);
+
+        els.summaryCard.appendChild(inner);
+        if (els.summarySection.scrollIntoView) {
+            els.summarySection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+    }
+
+    function leave() {
+        state.active = false;
+    }
+
+    function start() {
+        bind();
+        if (!els.bubbles) return;
+        state.config = readJson('echo-public-config') || {};
+        var defaults = readJson('ai-engine-defaults') || {};
+        state.persona = defaults.echo || null;
+        if (!state.config.topics || !state.config.topics.length) {
+            addSystemMessage('占卜内容没有加载成功，请刷新页面后再试。', 'echo-error');
+            if (els.section) els.section.style.display = 'block';
+            return;
+        }
+        state.active = true;
+        state.token = '';
+        state.topic = null;
+        state.drawn = 0;
+        state.maxRounds = parseInt(state.config.max_rounds || 4, 10) || 4;
+        state.busy = false;
+        state.closed = false;
+        state.crisis = false;
+
+        els.bubbles.innerHTML = '';
+        clearOptions();
+        if (els.summaryCard) els.summaryCard.innerHTML = '';
+        if (els.summarySection) els.summarySection.style.display = 'none';
+        if (els.section) els.section.style.display = 'block';
+        setHeader();
+        updateProgress();
+        scrollToChat();
+
+        state.busy = true;
+        typeMessage(intro('greeting', '我是 Echo。先选一个主题，或者写下你的问题。然后从三张牌背里抽一张。')).then(function () {
+            state.busy = false;
+            renderTopics();
+        });
+    }
+
+    function reset() {
+        state.active = false;
+        state.config = null;
+        state.persona = null;
+        state.token = '';
+        state.topic = null;
+        state.drawn = 0;
+        state.maxRounds = 4;
+        state.busy = false;
+        state.closed = false;
+        state.crisis = false;
+        if (els.bubbles) els.bubbles.innerHTML = '';
+        clearOptions();
+        if (els.summaryCard) els.summaryCard.innerHTML = '';
+        if (els.section) els.section.style.display = 'none';
+        if (els.summarySection) els.summarySection.style.display = 'none';
+        if (els.progress) els.progress.textContent = '';
+        var cards = document.querySelector('.char-cards-grid');
+        if (cards && cards.scrollIntoView) {
+            cards.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+    }
+
+    function isActive() {
+        return state.active;
+    }
+
+    return {
+        bind: bind,
+        start: start,
+        leave: leave,
+        reset: reset,
+        isActive: isActive
+    };
+})();
+
 window.startChat = function (personaId, options) {
+    if (personaId === 'echo') {
+        EchoRitual.start();
+        return;
+    }
+    EchoRitual.leave();
     AIChatEngine.init(personaId, options);
 };
 
 window.resetChat = function () {
+    if (EchoRitual.isActive()) {
+        EchoRitual.reset();
+        return;
+    }
     AIChatEngine.reset();
 };
 
 document.addEventListener('DOMContentLoaded', function () {
     AIChatEngine.bind();
+    EchoRitual.bind();
 });

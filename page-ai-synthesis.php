@@ -9,8 +9,8 @@ $s_eyebrow = allscented_field('allscented_ai_eyebrow', 'AI SYNTHESIS');
 $s_title   = allscented_field('allscented_ai_title', 'Meet your scent guides.');
 $ai_advisor_live = class_exists('AllScented_AI_Config') && AllScented_AI_Config::enabled();
 $s_desc_default = $ai_advisor_live
-    ? 'A guided conversation with each advisor. Choose a prompt or type your own, then receive a synthesis and product direction.'
-    : 'A guided conversation with each advisor. Choose a prompt, then receive a synthesis and product direction.';
+    ? 'Luná reads your state through a five-round intake. Echo draws real tarot cards, one to four at a time. Sage keeps the commercial intake. Choose a prompt or type your own, then receive a synthesis and product direction.'
+    : 'Luná reads your state through a five-round intake. Echo draws real tarot cards, one to four at a time. Sage keeps the commercial intake. Choose a prompt, then receive a synthesis and product direction.';
 $s_desc    = allscented_ai_safe_copy(allscented_field('allscented_ai_desc', $s_desc_default), $s_desc_default);
 
 function allscented_ai_safe_copy($value, $default) {
@@ -29,7 +29,7 @@ function allscented_ai_safe_copy($value, $default) {
 $g1_name_default = 'Luná The Healer';
 $g1_desc_default = 'Clinical aromatherapy intake: I read energy state, timing, craving, format, and sensitivity before recommending anything.';
 $g2_name_default = 'Echo The Mystic';
-$g2_desc_default = 'Tarot-based scent reflection: I read the symbols you choose and translate them into fragrance without predicting your future.';
+$g2_desc_default = 'Tarot ritual: choose a theme, draw one to four cards, and receive a scent reflection. The draw is random on the server and never predicts a fixed future.';
 $g3_name_default = 'Sage The Strategist';
 $g3_desc_default = 'Commercial scent branding: I diagnose space type, personality, emotional goal, constraints, and scope before recommending a system.';
 
@@ -42,8 +42,8 @@ $g3_desc   = allscented_ai_safe_copy(allscented_field('allscented_ai_g3_desc', $
 
 $s_cta_title = allscented_field('allscented_ai_cta_title', 'Not sure where to start?');
 $s_cta_desc_default = $ai_advisor_live
-    ? 'Choose a guide to begin a guided conversation — tap a prompt or type your own.'
-    : 'Choose a guide to begin a guided conversation — tap a prompt.';
+    ? 'Choose a guide to begin — Luná runs a five-round intake, Echo lets you draw one to four cards, Sage keeps the commercial intake. Tap a prompt or type your own.'
+    : 'Choose a guide to begin — Luná runs a five-round intake, Echo lets you draw one to four cards, Sage keeps the commercial intake. Tap a prompt.';
 $s_cta_desc  = allscented_ai_safe_copy(allscented_field('allscented_ai_cta_desc', $s_cta_desc_default), $s_cta_desc_default);
 
 $ai_ui_strings = function_exists('allscented_ai_ui_strings') ? allscented_ai_ui_strings() : array();
@@ -109,13 +109,13 @@ $ai_engine_defaults = array(
         'avatar'  => $g1_avatar,
         'greeting' => "I'm Luná. Scent tends to arrive before words do, so we can take this slowly.\n\nIs there a smell in this room right now — anything at all, even faint?",
         'safety_note' => 'For general wellness use only — please consult a professional if you have specific health concerns.',
-        'summary_template' => 'Your synthesis reads {state} energy that peaks {time}. You are craving {craving}, delivered as {format}, with {sensitivity} as your boundary. I am narrowing the shortlist toward a scent ritual that supports your nervous system rather than overpowering it.',
+        'summary_template' => 'Your synthesis reads {state} energy that peaks {time}. You are craving {craving}, delivered as {format}, with {sensitivity} as your boundary. I am narrowing the shortlist toward a scent ritual that supports your nervous system rather than overpowering it. 为什么这支香：{why_scent}',
         'why_lines' => array(
-            'Your {state} state maps to olfactory notes that support regulation instead of overstimulation.',
-            'The {time} timing tells us this needs to integrate with your daily rhythm, not fight it.',
-            'Craving {craving} and choosing {format} points to {sensitivity} as the guiding constraint.',
+            '机制：{mechanism}',
+            '匹配：{match}',
+            '仪式：{ritual}',
         ),
-        'closing' => 'Your intake is complete. I have translated the five signals into a synthesis and product direction.',
+        'closing' => 'Your intake is complete. I have translated the five signals into a synthesis and product direction. 想让它成为你的日常仪式，它就在站内；不需要也没关系——问诊本身已经完成它的事了。',
         'slots' => array('state', 'time', 'craving', 'format', 'sensitivity'),
         'fallback_categories' => array('home', 'personal'),
         'fallback_reason' => 'Best available match for your aromatherapy intake.',
@@ -182,7 +182,7 @@ $ai_engine_defaults = array(
     'echo' => array(
         'id'      => 'echo',
         'name'    => 'Echo The Mystic',
-        'role'    => 'Tarot & Symbolic Scent Reader · Reflection',
+        'role'    => 'Tarot Scent Reader · Ritual',
         'icon'    => 'auto_awesome',
         'avatar'  => $g2_avatar,
         'greeting' => "I'm Echo. A card is only a mirror — so what's the question you actually want to ask right now?",
@@ -555,6 +555,14 @@ $ai_external_json = wp_json_encode($ai_external_catalog, JSON_HEX_TAG | JSON_HEX
 if (!$ai_external_json) {
     $ai_external_json = '[]';
 }
+$echo_public_json = wp_json_encode(allscented_echo_public_config(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+if (!$echo_public_json) {
+    $echo_public_json = '{}';
+}
+$luna_content_json = wp_json_encode(allscented_luna_public_config(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+if (!$luna_content_json) {
+    $luna_content_json = '{}';
+}
 ?>
 
 <div id="page-ai-synthesis">
@@ -770,6 +778,8 @@ if (!$ai_external_json) {
 <script id="ai-wc-products" type="application/json"><?php echo $ai_products_json; ?></script>
 <script id="ai-affiliates" type="application/json"><?php echo $ai_affiliates_json; ?></script>
 <script id="ai-external-catalog" type="application/json"><?php echo $ai_external_json; ?></script>
+<script id="echo-public-config" type="application/json"><?php echo $echo_public_json; ?></script>
+<script id="ai-luna-content" type="application/json"><?php echo $luna_content_json; ?></script>
 <script>
 (function () {
     var persona = new URLSearchParams(window.location.search).get('persona');

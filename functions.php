@@ -2,6 +2,13 @@
 // 防御 WooCommerce 后台设置页 PHP memory_limit 过低导致的 Fatal error
 if (function_exists('ini_set')) { @ini_set('memory_limit', '512M'); }
 
+// AI digital-human content/services. Content lives in inc/*-data.php so Ava can
+// iterate copy without touching template code.
+require_once __DIR__ . '/inc/ai-safety.php';
+require_once __DIR__ . '/inc/luna-service.php';
+require_once __DIR__ . '/inc/echo-reading-service.php';
+require_once __DIR__ . '/inc/echo-ajax.php';
+
 /**
  * Allscented Child Theme Functions
  * Parent: Hello Elementor
@@ -83,6 +90,12 @@ function allscented_enqueue_scripts() {
         wp_get_theme()->get('Version'),
         true
     );
+
+    // Public AJAX config for the Echo ritual (available to guests too).
+    wp_localize_script('allscented-js', 'allscented_public', array(
+        'ajax_url' => admin_url('admin-ajax.php'),
+        'nonce'    => wp_create_nonce('allscented_ai_nonce'),
+    ));
 
     // Enqueue media library + localize AJAX data for cover editing
     if (current_user_can('edit_posts')) {
@@ -4875,9 +4888,9 @@ if (function_exists('acf_add_local_field_group')) {
         'role' => 'Clinical Aromatherapist · Intake',
         'greeting' => "Hi, I'm Luná. No formalities here — let's just begin wherever you are. Think of this as a gentle chat over tea: a few easy questions, no right or wrong answers, and together we'll find the scent that truly feels like you.",
         'safety_note' => 'For general wellness use only — please consult a professional if you have specific health concerns.',
-        'summary_template' => 'Your synthesis reads {state} energy that peaks {time}. You are craving {craving}, delivered as {format}, with {sensitivity} as your boundary. I am narrowing the shortlist toward a scent ritual that supports your nervous system rather than overpowering it.',
-        'why_lines' => "Your {state} state maps to olfactory notes that support regulation instead of overstimulation.\nThe {time} timing tells us this needs to integrate with your daily rhythm, not fight it.\nCraving {craving} and choosing {format} points to {sensitivity} as the guiding constraint.",
-        'closing' => 'Your intake is complete. I have translated the five signals into a synthesis and product direction.',
+        'summary_template' => 'Your synthesis reads {state} energy that peaks {time}. You are craving {craving}, delivered as {format}, with {sensitivity} as your boundary. I am narrowing the shortlist toward a scent ritual that supports your nervous system rather than overpowering it. 为什么这支香：{why_scent}',
+        'why_lines' => "机制：{mechanism}\n匹配：{match}\n仪式：{ritual}",
+        'closing' => 'Your intake is complete. I have translated the five signals into a synthesis and product direction. 想让它成为你的日常仪式，它就在站内；不需要也没关系——问诊本身已经完成它的事了。',
         'rounds' => array(
             array(
                 'question' => 'Intake one: where is your energy right now?',
