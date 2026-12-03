@@ -389,12 +389,19 @@
         if (!els.bubbles || !els.section) {
             return;
         }
-        window.startChat = function (personaId) {
-            start(personaId);
+        window.startChat = function (personaId, options) {
+            start(personaId, options);
         };
     }
 
-    function start(personaId) {
+    function start(personaId, options) {
+        if (personaId === 'echo' && window.EchoRitual && typeof originalStart === 'function') {
+            originalStart(personaId, options);
+            return;
+        }
+        if (window.EchoRitual && typeof window.EchoRitual.isActive === 'function' && window.EchoRitual.isActive()) {
+            window.EchoRitual.leave();
+        }
         var persona = cfg && cfg.personas ? cfg.personas[personaId] : null;
         if (!persona) {
             if (typeof originalStart === 'function') {

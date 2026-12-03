@@ -48,7 +48,7 @@ try {
 // AI Advisor stack (server-side only)
 // ============================================
 if (!defined('ALLSCENTED_AI_VERSION')) {
-    define('ALLSCENTED_AI_VERSION', '1.13.3');
+    define('ALLSCENTED_AI_VERSION', '1.14.0');
 }
 require_once __DIR__ . '/inc/as-ai/bootstrap.php';
 
