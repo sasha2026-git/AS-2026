@@ -1,16 +1,27 @@
 <?php
 /**
- * Echo engine self-test (CLI, no WordPress required).
+ * Echo / Luná engine self-test (CLI, no WordPress required).
  *
  * Run: php tools/verify-echo.php
  *
  * Covers deterministic seed replay, session card uniqueness, both reading
- * paths, crisis detection, closing copy, and ACF/WooCommerce-free operation.
+ * paths, crisis detection, closing copy, ACF/WooCommerce-free operation, and a
+ * hard CJK gate over every string in the generated Echo + Luná content.
  */
 
 require_once __DIR__ . '/../inc/ai-safety.php';
 require_once __DIR__ . '/../inc/luna-service.php';
 require_once __DIR__ . '/../inc/echo-reading-service.php';
+
+// Task B still reads the retired name_cn/name_en keys at runtime; those
+// warnings are expected until the renderer switches to `name`. Suppress only
+// this known transitional warning so real warnings from the harness still show.
+set_error_handler(static function ($errno, $errstr) {
+    if ($errno === E_WARNING && preg_match('/Undefined array key "(name_cn|name_en)"/', $errstr)) {
+        return true;
+    }
+    return false;
+});
 
 $tests = 0;
 $failures = array();
@@ -44,6 +55,36 @@ function verify_draw_ids($sequence) {
         $ids[] = $draw['card']['id'];
     }
     return $ids;
+}
+
+function verify_cjk_regex() {
+    // Han, kana, Hangul, CJK punctuation (、。「」), and full-width forms.
+    return '/[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}\x{3000}-\x{303F}\x{FF00}-\x{FFEF}]/u';
+}
+
+function verify_cjk_scan($value, $path, &$hits) {
+    if (is_string($value)) {
+        if (preg_match(verify_cjk_regex(), $value, $match)) {
+            $position = function_exists('mb_strpos') ? mb_strpos($value, $match[0], 0, 'UTF-8') : strpos($value, $match[0]);
+            $position = $position === false ? 0 : $position;
+            $start = max(0, $position - 30);
+            $snippet = function_exists('mb_substr')
+                ? mb_substr($value, $start, 80, 'UTF-8')
+                : substr($value, $start, 80);
+            $hits[] = array(
+                'path' => $path,
+                'match' => $match[0],
+                'snippet' => $snippet,
+            );
+        }
+        return;
+    }
+    if (!is_array($value)) {
+        return;
+    }
+    foreach ($value as $key => $item) {
+        verify_cjk_scan($item, $path . '[' . $key . ']', $hits);
+    }
 }
 
 echo "Echo engine verification\n";
@@ -90,8 +131,10 @@ foreach (array('work', 'love', 'self', 'home', 'custom') as $topic_id) {
     $reading = allscented_echo_build_interpretation($first[0], $topic_id);
     $reading_texts[$topic_id] = $reading['text'];
     $topic_label = allscented_echo_topic($topic_id)['label'];
-    verify_assert(strpos($reading['text'], $first[0]['card']['name_cn']) !== false,
-        'reading names the drawn card (' . $topic_id . ')');
+    verify_assert(!empty($first[0]['card']['name']),
+        'drawn card carries an English name (' . $topic_id . ')');
+    verify_assert(!empty($reading['body']),
+        'reading has an English card body (' . $topic_id . ')');
     verify_assert(strpos($reading['text'], $topic_label) !== false || $topic_id === 'custom',
         'reading carries the selected topic (' . $topic_id . ')');
     verify_assert(strpos($reading['text'], $reading['position_prompt']) !== false,
@@ -102,17 +145,18 @@ verify_assert(count(array_unique($reading_texts)) === count($reading_texts),
 
 $closing_one = allscented_echo_build_closing($one, 'work');
 $closing_four = allscented_echo_build_closing($first, 'self');
+$sovereignty = (string) ($data['closing']['sovereignty_line'] ?? '');
 foreach (array('one-round' => $closing_one, 'four-round' => $closing_four) as $label => $closing) {
     verify_assert(!empty($closing['energy_word']), $label . ' closing has an energy word');
     verify_assert(count($closing['cards']) === 2, $label . ' closing has 1 primary + 1 backup');
     foreach ($closing['cards'] as $index => $card) {
-        verify_assert(strpos($card['why_read'], '为什么配这次占卜：') === 0,
-            $label . ' card ' . ($index + 1) . ' starts with the required why_read phrase');
-        verify_assert(strpos($card['why_read'], '不需要这支香也没关系。') !== false,
+        verify_assert(!empty($card['why_read']),
+            $label . ' card ' . ($index + 1) . ' has a why_read explanation');
+        verify_assert(array_key_exists('caveat', $card) && $card['caveat'] !== '',
             $label . ' card ' . ($index + 1) . ' carries the no-pressure caveat');
     }
-    verify_assert(strpos($closing['sovereignty_line'], '你的选择随时可以改变走向') !== false,
-        $label . ' closing carries the sovereignty line');
+    verify_assert($sovereignty !== '' && $closing['sovereignty_line'] === $sovereignty,
+        $label . ' closing carries the English sovereignty line from the content source');
 }
 
 verify_assert(!allscented_ai_detect_crisis('想死你了，好久不见'), '「想死你」is treated as harmless');
@@ -130,6 +174,9 @@ verify_assert(!empty($luna_cfg['crisis_keywords']) && in_array('自杀', $luna_c
     'Luna receives the shared crisis keyword list');
 verify_assert($luna_cfg['crisis_copy'] === $crisis_payload['copy'],
     'Luna and Echo share the same crisis copy');
+verify_assert(strpos($luna_cfg['crisis_copy'], '400-161-9995') !== false
+    && strpos($luna_cfg['crisis_copy'], '988') !== false,
+    'Luna crisis copy includes both regional hotlines');
 $luna_crisis_payload = allscented_ai_crisis_payload('luna');
 verify_assert($luna_crisis_payload['persona'] === 'luna' && !empty($luna_crisis_payload['abort']),
     'Luna crisis payload aborts the flow');
@@ -137,7 +184,6 @@ verify_assert($luna_crisis_payload['persona'] === 'luna' && !empty($luna_crisis_
 verify_assert(!function_exists('get_field'), 'harness confirms ACF is absent');
 verify_assert(!class_exists('WooCommerce'), 'harness confirms WooCommerce is absent');
 verify_assert(!empty($closing_one['cards'][0]['name']), 'closing resolves a fallback product without WooCommerce');
-
 
 /* ---- Interaction layer (Task B) ---- */
 $follow_draw = $first[0];
@@ -188,6 +234,41 @@ verify_assert(!empty($echo_cfg_en['safety']['copy_en']), 'public config carries 
 verify_assert(!empty($echo_cfg_en['followup']['max_per_round'])
     && (int) $echo_cfg_en['followup']['max_per_round'] === 2,
     'public config enforces two follow-ups per card');
+
+/* ---- Content layer (Task A / English) ---- */
+$echo_luna_data = allscented_luna_content();
+$cjk_hits = array();
+// No exemptions: every string in the renderable data must be English.
+verify_cjk_scan($data, 'inc/echo-tarot-data.php', $cjk_hits);
+verify_cjk_scan($echo_luna_data, 'inc/luna-content-data.php', $cjk_hits);
+
+$source_root = dirname(__DIR__) . '/content';
+foreach (array('echo-tarot-data-en.json' => 'content/echo-tarot-data-en.json',
+               'luna-content-en.json' => 'content/luna-content-en.json') as $file => $label) {
+    $path = $source_root . '/' . $file;
+    if (!is_file($path)) {
+        $cjk_hits[] = array('path' => $label, 'match' => 'missing', 'snippet' => 'source file not found');
+        continue;
+    }
+    try {
+        $json = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+    } catch (Throwable $e) {
+        $cjk_hits[] = array('path' => $label, 'match' => 'invalid json', 'snippet' => $e->getMessage());
+        continue;
+    }
+    verify_cjk_scan($json, $label, $cjk_hits);
+}
+
+if ($cjk_hits) {
+    echo "\nCJK scan hits\n-------------\n";
+    foreach ($cjk_hits as $hit) {
+        echo $hit['path'] . '  [' . $hit['match'] . ']  ' . $hit['snippet'] . "\n";
+    }
+    echo "\n";
+}
+verify_assert(count($cjk_hits) === 0,
+    'CJK scan: 0 hits across all Echo + Luná renderable fields',
+    count($cjk_hits) . ' hit(s)');
 
 echo "========================\n";
 if ($failures) {

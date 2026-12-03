@@ -1,0 +1,2209 @@
+{
+  "meta": {
+    "version": "1.14.1-en",
+    "date": "2026-12-03",
+    "language": "en-US",
+    "source": "echo-tarot-data-v1.1.json + minor-arcana-v1.1.md (approved by Sasha, 2026-12-03)",
+    "rule": "allscented.com is an English site. No user-facing string may contain CJK characters. `name` is the only renderable card name; any comparison-only Chinese-name field is internal and NEVER RENDERED."
+  },
+  "topics": [
+    {
+      "id": "work",
+      "label": "Work / a decision"
+    },
+    {
+      "id": "love",
+      "label": "Love"
+    },
+    {
+      "id": "self",
+      "label": "A tangled mind"
+    },
+    {
+      "id": "home",
+      "label": "Family matters"
+    },
+    {
+      "id": "curious",
+      "label": "Just curious"
+    }
+  ],
+  "free_input": {
+    "enabled": true,
+    "label": "Or type your question in one sentence",
+    "note": "Free text is allowed; the reading still starts from the cards."
+  },
+  "positions": [
+    {
+      "round": 1,
+      "key": "present",
+      "label": "Where you're standing",
+      "prompt": "Let's see where you're standing right now."
+    },
+    {
+      "round": 2,
+      "key": "obstacle",
+      "label": "What's in the way",
+      "prompt": "Something is blocking the middle. Draw another card."
+    },
+    {
+      "round": 3,
+      "key": "resource",
+      "label": "Strength you can borrow",
+      "prompt": "You have strength you can borrow. Let's see which card it is."
+    },
+    {
+      "round": 4,
+      "key": "next",
+      "label": "Your next step",
+      "prompt": "Last card: how you move from here."
+    }
+  ],
+  "min_rounds": 1,
+  "max_rounds": 4,
+  "ui": {
+    "greeting": "I'm Echo. Pick a topic, or write your question in your own words. Then you'll draw one of three face-down cards.",
+    "role_label": "Tarot & Symbolic Scent Reader",
+    "round_counter": "Card {n} of up to 4",
+    "topic_prompt": "What's on your mind today?",
+    "topics": [
+      {
+        "id": "work",
+        "label": "Work / a decision"
+      },
+      {
+        "id": "love",
+        "label": "Love"
+      },
+      {
+        "id": "self",
+        "label": "A tangled mind"
+      },
+      {
+        "id": "home",
+        "label": "Family matters"
+      },
+      {
+        "id": "curious",
+        "label": "Just curious"
+      }
+    ],
+    "free_input_label": "Or type your question in one sentence",
+    "draw_button": "Draw",
+    "continue_deep": "Go deeper — draw another",
+    "continue_close": "That's enough — close the reading",
+    "reveal_hint": "Choose a card",
+    "position_prompts": {
+      "present": "Let's see where you're standing right now.",
+      "obstacle": "Something is blocking the middle. Draw another card.",
+      "resource": "You have strength you can borrow. Let's see which card it is.",
+      "next": "Last card: how you move from here."
+    },
+    "positions": [
+      {
+        "round": 1,
+        "key": "present",
+        "label": "Where you're standing",
+        "prompt": "Let's see where you're standing right now."
+      },
+      {
+        "round": 2,
+        "key": "obstacle",
+        "label": "What's in the way",
+        "prompt": "Something is blocking the middle. Draw another card."
+      },
+      {
+        "round": 3,
+        "key": "resource",
+        "label": "Strength you can borrow",
+        "prompt": "You have strength you can borrow. Let's see which card it is."
+      },
+      {
+        "round": 4,
+        "key": "next",
+        "label": "Your next step",
+        "prompt": "Last card: how you move from here."
+      }
+    ],
+    "orientation_up": "Upright",
+    "orientation_rev": "Reversed"
+  },
+  "closing": {
+    "scent_intro": "Here's the scent version of this reading.",
+    "why_format": "Why this one: your cards drew {element_theme} — {scent_family} is exactly that, in smell. {fit_sentence}",
+    "sovereignty": "The cards show the energy of this moment — your choices can always change where it goes. And it's completely fine if this scent isn't for you; the reading has already done its work.",
+    "no_thanks": "No thanks — the reading is enough",
+    "energy_words_examples": {
+      "double_earth_one_water": "Grounded, with warmth",
+      "swords_air": "Clearing the air",
+      "wands_fire": "Ready to move",
+      "cups_water": "Open, and soft"
+    },
+    "sovereignty_line": "The cards show the energy of this moment — your choices can always change where it goes. And it's completely fine if this scent isn't for you; the reading has already done its work.",
+    "caveat": "It's completely fine if this scent isn't for you.",
+    "why_read_prefix": "Why this one:"
+  },
+  "safety": {
+    "crisis_keywords_trigger": true,
+    "crisis_card": "What you just shared matters — too much for a card reading to hold. If you're in danger right now, please contact local emergency services, or reach someone who can be with you immediately. In the US and Canada, call or text 988 (Suicide & Crisis Lifeline). In China, call the psychological support line 400-161-9995. If you're elsewhere, contact your local crisis line. You don't have to carry this alone.",
+    "action": "Stop the reading, show the crisis card, and mark the session with crisis_flag only. Never store the raw text.",
+    "note": "Trigger on self-harm signals. Log crisis_flag only; no raw user text is stored."
+  },
+  "cards_major": [
+    {
+      "n": 0,
+      "name": "The Fool",
+      "element": "Air",
+      "archetype": "the fearless beginner",
+      "keywords": [
+        "beginnings",
+        "leap",
+        "innocence"
+      ],
+      "upright": {
+        "general": "Something is at the 'not sure how this ends' stage — and your gut instinct about it is right.",
+        "work": "A new opportunity just showed up and you're excited before fully evaluating it. This time the instinct is worth trusting — but say 'let's try it for three months' out loud instead of betting everything.",
+        "love": "This connection is still taking shape. Don't rush to define what it is.",
+        "self": "The thing you've wanted to start but haven't dared — take its first small action today."
+      },
+      "reversed": "Either jumping without thinking, or endlessly postponing the start and calling it preparation.",
+      "anchor": "Delay an impulsive decision by 48 hours; give the postponed thing a non-negotiable start date.",
+      "tone": {
+        "family": "citrus / ozone",
+        "primary": "steel-diffuser-bottle",
+        "backup": null
+      }
+    },
+    {
+      "n": 1,
+      "name": "The Magician",
+      "element": "Air",
+      "archetype": "the integrator",
+      "keywords": [
+        "capability",
+        "execution",
+        "agency"
+      ],
+      "upright": {
+        "general": "You already have what you need. What's missing isn't resources — it's the act of putting them on the table.",
+        "work": "You can do this. The bottleneck is that you're still 'preparing,' and preparing has become a sophisticated form of procrastination.",
+        "love": "The move is yours to make. You've been waiting for them to go first — this time, first can be you.",
+        "self": "Translate 'I want' into 'which step do I take today.'"
+      },
+      "reversed": "Talent pointed the wrong way — performing instead of doing, or using cleverness to dodge what actually matters.",
+      "anchor": "Pick one thing you've postponed for over a week; complete its first 25 minutes today.",
+      "tone": {
+        "family": "citrus / green",
+        "primary": "steel-diffuser-bottle",
+        "backup": null
+      }
+    },
+    {
+      "n": 2,
+      "name": "The High Priestess",
+      "element": "Water",
+      "archetype": "keeper of intuition",
+      "keywords": [
+        "intuition",
+        "silence",
+        "inner knowing"
+      ],
+      "upright": {
+        "general": "You already know the answer. You just haven't let yourself admit it yet.",
+        "work": "About this decision, there's a voice inside you that keeps getting outvoted — ask yourself tonight before bed, not in tomorrow's meeting.",
+        "love": "The part they're not saying — you've already sensed it. No need to call it out. Just watch.",
+        "self": "Cut the input for one day — less scrolling, less asking around, less research. Hear how you actually talk to yourself."
+      },
+      "reversed": "You've outsourced your intuition to other people's opinions — or you're using 'following my gut' to skip the fact-checking your gut actually requires.",
+      "anchor": "Write down the sentence you've been carrying but never saying. Show it to no one.",
+      "tone": {
+        "family": "iris / sea salt",
+        "primary": "nutmeg-freesia-refill",
+        "backup": null
+      }
+    },
+    {
+      "n": 3,
+      "name": "The Empress",
+      "element": "Earth",
+      "archetype": "the nourisher",
+      "keywords": [
+        "nurturing",
+        "growth",
+        "body"
+      ],
+      "upright": {
+        "general": "This needs to be raised, not forced — and that includes you.",
+        "work": "The project is growing. Don't pull at the shoots. This week, subtract — don't add.",
+        "love": "The relationship needs care, not analysis. Do one small concrete thing for them with no strings attached.",
+        "self": "Your body is sending signals. One real meal and one early night matter more than figuring it out."
+      },
+      "reversed": "You're taking care of everyone except yourself — or using 'being busy' to avoid something that needs you to slow down.",
+      "anchor": "Schedule one purely enjoyable, zero-output activity. Put it in the calendar like a meeting.",
+      "tone": {
+        "family": "woods / honey",
+        "primary": "leopard-diffuser-vessel",
+        "backup": null
+      }
+    },
+    {
+      "n": 4,
+      "name": "The Emperor",
+      "element": "Fire",
+      "archetype": "the order-maker",
+      "keywords": [
+        "structure",
+        "boundaries",
+        "command"
+      ],
+      "upright": {
+        "general": "This doesn't lack passion; it lacks rules. Give it a structure.",
+        "work": "Draw the line: what you take on, what you don't. Write it as one sentence and apply it the next time someone asks.",
+        "love": "This relationship needs one honest conversation about boundaries. Later is worse than now.",
+        "self": "The chaos comes from having no frame. Split your day into three blocks, one kind of task each."
+      },
+      "reversed": "Control is propping up a situation that's actually out of control — or you set rules for everyone but yourself.",
+      "anchor": "Decline one thing you don't actually want to do. Say 'not this time.'",
+      "tone": {
+        "family": "warm spice / amber",
+        "primary": "cinnamon-brandy-refill",
+        "backup": null
+      }
+    },
+    {
+      "n": 5,
+      "name": "The Hierophant",
+      "element": "Earth",
+      "archetype": "the tradition-keeper",
+      "keywords": [
+        "norms",
+        "lineage",
+        "systems"
+      ],
+      "upright": {
+        "general": "Some answers have been tested before. Borrow the experience first, innovate after.",
+        "work": "There's a standard way to do this. Someone has solved the problem you're stuck on — finding that person beats brute-forcing it.",
+        "love": "Your pictures of 'what a relationship should look like' came from different templates. Lay them side by side once.",
+        "self": "What you're resisting may be rules themselves, not this specific choice in front of you."
+      },
+      "reversed": "You're using 'I do it my way' to dodge a process that should be followed — or obeying an authority you don't actually respect.",
+      "anchor": "Find someone who has walked this road. Ask for 20 minutes.",
+      "tone": {
+        "family": "cedar / vetiver",
+        "primary": "extra-large-reed-diffuser",
+        "backup": null
+      }
+    },
+    {
+      "n": 6,
+      "name": "The Lovers",
+      "element": "Air",
+      "archetype": "choice and union",
+      "keywords": [
+        "choice",
+        "connection",
+        "values"
+      ],
+      "upright": {
+        "general": "This isn't 'which option is better.' It's 'who do you want to be.'",
+        "work": "Both options are viable. What breaks the tie is your own values ranking — not someone else's scorecard.",
+        "love": "The relationship has reached the stage that requires an explicit choice. Leaving it suspended is what's consuming you both.",
+        "self": "Write five costs for each option. You'll see which side you're leaning toward."
+      },
+      "reversed": "You're delaying a choice you know you'll make — or self-persuading inside a relationship that isn't reciprocal.",
+      "anchor": "Set a deadline for this decision. Decide before it; execute at it.",
+      "tone": {
+        "family": "light florals / citrus",
+        "primary": "vesper-muse",
+        "backup": null
+      }
+    },
+    {
+      "n": 7,
+      "name": "The Chariot",
+      "element": "Water",
+      "archetype": "will and momentum",
+      "keywords": [
+        "drive",
+        "steering",
+        "direction"
+      ],
+      "upright": {
+        "general": "You have the power. What's missing is the moment you take the reins.",
+        "work": "This week favors pushing forward — the outcome you want won't walk to you. Go ask for it.",
+        "love": "Stop using 'let's see what happens' as a shield. State where you stand.",
+        "self": "Swap 'thinking too much' for 'doing the first thing.' Momentum grows itself."
+      },
+      "reversed": "The steering is slipping — you're moving, but in a direction the push chose, not you. Pause one second and confirm this is where you want to go.",
+      "anchor": "Complete the one conversation you've been avoiding. This week.",
+      "tone": {
+        "family": "sea salt / iris",
+        "primary": "nutmeg-freesia-refill",
+        "backup": null
+      }
+    },
+    {
+      "n": 8,
+      "name": "Strength",
+      "element": "Fire",
+      "archetype": "the gentle tamer",
+      "keywords": [
+        "patience",
+        "taming",
+        "inner force"
+      ],
+      "upright": {
+        "general": "This round isn't won by force. It's won by a steady hand that doesn't let go.",
+        "work": "Grind the difficult situation down with patience, not pressure. What you need is time, not a victory.",
+        "love": "Don't correct them. Hold the emotion first, and the situation softens on its own.",
+        "self": "The self-criticism can stop. Speak to yourself in the voice of 'I'm practicing,' not 'I'm failing.'"
+      },
+      "reversed": "You're white-knuckling a moment that calls for softness — or being dragged by your own emotions without noticing.",
+      "anchor": "For one thing you can't control, practice letting it stay unresolved for now.",
+      "tone": {
+        "family": "warm gourmand",
+        "primary": "dessert-candle",
+        "backup": null
+      }
+    },
+    {
+      "n": 9,
+      "name": "The Hermit",
+      "element": "Earth",
+      "archetype": "the inward searcher",
+      "keywords": [
+        "solitude",
+        "searching",
+        "inner light"
+      ],
+      "upright": {
+        "general": "The answer isn't in the crowd. Step back and be with yourself.",
+        "work": "This phase needs deep focus. Cut every non-essential meeting and social call.",
+        "love": "This isn't distancing — it's a digestion period for both of you. Say clearly that it's temporary.",
+        "self": "Keep one uninterrupted block of alone time each week. Write something."
+      },
+      "reversed": "Solitude is becoming hiding — you're using isolation to avoid connection, or noise to avoid loneliness.",
+      "anchor": "Book a 2-hour solo block, phone off. One thing only: walk, or write.",
+      "tone": {
+        "family": "woods / smoke",
+        "primary": "leopard-glass-candle",
+        "backup": null
+      }
+    },
+    {
+      "n": 10,
+      "name": "Wheel of Fortune",
+      "element": "Fire",
+      "archetype": "cycles and turns",
+      "keywords": [
+        "cycle",
+        "turning point",
+        "timing"
+      ],
+      "upright": {
+        "general": "The wheel is turning. Whether it turns up or down depends on what you do while it turns.",
+        "work": "An external change is coming. Have the résumé, the proposal, the footing ready before it lands.",
+        "love": "The relationship is entering a new cycle. Old habits of relating won't serve the new phase.",
+        "self": "A low point is a valley in the cycle, not the floor of your life. Log today's state; look back in three months."
+      },
+      "reversed": "You're resisting a change that's already happening, gripping the momentum of the last round.",
+      "anchor": "Prepare one thing that lets you catch the opportunity if it arrives.",
+      "tone": {
+        "family": "amber / spice",
+        "primary": "cinnamon-brandy-refill",
+        "backup": null
+      }
+    },
+    {
+      "n": 11,
+      "name": "Justice",
+      "element": "Air",
+      "archetype": "cause and balance",
+      "keywords": [
+        "weighing",
+        "responsibility",
+        "truth"
+      ],
+      "upright": {
+        "general": "This will play out by its own cause and effect. All you need is a clean accounting — then accept it.",
+        "work": "The term you should have negotiated, the number you should have reconciled — put it on the table this week, not in your head.",
+        "love": "Who gave more and who owed what — open the books once. Only then can the relationship move.",
+        "self": "Be honest with yourself once: name the part of this that is yours to own."
+      },
+      "reversed": "There's a bill you haven't accepted — either blaming others, or blaming yourself for the wrong thing.",
+      "anchor": "Two columns: what I'm owed / what I owe. Fill both before you stop.",
+      "tone": {
+        "family": "ozone / green",
+        "primary": "steel-diffuser-bottle",
+        "backup": null
+      }
+    },
+    {
+      "n": 12,
+      "name": "The Hanged Man",
+      "element": "Water",
+      "archetype": "suspension and reframe",
+      "keywords": [
+        "pause",
+        "new angle",
+        "surrender"
+      ],
+      "upright": {
+        "general": "Now is not the time to push. It's the time to change the angle.",
+        "work": "Set the stuck thing down for 48 hours. The answer usually shows up on your way back.",
+        "love": "Don't advance and don't retreat. Stay suspended and observe for a few days — the picture will change.",
+        "self": "Change 'I must solve this now' to 'I allow this to stay open.'"
+      },
+      "reversed": "Suspension is becoming paralysis — 'still deciding' has become the excuse for an answer you've already reached.",
+      "anchor": "Write it down explicitly: 'Paused until [date].' When the date comes, it moves.",
+      "tone": {
+        "family": "iris / sea salt",
+        "primary": "nutmeg-freesia-refill",
+        "backup": null
+      }
+    },
+    {
+      "n": 13,
+      "name": "Death",
+      "element": "Water",
+      "archetype": "endings and rebirth",
+      "keywords": [
+        "ending",
+        "release",
+        "transformation"
+      ],
+      "upright": {
+        "general": "Some things have reached their end. An ending isn't failure — it's making room.",
+        "work": "A product line, a partnership, a way of working should be closed. Closing it yourself is more dignified than letting it rot.",
+        "love": "A phase of this relationship has ended. Stop dragging the old version forward.",
+        "self": "Quit the one habit you know is draining you. Start this week."
+      },
+      "reversed": "You're resisting an ending that already happened, resuscitating something that is in fact already gone.",
+      "anchor": "Delete, quit, or throw away one thing that has no more use. Complete a small goodbye.",
+      "tone": {
+        "family": "sea salt / cool florals",
+        "primary": "nutmeg-freesia-refill",
+        "backup": null
+      }
+    },
+    {
+      "n": 14,
+      "name": "Temperance",
+      "element": "Fire",
+      "archetype": "the blender",
+      "keywords": [
+        "balance",
+        "patience",
+        "proportion"
+      ],
+      "upright": {
+        "general": "You don't lack ingredients; you lack the ratio. There's a third path between the two extremes.",
+        "work": "Don't go all-in and don't pull out — design a blended approach.",
+        "love": "Each side concedes one step. The middle ground is the answer.",
+        "self": "When extreme emotion arrives, do one neutralizing thing: water, a walk, a hot shower."
+      },
+      "reversed": "You're out of balance — something (work, emotion, consumption) has taken too large a share. Recalibrate.",
+      "anchor": "Find the most lopsided area of your week and cut it by 20%.",
+      "tone": {
+        "family": "mellow warmth",
+        "primary": "dessert-candle",
+        "backup": null
+      }
+    },
+    {
+      "n": 15,
+      "name": "The Devil",
+      "element": "Earth",
+      "archetype": "bondage and appetite",
+      "keywords": [
+        "chains",
+        "craving",
+        "shadow"
+      ],
+      "upright": {
+        "general": "That chain is fake. Look down once and you'll see it can't actually hold you.",
+        "work": "The part where you're stuck is usually the benefit, the face you save, or the inertia you refuse to release.",
+        "love": "The part of this relationship that hooks you and hurts you — see clearly what it gives you and what it takes.",
+        "self": "One of your 'can't stops' — scrolling, eating, late nights, self-criticism — look at it straight once this week."
+      },
+      "reversed": "The unbinding is happening — or you've traded one rope for another and called it freedom.",
+      "anchor": "Give the 'can't stop' thing one concrete limit: time, amount, or frequency.",
+      "tone": {
+        "family": "deep woods / smoke",
+        "primary": "puppy-series-candle",
+        "backup": null
+      }
+    },
+    {
+      "n": 16,
+      "name": "The Tower",
+      "element": "Fire",
+      "archetype": "sudden change",
+      "keywords": [
+        "collapse",
+        "revelation",
+        "rebuilding"
+      ],
+      "upright": {
+        "general": "What collapses was never standing on real ground. What's left standing is the true foundation.",
+        "work": "A sudden change is happening. Don't spend strength holding up the old building — spend it on the new blueprint.",
+        "love": "A truth will come out. It hurts — less than staying covered.",
+        "self": "The question you've been avoiding will detonate its own answer. Catch it."
+      },
+      "reversed": "The collapse is delayed, not canceled. You're propping up a structure that should come down — demolishing it yourself hurts less than waiting for it.",
+      "anchor": "Write down the worst case and prepare one floor-line plan. The panic drops immediately.",
+      "tone": {
+        "family": "bold warm spice",
+        "primary": "cinnamon-brandy-refill",
+        "backup": null
+      }
+    },
+    {
+      "n": 17,
+      "name": "The Star",
+      "element": "Air",
+      "archetype": "hope and healing",
+      "keywords": [
+        "faint light",
+        "recovery",
+        "long game"
+      ],
+      "upright": {
+        "general": "The hardest part is already behind you. The light is on — you just haven't looked up.",
+        "work": "Don't demand results yet. This is slowly getting better. Keep the pace.",
+        "love": "The repair is happening quietly. One small trust-rebuilding act is enough for this week.",
+        "self": "Log three small good moments each day this week. You're underestimating your recovery speed."
+      },
+      "reversed": "Your attention is on the parts still dark, missing the few stars already lit.",
+      "anchor": "Each night, write one sentence: 'today had one good thing.'",
+      "tone": {
+        "family": "light florals / soft citrus",
+        "primary": "vesper-muse",
+        "backup": null
+      }
+    },
+    {
+      "n": 18,
+      "name": "The Moon",
+      "element": "Water",
+      "archetype": "fog and the unconscious",
+      "keywords": [
+        "fog",
+        "unease",
+        "subconscious"
+      ],
+      "upright": {
+        "general": "Not seeing clearly is the norm. You walk the fog step by step — you don't wait for it to lift.",
+        "work": "Information is incomplete. Don't conclude yet — gather three facts first.",
+        "love": "Some of the unease is imagined. Separate what's fact from what's projection.",
+        "self": "Dreams and stray thoughts carry clues. Write them down — more useful than analyzing them."
+      },
+      "reversed": "The fog is lifting. The thing you feared is clearer than you imagined — go verify it once.",
+      "anchor": "Write down the biggest worry. Tag each line 'fact' or 'imagination.' Act only on facts.",
+      "tone": {
+        "family": "sea salt / iris",
+        "primary": "nutmeg-freesia-refill",
+        "backup": null
+      }
+    },
+    {
+      "n": 19,
+      "name": "The Sun",
+      "element": "Fire",
+      "archetype": "light and success",
+      "keywords": [
+        "clarity",
+        "success",
+        "vitality"
+      ],
+      "upright": {
+        "general": "Things are moving into the light. You can take bigger steps.",
+        "work": "A milestone landed. Celebrate it properly — don't rush past it.",
+        "love": "The relationship is in an easy phase. Do one fun thing together and skip the heavy topics.",
+        "self": "You're in a good-state window. Use it on the hard thing, not on more deliberating."
+      },
+      "reversed": "The light is there, but you're behind glass — optimism filtered through 'what if.'",
+      "anchor": "Share one good thing in progress with one person. Let it land.",
+      "tone": {
+        "family": "citrus / honey",
+        "primary": "dessert-candle",
+        "backup": null
+      }
+    },
+    {
+      "n": 20,
+      "name": "Judgement",
+      "element": "Fire",
+      "archetype": "awakening and the call",
+      "keywords": [
+        "awakening",
+        "re-evaluation",
+        "summons"
+      ],
+      "upright": {
+        "general": "A signal is calling you. The thing you set aside — it's time to answer it.",
+        "work": "Re-evaluate a direction you'd marked 'settled.' The new information deserves one more look.",
+        "love": "An old relationship or an old conversation will return once. How you handle it this time decides whether it's truly closed.",
+        "self": "There's a voice that keeps sounding in you. Give it a formal answer this week."
+      },
+      "reversed": "You're dodging a summons you can't actually dodge. The cost grows with each dodge.",
+      "anchor": "Respond to one thing you've been deferring with 'I'll deal with it later.'",
+      "tone": {
+        "family": "citrus / spice",
+        "primary": "steel-diffuser-bottle",
+        "backup": "cinnamon-brandy-refill"
+      }
+    },
+    {
+      "n": 21,
+      "name": "The World",
+      "element": "Earth",
+      "archetype": "completion and integration",
+      "keywords": [
+        "completion",
+        "integration",
+        "new cycle"
+      ],
+      "upright": {
+        "general": "A cycle is closing. First admit you finished the walk — then talk about the next one.",
+        "work": "Close the project formally: retro, archive, celebrate. Only empty hands can take new work.",
+        "love": "The relationship has reached a complete stage. It deserves one deliberate acknowledgment.",
+        "self": "Look back at this year's road. Write down three hard things you crossed — you'll want that evidence."
+      },
+      "reversed": "One final step from done, and you've drifted to the new thing. The unfinished old one will drag the new one down.",
+      "anchor": "Finish the thing that's 'almost done.' Within this week.",
+      "tone": {
+        "family": "woods / honey",
+        "primary": "leopard-diffuser-vessel",
+        "backup": "extra-large-reed-diffuser"
+      }
+    }
+  ],
+  "cards_minor": [
+    {
+      "n": 22,
+      "name": "Ace of Wands",
+      "element": "Fire",
+      "archetype": "the spark",
+      "keywords": [
+        "action",
+        "beginning",
+        "spark"
+      ],
+      "upright": "The spark behind a new project or impulse is real. Light it this week.",
+      "reversed": "Plenty of heat, not enough fuel. Gather the wood before you strike the match.",
+      "anchor": "Block 25 minutes this week for the first concrete step.",
+      "tone": {
+        "family": "warm spice / amber",
+        "primary": "cinnamon-brandy-refill",
+        "backup": "leopard-glass-candle"
+      },
+      "suit": "wands",
+      "rank": "ace",
+      "domain": "action, creation, momentum",
+      "intensity": "light",
+      "intensity_mode": "diffuser / low intensity",
+      "court_note": ""
+    },
+    {
+      "n": 23,
+      "name": "Two of Wands",
+      "element": "Fire",
+      "archetype": "the choice at the fork",
+      "keywords": [
+        "action",
+        "choice",
+        "focus"
+      ],
+      "upright": "Two directions are both viable. Pick one and burn all the way.",
+      "reversed": "You've stood at the fork with a torch too long. The wind is already shifting.",
+      "anchor": "Choose one direction by Friday and cancel the other for 30 days.",
+      "tone": {
+        "family": "warm spice / amber",
+        "primary": "cinnamon-brandy-refill",
+        "backup": "leopard-glass-candle"
+      },
+      "suit": "wands",
+      "rank": "2",
+      "domain": "action, creation, momentum",
+      "intensity": "light",
+      "intensity_mode": "diffuser / low intensity",
+      "court_note": ""
+    },
+    {
+      "n": 24,
+      "name": "Three of Wands",
+      "element": "Fire",
+      "archetype": "the first horizon",
+      "keywords": [
+        "action",
+        "early results",
+        "expansion"
+      ],
+      "upright": "The first results are showing. Increase the investment a notch.",
+      "reversed": "A partner dropped the ball. Go back to the part you control.",
+      "anchor": "List what you control; put one hour into it today.",
+      "tone": {
+        "family": "warm spice / amber",
+        "primary": "cinnamon-brandy-refill",
+        "backup": "leopard-glass-candle"
+      },
+      "suit": "wands",
+      "rank": "3",
+      "domain": "action, creation, momentum",
+      "intensity": "light",
+      "intensity_mode": "diffuser / low intensity",
+      "court_note": ""
+    },
+    {
+      "n": 25,
+      "name": "Four of Wands",
+      "element": "Fire",
+      "archetype": "the platform",
+      "keywords": [
+        "action",
+        "stability",
+        "celebration"
+      ],
+      "upright": "The project has entered a stable stretch. Let yourself enjoy the plateau.",
+      "reversed": "Stability is hardening into a standstill. Add one new variable.",
+      "anchor": "Change one small input this week and note what shifts.",
+      "tone": {
+        "family": "warm spice / amber",
+        "primary": "cinnamon-brandy-refill",
+        "backup": "leopard-glass-candle"
+      },
+      "suit": "wands",
+      "rank": "4",
+      "domain": "action, creation, momentum",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": ""
+    },
+    {
+      "n": 26,
+      "name": "Five of Wands",
+      "element": "Fire",
+      "archetype": "the contest",
+      "keywords": [
+        "action",
+        "friction",
+        "position"
+      ],
+      "upright": "The competition and friction are healthy. What's being contested is a position, not a person.",
+      "reversed": "The internal fight is over, but the accounts are still open. Find a time to lay them out.",
+      "anchor": "Name the unresolved issue in one sentence and ask for a 20-minute talk.",
+      "tone": {
+        "family": "warm spice / amber",
+        "primary": "cinnamon-brandy-refill",
+        "backup": "leopard-glass-candle"
+      },
+      "suit": "wands",
+      "rank": "5",
+      "domain": "action, creation, momentum",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": ""
+    },
+    {
+      "n": 27,
+      "name": "Six of Wands",
+      "element": "Fire",
+      "archetype": "the public win",
+      "keywords": [
+        "action",
+        "recognition",
+        "victory"
+      ],
+      "upright": "A win has landed. You're being seen and credited. Take it in.",
+      "reversed": "The recognition is uneven — you're giving more than you're getting back.",
+      "anchor": "Write down what you contributed; ask for one specific credit this week.",
+      "tone": {
+        "family": "warm spice / amber",
+        "primary": "cinnamon-brandy-refill",
+        "backup": "leopard-glass-candle"
+      },
+      "suit": "wands",
+      "rank": "6",
+      "domain": "action, creation, momentum",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": ""
+    },
+    {
+      "n": 28,
+      "name": "Seven of Wands",
+      "element": "Fire",
+      "archetype": "the defended ground",
+      "keywords": [
+        "action",
+        "boundary",
+        "defense"
+      ],
+      "upright": "This is a position to defend. Hold what you've already won.",
+      "reversed": "The more you defend, the more you doubt. Go back to why you started fighting.",
+      "anchor": "Write the original reason in one line; decide if it still holds.",
+      "tone": {
+        "family": "warm spice / amber",
+        "primary": "cinnamon-brandy-refill",
+        "backup": "leopard-glass-candle"
+      },
+      "suit": "wands",
+      "rank": "7",
+      "domain": "action, creation, momentum",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": ""
+    },
+    {
+      "n": 29,
+      "name": "Eight of Wands",
+      "element": "Fire",
+      "archetype": "the quickening",
+      "keywords": [
+        "action",
+        "speed",
+        "momentum"
+      ],
+      "upright": "Things are suddenly accelerating, several threads at once. Keep pace.",
+      "reversed": "Fires everywhere. Put out the most expensive one first.",
+      "anchor": "Rank the open threads by cost; spend the next hour on the top one.",
+      "tone": {
+        "family": "warm spice / amber",
+        "primary": "cinnamon-brandy-refill",
+        "backup": "leopard-glass-candle"
+      },
+      "suit": "wands",
+      "rank": "8",
+      "domain": "action, creation, momentum",
+      "intensity": "deep",
+      "intensity_mode": "rich scent / long ritual",
+      "court_note": ""
+    },
+    {
+      "n": 30,
+      "name": "Nine of Wands",
+      "element": "Fire",
+      "archetype": "the last guard",
+      "keywords": [
+        "action",
+        "endurance",
+        "last stretch"
+      ],
+      "upright": "The last stretch is the heaviest. You're hurt, but the finish is in sight. Don't pull back before the line.",
+      "reversed": "You're close, and now you're afraid to claim it. Breathe, then make one more push.",
+      "anchor": "Do the final task for 20 minutes before you decide anything.",
+      "tone": {
+        "family": "warm spice / amber",
+        "primary": "cinnamon-brandy-refill",
+        "backup": "leopard-glass-candle"
+      },
+      "suit": "wands",
+      "rank": "9",
+      "domain": "action, creation, momentum",
+      "intensity": "deep",
+      "intensity_mode": "rich scent / long ritual",
+      "court_note": ""
+    },
+    {
+      "n": 31,
+      "name": "Ten of Wands",
+      "element": "Fire",
+      "archetype": "the full load",
+      "keywords": [
+        "action",
+        "overload",
+        "distribution"
+      ],
+      "upright": "The work is closing out, but 'all of it' is crushing you. Learn to distribute the load.",
+      "reversed": "Overloaded. Cut down to the three things that actually matter.",
+      "anchor": "List every current commitment; remove or delegate one before Friday.",
+      "tone": {
+        "family": "warm spice / amber",
+        "primary": "cinnamon-brandy-refill",
+        "backup": "leopard-glass-candle"
+      },
+      "suit": "wands",
+      "rank": "10",
+      "domain": "action, creation, momentum",
+      "intensity": "deep",
+      "intensity_mode": "rich scent / long ritual",
+      "court_note": ""
+    },
+    {
+      "n": 32,
+      "name": "Ace of Cups",
+      "element": "Water",
+      "archetype": "the open vessel",
+      "keywords": [
+        "emotion",
+        "opening",
+        "receptivity"
+      ],
+      "upright": "A feeling or a connection is genuinely flowing in. Don't receive it with your head; receive it with your chest.",
+      "reversed": "The door is half-open. Admit what you want first.",
+      "anchor": "Say one true sentence about what you want to one safe person.",
+      "tone": {
+        "family": "sea salt / florals / iris",
+        "primary": "nutmeg-freesia-refill",
+        "backup": "puppy-whale-song-candle"
+      },
+      "suit": "cups",
+      "rank": "ace",
+      "domain": "emotion, bonds, intuition",
+      "intensity": "light",
+      "intensity_mode": "diffuser / low intensity",
+      "court_note": ""
+    },
+    {
+      "n": 33,
+      "name": "Two of Cups",
+      "element": "Water",
+      "archetype": "the mutual bond",
+      "keywords": [
+        "emotion",
+        "connection",
+        "mutuality"
+      ],
+      "upright": "An equal connection is forming — the kind that moves in both directions.",
+      "reversed": "The connection is suspended — neither side will go first.",
+      "anchor": "Send one clear message without hedging; let the reply be what it is.",
+      "tone": {
+        "family": "sea salt / florals / iris",
+        "primary": "nutmeg-freesia-refill",
+        "backup": "puppy-whale-song-candle"
+      },
+      "suit": "cups",
+      "rank": "2",
+      "domain": "emotion, bonds, intuition",
+      "intensity": "light",
+      "intensity_mode": "diffuser / low intensity",
+      "court_note": ""
+    },
+    {
+      "n": 34,
+      "name": "Three of Cups",
+      "element": "Water",
+      "archetype": "the shared table",
+      "keywords": [
+        "emotion",
+        "friendship",
+        "celebration"
+      ],
+      "upright": "Friends or a group have caught you. This is a moment to celebrate.",
+      "reversed": "There's an undercurrent in the group. Say one sentence less and look one beat longer.",
+      "anchor": "Before the next group conversation, ask one clarifying question and wait.",
+      "tone": {
+        "family": "sea salt / florals / iris",
+        "primary": "nutmeg-freesia-refill",
+        "backup": "puppy-whale-song-candle"
+      },
+      "suit": "cups",
+      "rank": "3",
+      "domain": "emotion, bonds, intuition",
+      "intensity": "light",
+      "intensity_mode": "diffuser / low intensity",
+      "court_note": ""
+    },
+    {
+      "n": 35,
+      "name": "Four of Cups",
+      "element": "Water",
+      "archetype": "the offered cup",
+      "keywords": [
+        "emotion",
+        "apathy",
+        "offer"
+      ],
+      "upright": "Nothing in front of you holds your interest — but a new offer is already being held out. Look at it once.",
+      "reversed": "The numbness is thawing. Take the hand that is being offered.",
+      "anchor": "Reply to one ignored invitation or offer today.",
+      "tone": {
+        "family": "sea salt / florals / iris",
+        "primary": "nutmeg-freesia-refill",
+        "backup": "puppy-whale-song-candle"
+      },
+      "suit": "cups",
+      "rank": "4",
+      "domain": "emotion, bonds, intuition",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": ""
+    },
+    {
+      "n": 36,
+      "name": "Five of Cups",
+      "element": "Water",
+      "archetype": "the spilled cup",
+      "keywords": [
+        "emotion",
+        "loss",
+        "what remains"
+      ],
+      "upright": "Grieve what was lost — but two cups are still standing. Turn around and look.",
+      "reversed": "Forgiveness has happened, but the regret hasn't digested. Let it have a little more time.",
+      "anchor": "Write one sentence to the loss, then do one thing that cares for what remains.",
+      "tone": {
+        "family": "sea salt / florals / iris",
+        "primary": "nutmeg-freesia-refill",
+        "backup": "puppy-whale-song-candle"
+      },
+      "suit": "cups",
+      "rank": "5",
+      "domain": "emotion, bonds, intuition",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": ""
+    },
+    {
+      "n": 37,
+      "name": "Six of Cups",
+      "element": "Water",
+      "archetype": "the returning memory",
+      "keywords": [
+        "emotion",
+        "memory",
+        "goodwill"
+      ],
+      "upright": "Someone or something from the past returns with goodwill. Nostalgia is the signpost here, not the trap.",
+      "reversed": "You're living inside an old good time. Using it as the benchmark for now isn't fair.",
+      "anchor": "Name one thing you're comparing; write down one difference that belongs to today.",
+      "tone": {
+        "family": "sea salt / florals / iris",
+        "primary": "nutmeg-freesia-refill",
+        "backup": "puppy-whale-song-candle"
+      },
+      "suit": "cups",
+      "rank": "6",
+      "domain": "emotion, bonds, intuition",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": ""
+    },
+    {
+      "n": 38,
+      "name": "Seven of Cups",
+      "element": "Water",
+      "archetype": "the crowded imagination",
+      "keywords": [
+        "emotion",
+        "options",
+        "fantasy"
+      ],
+      "upright": "Too many options to focus. All seven are daydreams until you turn one into a plan.",
+      "reversed": "Fantasy is becoming avoidance. Land one option and stop there.",
+      "anchor": "Pick one option; write the next physical action and do it within 48 hours.",
+      "tone": {
+        "family": "sea salt / florals / iris",
+        "primary": "nutmeg-freesia-refill",
+        "backup": "puppy-whale-song-candle"
+      },
+      "suit": "cups",
+      "rank": "7",
+      "domain": "emotion, bonds, intuition",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": ""
+    },
+    {
+      "n": 39,
+      "name": "Eight of Cups",
+      "element": "Water",
+      "archetype": "the departure",
+      "keywords": [
+        "emotion",
+        "leaving",
+        "truth"
+      ],
+      "upright": "Leaving a relationship or situation that no longer feeds you — leaving is the right move.",
+      "reversed": "Your body is leaving, your heart hasn't. Go back and finish the sorting first.",
+      "anchor": "Write what you're still carrying; schedule one conversation to close it.",
+      "tone": {
+        "family": "sea salt / florals / iris",
+        "primary": "nutmeg-freesia-refill",
+        "backup": "puppy-whale-song-candle"
+      },
+      "suit": "cups",
+      "rank": "8",
+      "domain": "emotion, bonds, intuition",
+      "intensity": "deep",
+      "intensity_mode": "rich scent / long ritual",
+      "court_note": ""
+    },
+    {
+      "n": 40,
+      "name": "Nine of Cups",
+      "element": "Water",
+      "archetype": "the near wish",
+      "keywords": [
+        "emotion",
+        "wish",
+        "satisfaction"
+      ],
+      "upright": "The wish is close to coming true. Enjoy the almost.",
+      "reversed": "You've stopped daring to wish. Say the wish out loud again.",
+      "anchor": "Write the wish in one sentence and tell one person.",
+      "tone": {
+        "family": "sea salt / florals / iris",
+        "primary": "nutmeg-freesia-refill",
+        "backup": "puppy-whale-song-candle"
+      },
+      "suit": "cups",
+      "rank": "9",
+      "domain": "emotion, bonds, intuition",
+      "intensity": "deep",
+      "intensity_mode": "rich scent / long ritual",
+      "court_note": ""
+    },
+    {
+      "n": 41,
+      "name": "Ten of Cups",
+      "element": "Water",
+      "archetype": "the full table",
+      "keywords": [
+        "emotion",
+        "belonging",
+        "home"
+      ],
+      "upright": "A picture of emotional fullness — home, belonging, being loved — is taking shape.",
+      "reversed": "The picture is there; the feeling isn't. Have one honest conversation with the right person.",
+      "anchor": "Ask one person how they actually feel, and listen without fixing.",
+      "tone": {
+        "family": "sea salt / florals / iris",
+        "primary": "nutmeg-freesia-refill",
+        "backup": "puppy-whale-song-candle"
+      },
+      "suit": "cups",
+      "rank": "10",
+      "domain": "emotion, bonds, intuition",
+      "intensity": "deep",
+      "intensity_mode": "rich scent / long ritual",
+      "court_note": ""
+    },
+    {
+      "n": 42,
+      "name": "Ace of Swords",
+      "element": "Air",
+      "archetype": "the clear blade",
+      "keywords": [
+        "mind",
+        "clarity",
+        "truth"
+      ],
+      "upright": "You've thought it through. The sentence, the judgment, is correct. Say it.",
+      "reversed": "The idea holds, but it isn't ready. Let it sit two more days.",
+      "anchor": "Write the sentence; wait 48 hours, then decide whether to send it.",
+      "tone": {
+        "family": "ozone / citrus / green",
+        "primary": "steel-diffuser-bottle",
+        "backup": null
+      },
+      "suit": "swords",
+      "rank": "ace",
+      "domain": "mind, conflict, truth",
+      "intensity": "light",
+      "intensity_mode": "diffuser / low intensity",
+      "court_note": ""
+    },
+    {
+      "n": 43,
+      "name": "Two of Swords",
+      "element": "Air",
+      "archetype": "the blind standoff",
+      "keywords": [
+        "mind",
+        "stalemate",
+        "choice"
+      ],
+      "upright": "Both sides have a point. The stalemate lasts because you're keeping your eyes shut to the cost.",
+      "reversed": "Open your eyes and do the math. Choose the side whose cost you can actually carry.",
+      "anchor": "Write both costs in numbers; choose by Friday.",
+      "tone": {
+        "family": "ozone / citrus / green",
+        "primary": "steel-diffuser-bottle",
+        "backup": null
+      },
+      "suit": "swords",
+      "rank": "2",
+      "domain": "mind, conflict, truth",
+      "intensity": "light",
+      "intensity_mode": "diffuser / low intensity",
+      "court_note": ""
+    },
+    {
+      "n": 44,
+      "name": "Three of Swords",
+      "element": "Air",
+      "archetype": "the clean wound",
+      "keywords": [
+        "mind",
+        "hurt",
+        "truth"
+      ],
+      "upright": "A true sentence, a piece of truth, cut deep. It has to come out before it can heal.",
+      "reversed": "The wound is scabbing. Stop picking at it.",
+      "anchor": "Name the hurt once, then stop retelling the story for 48 hours.",
+      "tone": {
+        "family": "ozone / citrus / green",
+        "primary": "steel-diffuser-bottle",
+        "backup": null
+      },
+      "suit": "swords",
+      "rank": "3",
+      "domain": "mind, conflict, truth",
+      "intensity": "light",
+      "intensity_mode": "diffuser / low intensity",
+      "court_note": ""
+    },
+    {
+      "n": 45,
+      "name": "Four of Swords",
+      "element": "Air",
+      "archetype": "the quiet room",
+      "keywords": [
+        "mind",
+        "rest",
+        "recovery"
+      ],
+      "upright": "Stopping to rest isn't surrender. It's tactical silence.",
+      "reversed": "You won't stop, so your body will decide for you.",
+      "anchor": "Put one 30-minute rest block on the calendar today.",
+      "tone": {
+        "family": "ozone / citrus / green",
+        "primary": "steel-diffuser-bottle",
+        "backup": null
+      },
+      "suit": "swords",
+      "rank": "4",
+      "domain": "mind, conflict, truth",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": ""
+    },
+    {
+      "n": 46,
+      "name": "Five of Swords",
+      "element": "Air",
+      "archetype": "the costly win",
+      "keywords": [
+        "mind",
+        "conflict",
+        "cost"
+      ],
+      "upright": "You can win the argument and lose the relationship. Weigh whether it's worth it.",
+      "reversed": "The fight is over, the knot isn't. Repair the relationship before you argue the facts again.",
+      "anchor": "Send one repair message before you make another point.",
+      "tone": {
+        "family": "ozone / citrus / green",
+        "primary": "steel-diffuser-bottle",
+        "backup": null
+      },
+      "suit": "swords",
+      "rank": "5",
+      "domain": "mind, conflict, truth",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": ""
+    },
+    {
+      "n": 47,
+      "name": "Six of Swords",
+      "element": "Air",
+      "archetype": "the crossing",
+      "keywords": [
+        "mind",
+        "transition",
+        "calmer water"
+      ],
+      "upright": "You're moving toward calmer water with the wound still on board. It's a transition — steady the boat.",
+      "reversed": "Two steps forward, one back. Put down what you're still carrying before you go further.",
+      "anchor": "Write down one thing you're bringing that belongs to the old shore; leave it.",
+      "tone": {
+        "family": "ozone / citrus / green",
+        "primary": "steel-diffuser-bottle",
+        "backup": null
+      },
+      "suit": "swords",
+      "rank": "6",
+      "domain": "mind, conflict, truth",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": ""
+    },
+    {
+      "n": 48,
+      "name": "Seven of Swords",
+      "element": "Air",
+      "archetype": "the side door",
+      "keywords": [
+        "mind",
+        "strategy",
+        "evasion"
+      ],
+      "upright": "A strategic detour is fine. Lying to yourself isn't.",
+      "reversed": "The detour has gone too far. Saying it straight is cheaper now.",
+      "anchor": "Say the direct version out loud once before you send the careful version.",
+      "tone": {
+        "family": "ozone / citrus / green",
+        "primary": "steel-diffuser-bottle",
+        "backup": null
+      },
+      "suit": "swords",
+      "rank": "7",
+      "domain": "mind, conflict, truth",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": ""
+    },
+    {
+      "n": 49,
+      "name": "Eight of Swords",
+      "element": "Air",
+      "archetype": "the unlatched door",
+      "keywords": [
+        "mind",
+        "constraint",
+        "perspective"
+      ],
+      "upright": "The blindfold is yours. Turn your head — the door isn't locked.",
+      "reversed": "The bind is loosening. Test it with one small action you avoided last time.",
+      "anchor": "Do the smallest avoided action within 24 hours.",
+      "tone": {
+        "family": "ozone / citrus / green",
+        "primary": "steel-diffuser-bottle",
+        "backup": null
+      },
+      "suit": "swords",
+      "rank": "8",
+      "domain": "mind, conflict, truth",
+      "intensity": "deep",
+      "intensity_mode": "rich scent / long ritual",
+      "court_note": ""
+    },
+    {
+      "n": 50,
+      "name": "Nine of Swords",
+      "element": "Air",
+      "archetype": "the night mind",
+      "keywords": [
+        "mind",
+        "anxiety",
+        "scale"
+      ],
+      "upright": "The 3 a.m. anxiety is three times its daytime size. Look again in daylight — the facts are fewer.",
+      "reversed": "You're ready to face it. Say the scariest sentence to one person.",
+      "anchor": "Write the fear at night; reread it at noon and mark what's still true.",
+      "tone": {
+        "family": "ozone / citrus / green",
+        "primary": "steel-diffuser-bottle",
+        "backup": null
+      },
+      "suit": "swords",
+      "rank": "9",
+      "domain": "mind, conflict, truth",
+      "intensity": "deep",
+      "intensity_mode": "rich scent / long ritual",
+      "court_note": ""
+    },
+    {
+      "n": 51,
+      "name": "Ten of Swords",
+      "element": "Air",
+      "archetype": "the bottom",
+      "keywords": [
+        "mind",
+        "ending",
+        "getting up"
+      ],
+      "upright": "The worst has bottomed out. The blade has landed; all that's left is getting up.",
+      "reversed": "The unfinished ending is dragging out the reckoning. A short pain beats a long one.",
+      "anchor": "Close one unfinished thread today, even if the closure is imperfect.",
+      "tone": {
+        "family": "ozone / citrus / green",
+        "primary": "steel-diffuser-bottle",
+        "backup": null
+      },
+      "suit": "swords",
+      "rank": "10",
+      "domain": "mind, conflict, truth",
+      "intensity": "deep",
+      "intensity_mode": "rich scent / long ritual",
+      "court_note": ""
+    },
+    {
+      "n": 52,
+      "name": "Ace of Pentacles",
+      "element": "Earth",
+      "archetype": "the seed of earth",
+      "keywords": [
+        "body",
+        "money",
+        "beginning"
+      ],
+      "upright": "A grounded opportunity — money, a role, a skill — is here. Take it and grow it slowly.",
+      "reversed": "The opportunity is real, but the foundation is thin. Fix the conditions first.",
+      "anchor": "List the one missing condition; spend 30 minutes on it this week.",
+      "tone": {
+        "family": "cedar / vetiver / woods",
+        "primary": "leopard-diffuser-vessel",
+        "backup": "extra-large-reed-diffuser"
+      },
+      "suit": "pentacles",
+      "rank": "ace",
+      "domain": "body, money, craft, slow work",
+      "intensity": "light",
+      "intensity_mode": "diffuser / low intensity",
+      "court_note": ""
+    },
+    {
+      "n": 53,
+      "name": "Two of Pentacles",
+      "element": "Earth",
+      "archetype": "the juggle",
+      "keywords": [
+        "body",
+        "balance",
+        "resources"
+      ],
+      "upright": "Two threads are spinning at once — two jobs, two sets of books. This is balance practice.",
+      "reversed": "A ball dropped. Catch the most expensive one first.",
+      "anchor": "Rank the balls by cost; drop or delegate the cheapest today.",
+      "tone": {
+        "family": "cedar / vetiver / woods",
+        "primary": "leopard-diffuser-vessel",
+        "backup": "extra-large-reed-diffuser"
+      },
+      "suit": "pentacles",
+      "rank": "2",
+      "domain": "body, money, craft, slow work",
+      "intensity": "light",
+      "intensity_mode": "diffuser / low intensity",
+      "court_note": ""
+    },
+    {
+      "n": 54,
+      "name": "Three of Pentacles",
+      "element": "Earth",
+      "archetype": "the shared craft",
+      "keywords": [
+        "body",
+        "craft",
+        "collaboration"
+      ],
+      "upright": "The craft is being recognized. Collaboration is producing work. Keep refining.",
+      "reversed": "The collaboration is misfiring. Clarify the roles before the next build.",
+      "anchor": "Write the division of labor in one paragraph and send it before work starts.",
+      "tone": {
+        "family": "cedar / vetiver / woods",
+        "primary": "leopard-diffuser-vessel",
+        "backup": "extra-large-reed-diffuser"
+      },
+      "suit": "pentacles",
+      "rank": "3",
+      "domain": "body, money, craft, slow work",
+      "intensity": "light",
+      "intensity_mode": "diffuser / low intensity",
+      "court_note": ""
+    },
+    {
+      "n": 55,
+      "name": "Four of Pentacles",
+      "element": "Earth",
+      "archetype": "the closed fist",
+      "keywords": [
+        "body",
+        "security",
+        "control"
+      ],
+      "upright": "You're gripping the security you already have. Grip too hard and it leaks faster.",
+      "reversed": "The grip is failing. Loosen it and the whole thing steadies.",
+      "anchor": "Release one small expense or one small control this week.",
+      "tone": {
+        "family": "cedar / vetiver / woods",
+        "primary": "leopard-diffuser-vessel",
+        "backup": "extra-large-reed-diffuser"
+      },
+      "suit": "pentacles",
+      "rank": "4",
+      "domain": "body, money, craft, slow work",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": ""
+    },
+    {
+      "n": 56,
+      "name": "Five of Pentacles",
+      "element": "Earth",
+      "archetype": "the cold season",
+      "keywords": [
+        "body",
+        "scarcity",
+        "support"
+      ],
+      "upright": "This is a thin-resource stretch. The body's signal outranks appearances.",
+      "reversed": "The hardest part has passed. Now dare to ask for help.",
+      "anchor": "Ask one person for one specific thing today.",
+      "tone": {
+        "family": "cedar / vetiver / woods",
+        "primary": "leopard-diffuser-vessel",
+        "backup": "extra-large-reed-diffuser"
+      },
+      "suit": "pentacles",
+      "rank": "5",
+      "domain": "body, money, craft, slow work",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": ""
+    },
+    {
+      "n": 57,
+      "name": "Six of Pentacles",
+      "element": "Earth",
+      "archetype": "the fair exchange",
+      "keywords": [
+        "body",
+        "exchange",
+        "value"
+      ],
+      "upright": "Giving and receiving are balancing. Charge by value; don't be shy about the number.",
+      "reversed": "Giving and getting are out of balance. Renegotiate once.",
+      "anchor": "Write your number and say it without discounting this week.",
+      "tone": {
+        "family": "cedar / vetiver / woods",
+        "primary": "leopard-diffuser-vessel",
+        "backup": "extra-large-reed-diffuser"
+      },
+      "suit": "pentacles",
+      "rank": "6",
+      "domain": "body, money, craft, slow work",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": ""
+    },
+    {
+      "n": 58,
+      "name": "Seven of Pentacles",
+      "element": "Earth",
+      "archetype": "the long wait",
+      "keywords": [
+        "body",
+        "patience",
+        "assessment"
+      ],
+      "upright": "This is the wait after planting. Assess the growth; stop pulling it up to check.",
+      "reversed": "Input and output don't match. Cut the loss or change the field.",
+      "anchor": "Set one review date 30 days out; no checking before then.",
+      "tone": {
+        "family": "cedar / vetiver / woods",
+        "primary": "leopard-diffuser-vessel",
+        "backup": "extra-large-reed-diffuser"
+      },
+      "suit": "pentacles",
+      "rank": "7",
+      "domain": "body, money, craft, slow work",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": ""
+    },
+    {
+      "n": 59,
+      "name": "Eight of Pentacles",
+      "element": "Earth",
+      "archetype": "the apprentice",
+      "keywords": [
+        "body",
+        "practice",
+        "refinement"
+      ],
+      "upright": "Repetition is refining the craft. Quantity is accumulating into a change in quality.",
+      "reversed": "Busy without progress. Check whether the method needs to change.",
+      "anchor": "Do one 45-minute practice block with no interruptions.",
+      "tone": {
+        "family": "cedar / vetiver / woods",
+        "primary": "leopard-diffuser-vessel",
+        "backup": "extra-large-reed-diffuser"
+      },
+      "suit": "pentacles",
+      "rank": "8",
+      "domain": "body, money, craft, slow work",
+      "intensity": "deep",
+      "intensity_mode": "rich scent / long ritual",
+      "court_note": ""
+    },
+    {
+      "n": 60,
+      "name": "Nine of Pentacles",
+      "element": "Earth",
+      "archetype": "the self-made ground",
+      "keywords": [
+        "body",
+        "independence",
+        "competence"
+      ],
+      "upright": "You've stood up on your own accumulation. Enjoy the independence.",
+      "reversed": "Independence is turning into isolation. Accept one offer of help.",
+      "anchor": "Say yes to one concrete offer this week.",
+      "tone": {
+        "family": "cedar / vetiver / woods",
+        "primary": "leopard-diffuser-vessel",
+        "backup": "extra-large-reed-diffuser"
+      },
+      "suit": "pentacles",
+      "rank": "9",
+      "domain": "body, money, craft, slow work",
+      "intensity": "deep",
+      "intensity_mode": "rich scent / long ritual",
+      "court_note": ""
+    },
+    {
+      "n": 61,
+      "name": "Ten of Pentacles",
+      "element": "Earth",
+      "archetype": "the long house",
+      "keywords": [
+        "body",
+        "legacy",
+        "completion"
+      ],
+      "upright": "A long accumulation has reached completion — family, a system, a legacy. Take inventory.",
+      "reversed": "What should have been handed over has not been. Arrange the transfer.",
+      "anchor": "Identify one thing only you hold; write the handover step.",
+      "tone": {
+        "family": "cedar / vetiver / woods",
+        "primary": "leopard-diffuser-vessel",
+        "backup": "extra-large-reed-diffuser"
+      },
+      "suit": "pentacles",
+      "rank": "10",
+      "domain": "body, money, craft, slow work",
+      "intensity": "deep",
+      "intensity_mode": "rich scent / long ritual",
+      "court_note": ""
+    },
+    {
+      "n": 62,
+      "name": "Page of Wands",
+      "element": "Fire",
+      "archetype": "the new flame",
+      "keywords": [
+        "action",
+        "learning",
+        "curiosity"
+      ],
+      "upright": "You're hooked on something new. The enthusiasm is real. Follow it and learn.",
+      "reversed": "Three-minute enthusiasm alert. Pick one thing before you reignite.",
+      "anchor": "Choose one new interest and give it three scheduled sessions.",
+      "tone": {
+        "family": "warm spice / amber",
+        "primary": "cinnamon-brandy-refill",
+        "backup": "leopard-glass-candle"
+      },
+      "suit": "wands",
+      "rank": "page",
+      "domain": "action, creation, momentum",
+      "intensity": "light",
+      "intensity_mode": "diffuser / low intensity",
+      "court_note": "Court card: this can be a person or an energy state."
+    },
+    {
+      "n": 63,
+      "name": "Knight of Wands",
+      "element": "Fire",
+      "archetype": "the charge",
+      "keywords": [
+        "action",
+        "initiative",
+        "speed"
+      ],
+      "upright": "Full charge — good for starting. Don't burn through the budget.",
+      "reversed": "You've charged through and hurt someone. Apologize before you accelerate again.",
+      "anchor": "Apologize in one sentence before the next move.",
+      "tone": {
+        "family": "warm spice / amber",
+        "primary": "cinnamon-brandy-refill",
+        "backup": "leopard-glass-candle"
+      },
+      "suit": "wands",
+      "rank": "knight",
+      "domain": "action, creation, momentum",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": "Court card: this can be a person or an energy state."
+    },
+    {
+      "n": 64,
+      "name": "Queen of Wands",
+      "element": "Fire",
+      "archetype": "the hearth",
+      "keywords": [
+        "action",
+        "warmth",
+        "presence"
+      ],
+      "upright": "The one who can light others with her heat. Move closer to her, or become her.",
+      "reversed": "You're burning yourself to keep others warm. Keep a spark for yourself.",
+      "anchor": "Book one hour this week that is only for you.",
+      "tone": {
+        "family": "warm spice / amber",
+        "primary": "cinnamon-brandy-refill",
+        "backup": "leopard-glass-candle"
+      },
+      "suit": "wands",
+      "rank": "queen",
+      "domain": "action, creation, momentum",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": "Court card: this can be a person or an energy state."
+    },
+    {
+      "n": 65,
+      "name": "King of Wands",
+      "element": "Fire",
+      "archetype": "the decisive lead",
+      "keywords": [
+        "action",
+        "vision",
+        "decision"
+      ],
+      "upright": "Vision and decision are both online. Make the call.",
+      "reversed": "Stubbornness is overriding foresight. Hear one opposing view.",
+      "anchor": "Ask one person who disagrees to state their case; listen without interrupting.",
+      "tone": {
+        "family": "warm spice / amber",
+        "primary": "cinnamon-brandy-refill",
+        "backup": "leopard-glass-candle"
+      },
+      "suit": "wands",
+      "rank": "king",
+      "domain": "action, creation, momentum",
+      "intensity": "deep",
+      "intensity_mode": "rich scent / long ritual",
+      "court_note": "Court card: this can be a person or an energy state."
+    },
+    {
+      "n": 66,
+      "name": "Page of Cups",
+      "element": "Water",
+      "archetype": "the open heart",
+      "keywords": [
+        "emotion",
+        "learning",
+        "sensitivity"
+      ],
+      "upright": "Soft and sensitive, learning to read emotion. Act on what you're sensing.",
+      "reversed": "Someone else is steering your emotions. Stand your ground before you empathize.",
+      "anchor": "Name your feeling before you respond to theirs.",
+      "tone": {
+        "family": "sea salt / florals / iris",
+        "primary": "nutmeg-freesia-refill",
+        "backup": "puppy-whale-song-candle"
+      },
+      "suit": "cups",
+      "rank": "page",
+      "domain": "emotion, bonds, intuition",
+      "intensity": "light",
+      "intensity_mode": "diffuser / low intensity",
+      "court_note": "Court card: this can be a person or an energy state."
+    },
+    {
+      "n": 67,
+      "name": "Knight of Cups",
+      "element": "Water",
+      "archetype": "the romantic messenger",
+      "keywords": [
+        "emotion",
+        "romance",
+        "commitment"
+      ],
+      "upright": "Someone who acts with feeling. Romantic, but needs to land one commitment.",
+      "reversed": "Romance is being used to dodge commitment. Say one true thing.",
+      "anchor": "Make one concrete promise with a date.",
+      "tone": {
+        "family": "sea salt / florals / iris",
+        "primary": "nutmeg-freesia-refill",
+        "backup": "puppy-whale-song-candle"
+      },
+      "suit": "cups",
+      "rank": "knight",
+      "domain": "emotion, bonds, intuition",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": "Court card: this can be a person or an energy state."
+    },
+    {
+      "n": 68,
+      "name": "Queen of Cups",
+      "element": "Water",
+      "archetype": "the calm container",
+      "keywords": [
+        "emotion",
+        "care",
+        "clarity"
+      ],
+      "upright": "She holds her own feelings before deciding. Soft, and clear.",
+      "reversed": "Empathy overload. Pull yourself out of someone else's feeling.",
+      "anchor": "Take 10 minutes alone before the next emotional conversation.",
+      "tone": {
+        "family": "sea salt / florals / iris",
+        "primary": "nutmeg-freesia-refill",
+        "backup": "puppy-whale-song-candle"
+      },
+      "suit": "cups",
+      "rank": "queen",
+      "domain": "emotion, bonds, intuition",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": "Court card: this can be a person or an energy state."
+    },
+    {
+      "n": 69,
+      "name": "King of Cups",
+      "element": "Water",
+      "archetype": "the deep vessel",
+      "keywords": [
+        "emotion",
+        "steadiness",
+        "containment"
+      ],
+      "upright": "Steady as a vessel. He can hold someone else's storm.",
+      "reversed": "Calm is being used to press down unprocessed feeling. Even a vessel fills.",
+      "anchor": "Say one feeling out loud that you've been managing quietly.",
+      "tone": {
+        "family": "sea salt / florals / iris",
+        "primary": "nutmeg-freesia-refill",
+        "backup": "puppy-whale-song-candle"
+      },
+      "suit": "cups",
+      "rank": "king",
+      "domain": "emotion, bonds, intuition",
+      "intensity": "deep",
+      "intensity_mode": "rich scent / long ritual",
+      "court_note": "Court card: this can be a person or an energy state."
+    },
+    {
+      "n": 70,
+      "name": "Page of Swords",
+      "element": "Air",
+      "archetype": "the scout",
+      "keywords": [
+        "mind",
+        "learning",
+        "alertness"
+      ],
+      "upright": "A gathering phase. Curious and alert — ask more, conclude less.",
+      "reversed": "Too much thinking, too little doing. Put a deadline on the thinking.",
+      "anchor": "Set a 30-minute research cap, then take one action.",
+      "tone": {
+        "family": "ozone / citrus / green",
+        "primary": "steel-diffuser-bottle",
+        "backup": null
+      },
+      "suit": "swords",
+      "rank": "page",
+      "domain": "mind, conflict, truth",
+      "intensity": "light",
+      "intensity_mode": "diffuser / low intensity",
+      "court_note": "Court card: this can be a person or an energy state."
+    },
+    {
+      "n": 71,
+      "name": "Knight of Swords",
+      "element": "Air",
+      "archetype": "the quick blade",
+      "keywords": [
+        "mind",
+        "speed",
+        "directness"
+      ],
+      "upright": "Straight in, fast blade. Good for what needs speed; don't use him for the slow work.",
+      "reversed": "The words are landing and you can't pull them back. Pause three seconds first.",
+      "anchor": "Wait three seconds before replying to the next sharp message.",
+      "tone": {
+        "family": "ozone / citrus / green",
+        "primary": "steel-diffuser-bottle",
+        "backup": null
+      },
+      "suit": "swords",
+      "rank": "knight",
+      "domain": "mind, conflict, truth",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": "Court card: this can be a person or an energy state."
+    },
+    {
+      "n": 72,
+      "name": "Queen of Swords",
+      "element": "Air",
+      "archetype": "the clear boundary",
+      "keywords": [
+        "mind",
+        "boundary",
+        "clarity"
+      ],
+      "upright": "Clear boundaries, clear speech. Value her.",
+      "reversed": "Reason has turned cold. Put feeling back into the decision.",
+      "anchor": "Ask one feeling question before the next logical point.",
+      "tone": {
+        "family": "ozone / citrus / green",
+        "primary": "steel-diffuser-bottle",
+        "backup": null
+      },
+      "suit": "swords",
+      "rank": "queen",
+      "domain": "mind, conflict, truth",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": "Court card: this can be a person or an energy state."
+    },
+    {
+      "n": 73,
+      "name": "King of Swords",
+      "element": "Air",
+      "archetype": "the final word",
+      "keywords": [
+        "mind",
+        "judgment",
+        "rules"
+      ],
+      "upright": "The final judge of rules and logic. Fair, and cold.",
+      "reversed": "Right and wrong are being used to avoid empathy. Beyond winning, there's a relationship.",
+      "anchor": "Name one relational cost before you make the ruling.",
+      "tone": {
+        "family": "ozone / citrus / green",
+        "primary": "steel-diffuser-bottle",
+        "backup": null
+      },
+      "suit": "swords",
+      "rank": "king",
+      "domain": "mind, conflict, truth",
+      "intensity": "deep",
+      "intensity_mode": "rich scent / long ritual",
+      "court_note": "Court card: this can be a person or an energy state."
+    },
+    {
+      "n": 74,
+      "name": "Page of Pentacles",
+      "element": "Earth",
+      "archetype": "the first tool",
+      "keywords": [
+        "body",
+        "learning",
+        "basics"
+      ],
+      "upright": "A beginner in the learning phase. Steadiness matters more than cleverness. Drill the basics.",
+      "reversed": "You want to skip ahead without the foundation. Go back and fill the gap.",
+      "anchor": "Spend 30 minutes on the basic skill you've been avoiding.",
+      "tone": {
+        "family": "cedar / vetiver / woods",
+        "primary": "leopard-diffuser-vessel",
+        "backup": "extra-large-reed-diffuser"
+      },
+      "suit": "pentacles",
+      "rank": "page",
+      "domain": "body, money, craft, slow work",
+      "intensity": "light",
+      "intensity_mode": "diffuser / low intensity",
+      "court_note": "Court card: this can be a person or an energy state."
+    },
+    {
+      "n": 75,
+      "name": "Knight of Pentacles",
+      "element": "Earth",
+      "archetype": "the steady hand",
+      "keywords": [
+        "body",
+        "reliability",
+        "pace"
+      ],
+      "upright": "The steady mover. Slow, and never misses the appointment.",
+      "reversed": "Steady has become sluggish. Set a hard deadline.",
+      "anchor": "Put a hard finish time on the task you're slow-walking.",
+      "tone": {
+        "family": "cedar / vetiver / woods",
+        "primary": "leopard-diffuser-vessel",
+        "backup": "extra-large-reed-diffuser"
+      },
+      "suit": "pentacles",
+      "rank": "knight",
+      "domain": "body, money, craft, slow work",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": "Court card: this can be a person or an energy state."
+    },
+    {
+      "n": 76,
+      "name": "Queen of Pentacles",
+      "element": "Earth",
+      "archetype": "the good steward",
+      "keywords": [
+        "body",
+        "care",
+        "resources"
+      ],
+      "upright": "She keeps the days and resources in order. Practical tenderness.",
+      "reversed": "Practicality has crowded out people and meaning. Keep a little time that isn't about output.",
+      "anchor": "Block one hour this week with no productive purpose.",
+      "tone": {
+        "family": "cedar / vetiver / woods",
+        "primary": "leopard-diffuser-vessel",
+        "backup": "extra-large-reed-diffuser"
+      },
+      "suit": "pentacles",
+      "rank": "queen",
+      "domain": "body, money, craft, slow work",
+      "intensity": "medium",
+      "intensity_mode": "candle / daily ritual",
+      "court_note": "Court card: this can be a person or an energy state."
+    },
+    {
+      "n": 77,
+      "name": "King of Pentacles",
+      "element": "Earth",
+      "archetype": "the long estate",
+      "keywords": [
+        "body",
+        "stewardship",
+        "legacy"
+      ],
+      "upright": "The long-term harvester. Assets and the body both need managing.",
+      "reversed": "Preservation has turned conservative. Move part of the old base to make new room.",
+      "anchor": "Move 10% of one resource into a new experiment this month.",
+      "tone": {
+        "family": "cedar / vetiver / woods",
+        "primary": "leopard-diffuser-vessel",
+        "backup": "extra-large-reed-diffuser"
+      },
+      "suit": "pentacles",
+      "rank": "king",
+      "domain": "body, money, craft, slow work",
+      "intensity": "deep",
+      "intensity_mode": "rich scent / long ritual",
+      "court_note": "Court card: this can be a person or an energy state."
+    }
+  ],
+  "minor_rules": {
+    "composition": "Minor arcana = suit tone × number meaning (pip cards) or court role (court cards), read against the round position.",
+    "suits": {
+      "wands": {
+        "name": "Wands",
+        "element": "Fire",
+        "domain": "action, creation, momentum",
+        "scent_family": "warm spice / amber",
+        "skus": [
+          "cinnamon-brandy-refill",
+          "leopard-glass-candle"
+        ]
+      },
+      "cups": {
+        "name": "Cups",
+        "element": "Water",
+        "domain": "emotion, bonds, intuition",
+        "scent_family": "sea salt / florals / iris",
+        "skus": [
+          "nutmeg-freesia-refill",
+          "puppy-whale-song-candle"
+        ]
+      },
+      "swords": {
+        "name": "Swords",
+        "element": "Air",
+        "domain": "mind, conflict, truth",
+        "scent_family": "ozone / citrus / green",
+        "skus": [
+          "steel-diffuser-bottle"
+        ]
+      },
+      "pentacles": {
+        "name": "Pentacles",
+        "element": "Earth",
+        "domain": "body, money, craft, slow work",
+        "scent_family": "cedar / vetiver / woods",
+        "skus": [
+          "leopard-diffuser-vessel",
+          "extra-large-reed-diffuser"
+        ]
+      }
+    },
+    "numbers": {
+      "A": {
+        "upright": "A true beginning takes root.",
+        "reversed": "The sprout hasn't broken soil: the idea holds, the conditions don't.",
+        "intensity": "light"
+      },
+      "2": {
+        "upright": "A choice between two.",
+        "reversed": "The choice is suspended: unwilling to release either side.",
+        "intensity": "light"
+      },
+      "3": {
+        "upright": "First visible results.",
+        "reversed": "Early fruit stuck: a partner or piece hasn't arrived.",
+        "intensity": "light"
+      },
+      "4": {
+        "upright": "Stability, a temporary settle — or a stall.",
+        "reversed": "Stability breaks, or hardens into stalemate.",
+        "intensity": "medium"
+      },
+      "5": {
+        "upright": "Conflict, contest, brief disorder.",
+        "reversed": "The fight ends but the knot remains.",
+        "intensity": "medium"
+      },
+      "6": {
+        "upright": "Recovery, back on track, good-faith exchange.",
+        "reversed": "Exchange out of balance: giving and getting don't match.",
+        "intensity": "medium"
+      },
+      "7": {
+        "upright": "A test, an evaluation, a strategy phase.",
+        "reversed": "The test turns to self-doubt — or strategy to stalling.",
+        "intensity": "medium"
+      },
+      "8": {
+        "upright": "Acceleration, refinement, repeated practice.",
+        "reversed": "Busy without direction: speed with no bearing.",
+        "intensity": "deep"
+      },
+      "9": {
+        "upright": "Nearly done — one step short.",
+        "reversed": "So close it scares you: afraid to claim it.",
+        "intensity": "deep"
+      },
+      "10": {
+        "upright": "Completion and closing — watch for overload.",
+        "reversed": "Overload or unfinished business: what should close hasn't.",
+        "intensity": "deep"
+      }
+    },
+    "court": {
+      "page": {
+        "name": "Page",
+        "role": "learning",
+        "temp": "fresh",
+        "reversed": "The quality is out of balance: heat, sensitivity, overthinking, or foundations each tip into their opposite."
+      },
+      "knight": {
+        "name": "Knight",
+        "role": "acting",
+        "temp": "bright",
+        "reversed": "The quality is out of balance: rushing, moodiness, cutting words, or dragging it out."
+      },
+      "queen": {
+        "name": "Queen",
+        "role": "nourishing",
+        "temp": "warm",
+        "reversed": "The quality is out of balance: self-depletion, empathy overload, coldness, or losing the point."
+      },
+      "king": {
+        "name": "King",
+        "role": "commanding",
+        "temp": "steady",
+        "reversed": "The quality is out of balance: rigidity, suppressed feeling, coldness, or excessive caution."
+      }
+    },
+    "reversed_rule": "Read a reversed card as blocked, excessive, internalized, or delayed — whichever fits the round position. Never just 'the opposite.'",
+    "intensity_rule": "Pip cards: Ace through 3 = light (diffuser / low intensity); 4 through 7 = medium (candle / daily ritual); 8 through 10 = deep (rich scent / long ritual).",
+    "court_rule": "Court cards: Page = fresh/light, Knight = bright/medium, Queen = warm/medium, King = steady/deep. A court card can describe a person or an energy state; choose by context."
+  }
+}

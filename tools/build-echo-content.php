@@ -1,225 +1,283 @@
 <?php
 /**
- * Build inc/echo-tarot-data.php from the approved Echo content sources.
+ * Build inc/echo-tarot-data.php from the repo-local English Echo content JSON.
  *
  * Usage:
- *   php tools/build-echo-content.php \
- *     [--json=/path/echo-tarot-data-v1.1.json] \
- *     [--minor=/path/minor-arcana-v1.1.md] \
- *     [--out=/path/inc/echo-tarot-data.php]
+ *   php tools/build-echo-content.php [--json=content/echo-tarot-data-en.json] [--out=inc/echo-tarot-data.php]
  *
  * The generated file is self-contained so the theme does not depend on the
- * knowledge-base directory at runtime.
+ * external knowledge-base directory at runtime.
  */
 
 declare(strict_types=1);
 
 $root = dirname(__DIR__);
-$defaultBase = '/root/.openclaw/workspace-business/codex/allscents-digital-humans/knowledge-base/echo-tarot-content';
-
-$opts = getopt('', array('json::', 'minor::', 'out::'));
-$jsonPath = $opts['json'] ?? ($defaultBase . '/echo-tarot-data-v1.1.json');
-$minorPath = $opts['minor'] ?? ($defaultBase . '/minor-arcana-v1.1.md');
+$opts = getopt('', array('json::', 'out::'));
+$jsonPath = $opts['json'] ?? ($root . '/content/echo-tarot-data-en.json');
 $outPath = $opts['out'] ?? ($root . '/inc/echo-tarot-data.php');
 
-foreach (array($jsonPath, $minorPath) as $path) {
-    if (!is_file($path)) {
-        fwrite(STDERR, "Missing content source: {$path}\n");
-        exit(1);
-    }
+if (!is_file($jsonPath)) {
+    fwrite(STDERR, "Missing content source: {$jsonPath}\n");
+    exit(1);
 }
 
-$source = json_decode((string) file_get_contents($jsonPath), true, 512, JSON_THROW_ON_ERROR);
-$minorMd = (string) file_get_contents($minorPath);
+try {
+    $source = json_decode((string) file_get_contents($jsonPath), true, 512, JSON_THROW_ON_ERROR);
+} catch (Throwable $e) {
+    fwrite(STDERR, "Invalid JSON in {$jsonPath}: " . $e->getMessage() . "\n");
+    exit(1);
+}
 
-$suitMap = array(
-    '权杖' => 'wands',
-    '圣杯' => 'cups',
-    '宝剑' => 'swords',
-    '星币' => 'pentacles',
-);
-$suitEn = array(
-    'wands' => 'Wands',
-    'cups' => 'Cups',
-    'swords' => 'Swords',
-    'pentacles' => 'Pentacles',
-);
-$rankMap = array(
-    '侍从' => 'page',
-    '骑士' => 'knight',
-    '皇后' => 'queen',
-    '国王' => 'king',
-);
-$numberEn = array(
-    'A' => 'Ace',
-    '2' => 'Two',
-    '3' => 'Three',
-    '4' => 'Four',
-    '5' => 'Five',
-    '6' => 'Six',
-    '7' => 'Seven',
-    '8' => 'Eight',
-    '9' => 'Nine',
-    '10' => 'Ten',
-);
-$courtEn = array(
-    'page' => 'Page',
-    'knight' => 'Knight',
-    'queen' => 'Queen',
-    'king' => 'King',
-);
-$intensityMode = array(
-    '轻' => '扩香/低强度',
-    '中' => '蜡烛/日常仪式',
-    '厚' => '浓香/长时仪式',
-);
+$fail = static function (string $message): void {
+    fwrite(STDERR, $message . "\n");
+    exit(1);
+};
+
+$hasCjk = static function (string $value): bool {
+    return (bool) preg_match('/[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}\x{3000}-\x{303F}\x{FF00}-\x{FFEF}]/u', $value);
+};
+
+$requireString = static function ($value, string $label) use ($fail): string {
+    if (!is_string($value) || trim($value) === '') {
+        $fail("Empty required string: {$label}");
+    }
+    return trim($value);
+};
+
+$normalizeTone = static function ($tone, string $label) use ($fail): array {
+    if (!is_array($tone)) {
+        $fail("Missing tone object: {$label}");
+    }
+    $family = isset($tone['family']) ? trim((string) $tone['family']) : '';
+    if ($family === '') {
+        $fail("Missing tone.family: {$label}");
+    }
+    $primary = isset($tone['primary']) ? trim((string) $tone['primary']) : '';
+    if ($primary === '') {
+        $fail("Missing tone.primary: {$label}");
+    }
+    $backup = isset($tone['backup']) && $tone['backup'] !== '' ? trim((string) $tone['backup']) : null;
+    return array('family' => $family, 'primary' => $primary, 'backup' => $backup);
+};
+
+$majorsRaw = $source['cards_major'] ?? array();
+$minorsRaw = $source['cards_minor'] ?? array();
+
+if (count($majorsRaw) !== 22) {
+    $fail('Expected 22 major cards, found ' . count($majorsRaw));
+}
+if (count($minorsRaw) !== 56) {
+    $fail('Expected 56 minor cards, found ' . count($minorsRaw));
+}
 
 $majors = array();
-foreach ($source['cards_major'] as $card) {
-    $card['id'] = 'major-' . $card['n'];
-    $card['is_major'] = true;
-    $card['suit'] = null;
-    $card['rank'] = null;
-    $majors[] = $card;
+foreach ($majorsRaw as $index => $card) {
+    if (!is_array($card) || !array_key_exists('n', $card)) {
+        $fail("Major card {$index} has no n field");
+    }
+    $name = $requireString($card['name'] ?? '', 'cards_major[' . $index . '].name');
+    if ($hasCjk($name)) {
+        $fail("CJK in card name: {$name}");
+    }
+    $upright = $card['upright'] ?? null;
+    if (!is_array($upright)) {
+        $fail("Major card {$name} upright must be an object with general/work/love/self");
+    }
+    foreach (array('general', 'work', 'love', 'self') as $topicKey) {
+        $requireString($upright[$topicKey] ?? '', $name . '.upright.' . $topicKey);
+    }
+    $keywords = $card['keywords'] ?? array();
+    if (!is_array($keywords) || count($keywords) === 0) {
+        $fail("Major card {$name} has no keywords");
+    }
+    $majors[] = array(
+        'id' => 'major-' . (int) $card['n'],
+        'is_major' => true,
+        'suit' => null,
+        'rank' => null,
+        'n' => (int) $card['n'],
+        'name' => $name,
+        'element' => $requireString($card['element'] ?? '', $name . '.element'),
+        'archetype' => $requireString($card['archetype'] ?? '', $name . '.archetype'),
+        'keywords' => array_values(array_map('strval', $keywords)),
+        'upright' => array(
+            'general' => trim((string) $upright['general']),
+            'work' => trim((string) $upright['work']),
+            'love' => trim((string) $upright['love']),
+            'self' => trim((string) $upright['self']),
+        ),
+        'reversed' => $requireString($card['reversed'] ?? '', $name . '.reversed'),
+        'anchor' => $requireString($card['anchor'] ?? '', $name . '.anchor'),
+        'tone' => $normalizeTone($card['tone'] ?? null, $name),
+    );
 }
 
+$allowedSuits = array('wands', 'cups', 'swords', 'pentacles');
 $minors = array();
-$lines = preg_split('/\R/u', $minorMd) ?: array();
-foreach ($lines as $line) {
-    $line = trim($line);
-    if ($line === '' || strpos($line, '- **') !== 0 || strpos($line, '｜逆：') === false) {
-        continue;
+foreach ($minorsRaw as $index => $card) {
+    if (!is_array($card) || !array_key_exists('n', $card)) {
+        $fail("Minor card {$index} has no n field");
     }
-    if (!preg_match('/^-\s+\*\*(权杖|圣杯|宝剑|星币)(A|10|[2-9]|侍从|骑士|皇后|国王)(?:\s*正)?\*\*(?:（([^）]+)）)?：(.+?)｜逆：(.+)$/u', $line, $m)) {
-        fwrite(STDERR, "Could not parse minor line: {$line}\n");
-        exit(1);
+    $name = $requireString($card['name'] ?? '', 'cards_minor[' . $index . '].name');
+    if ($hasCjk($name)) {
+        $fail("CJK in card name: {$name}");
     }
-
-    $suitCn = $m[1];
-    $rankToken = $m[2];
-    $note = isset($m[3]) ? trim($m[3]) : '';
-    $upright = trim($m[4]);
-    $reversed = trim($m[5]);
-    $suitKey = $suitMap[$suitCn];
-    $suit = $source['minor_rules']['suits'][$suitKey];
-    $isCourt = isset($rankMap[$rankToken]);
-
-    if ($isCourt) {
-        $rank = $rankMap[$rankToken];
-        $court = $source['minor_rules']['court'][$rank];
-        $nameCn = $suitCn . $rankToken;
-        $nameEn = $courtEn[$rank] . ' of ' . $suitEn[$suitKey];
-        $keywords = array($court['role'], $court['temp'], $suit['domain']);
-        $intensity = $court['temp'];
-        $mode = $rankToken . $court['temp'];
-        $rankLabel = $rank;
-    } else {
-        $rank = $rankToken;
-        $number = $source['minor_rules']['numbers'][$rankToken];
-        if (!isset($number)) {
-            fwrite(STDERR, "Unknown number rule: {$rankToken}\n");
-            exit(1);
+    $suit = $requireString($card['suit'] ?? '', $name . '.suit');
+    if (!in_array($suit, $allowedSuits, true)) {
+        $fail("Unknown suit on {$name}: {$suit}");
+    }
+    $rank = $requireString($card['rank'] ?? '', $name . '.rank');
+    $keywords = $card['keywords'] ?? array();
+    if (!is_array($keywords) || count($keywords) === 0) {
+        $fail("Minor card {$name} has no keywords");
+    }
+    $upright = $card['upright'] ?? '';
+    if (is_array($upright)) {
+        foreach (array('general', 'work', 'love', 'self') as $topicKey) {
+            $requireString($upright[$topicKey] ?? '', $name . '.upright.' . $topicKey);
         }
-        $nameCn = $suitCn . ($rankToken === 'A' ? 'A' : $rankToken);
-        $nameEn = $numberEn[$rankToken] . ' of ' . $suitEn[$suitKey];
-        $keywordParts = preg_split('/\s*[·、，]\s*/u', (string) $number['upright']) ?: array();
-        $keywordParts = array_values(array_filter(array_map('trim', $keywordParts), 'strlen'));
-        $keywords = array_merge(array($suit['domain']), $keywordParts);
-        $intensity = $number['intensity'];
-        $mode = $intensityMode[$intensity] ?? '日常仪式';
-        $rankLabel = $rank;
+        $upright = trim((string) $upright['general']);
+    } else {
+        $upright = $requireString($upright, $name . '.upright');
     }
-
     $minors[] = array(
-        'id' => 'minor-' . $suitKey . '-' . strtolower($rank),
+        'id' => 'minor-' . $suit . '-' . strtolower($rank),
         'is_major' => false,
-        'suit' => $suitKey,
-        'suit_cn' => $suit['name_cn'],
-        'element' => $suit['element'],
-        'domain' => $suit['domain'],
-        'rank' => $rankLabel,
-        'name_cn' => $nameCn,
-        'name_en' => $nameEn,
-        'keywords' => $keywords,
+        'suit' => $suit,
+        'rank' => $rank,
+        'n' => (int) $card['n'],
+        'name' => $name,
+        'element' => $requireString($card['element'] ?? '', $name . '.element'),
+        'archetype' => $requireString($card['archetype'] ?? '', $name . '.archetype'),
+        'keywords' => array_values(array_map('strval', $keywords)),
         'upright' => $upright,
-        'reversed' => $reversed,
-        'anchor' => '',
-        'tone' => array(
-            'family' => $suit['scent_family'],
-            'primary' => $suit['skus'][0] ?? null,
-            'backup' => $suit['skus'][1] ?? null,
-        ),
-        'intensity' => $intensity,
-        'intensity_mode' => $mode,
-        'court_note' => $note,
+        'reversed' => $requireString($card['reversed'] ?? '', $name . '.reversed'),
+        'anchor' => $requireString($card['anchor'] ?? '', $name . '.anchor'),
+        'tone' => $normalizeTone($card['tone'] ?? null, $name),
+        'domain' => $requireString($card['domain'] ?? '', $name . '.domain'),
+        'intensity' => $requireString($card['intensity'] ?? '', $name . '.intensity'),
+        'intensity_mode' => $requireString($card['intensity_mode'] ?? '', $name . '.intensity_mode'),
+        'court_note' => isset($card['court_note']) ? trim((string) $card['court_note']) : '',
     );
 }
 
 $cards = array_merge($majors, $minors);
-
-if (count($majors) !== 22 || count($minors) !== 56 || count($cards) !== 78) {
-    fwrite(STDERR, 'Card count mismatch: majors=' . count($majors) . ' minors=' . count($minors) . "\n");
-    exit(1);
+if (count($cards) !== 78) {
+    $fail('Card count mismatch: ' . count($cards));
 }
 
 $ids = array();
+$names = array();
 foreach ($cards as $card) {
-    if (!empty($ids[$card['id']])) {
-        fwrite(STDERR, "Duplicate card id: {$card['id']}\n");
-        exit(1);
+    if (isset($ids[$card['id']])) {
+        $fail('Duplicate card id: ' . $card['id']);
+    }
+    if (isset($names[$card['name']])) {
+        $fail('Duplicate card name: ' . $card['name']);
     }
     $ids[$card['id']] = true;
-    if (trim((string) $card['name_cn']) === '' || trim((string) $card['reversed']) === '') {
-        fwrite(STDERR, "Empty required field on card: {$card['id']}\n");
-        exit(1);
+    $names[$card['name']] = true;
+}
+
+$topics = $source['topics'] ?? array();
+if (!is_array($topics) || count($topics) < 4) {
+    $fail('Expected at least 4 topics');
+}
+foreach ($topics as $topic) {
+    $requireString($topic['id'] ?? '', 'topic.id');
+    $requireString($topic['label'] ?? '', 'topic.label');
+}
+
+$positions = $source['positions'] ?? array();
+if (!is_array($positions) || count($positions) !== 4) {
+    $fail('Expected exactly 4 positions, found ' . (is_array($positions) ? count($positions) : 0));
+}
+foreach ($positions as $position) {
+    $requireString($position['key'] ?? '', 'position.key');
+    $requireString($position['label'] ?? '', 'position.label');
+    $requireString($position['prompt'] ?? '', 'position.prompt');
+}
+
+$closing = $source['closing'] ?? array();
+$requireString($closing['sovereignty_line'] ?? '', 'closing.sovereignty_line');
+$safety = $source['safety'] ?? array();
+$requireString($safety['crisis_card'] ?? '', 'safety.crisis_card');
+
+$minorRules = $source['minor_rules'] ?? array();
+foreach (array('suits', 'numbers', 'court', 'reversed_rule') as $ruleKey) {
+    if (empty($minorRules[$ruleKey])) {
+        $fail('minor_rules missing ' . $ruleKey);
     }
-    if (is_array($card['upright'])) {
-        foreach (array('general', 'work', 'love', 'self') as $topicKey) {
-            if (empty($card['upright'][$topicKey]) || trim((string) $card['upright'][$topicKey]) === '') {
-                fwrite(STDERR, "Empty upright/{$topicKey} on card: {$card['id']}\n");
-                exit(1);
-            }
+}
+foreach (array('page', 'knight', 'queen', 'king') as $courtRank) {
+    foreach (array('name', 'role', 'temp', 'reversed') as $courtField) {
+        if (!isset($minorRules['court'][$courtRank][$courtField]) || trim((string) $minorRules['court'][$courtRank][$courtField]) === '') {
+            $fail('minor_rules.court.' . $courtRank . '.' . $courtField . ' is empty');
         }
-    } elseif (trim((string) $card['upright']) === '') {
-        fwrite(STDERR, "Empty upright on card: {$card['id']}\n");
-        exit(1);
+    }
+}
+foreach (array('A', '2', '3', '4', '5', '6', '7', '8', '9', '10') as $numberKey) {
+    foreach (array('upright', 'reversed', 'intensity') as $numberField) {
+        if (!isset($minorRules['numbers'][$numberKey][$numberField]) || trim((string) $minorRules['numbers'][$numberKey][$numberField]) === '') {
+            $fail('minor_rules.numbers.' . $numberKey . '.' . $numberField . ' is empty');
+        }
     }
 }
 
+$scanCjk = static function ($value, string $path) use (&$scanCjk, $hasCjk, $fail): void {
+    if (is_array($value)) {
+        foreach ($value as $key => $item) {
+            $scanCjk($item, $path . '.' . $key);
+        }
+        return;
+    }
+    if (is_string($value) && $hasCjk($value)) {
+        $fail('CJK in renderable content at ' . $path . ': ' . $value);
+    }
+};
+$scanCjk($source, 'source');
+
+$version = (string) ($source['meta']['version'] ?? 'unknown');
+$command = 'php tools/build-echo-content.php --json=' . ltrim(str_replace($root . '/', '', $jsonPath), '/');
+
 $data = array(
-    'meta' => array_merge($source['meta'], array(
+    'meta' => array_merge($source['meta'] ?? array(), array(
         'compiled_at' => gmdate('c'),
         'compiled_from' => array(
-            'json' => basename($jsonPath),
-            'minor_md' => basename($minorPath),
+            'json' => ltrim(str_replace($root . '/', '', $jsonPath), '/'),
         ),
+        'command' => $command,
         'card_count' => count($cards),
         'major_count' => count($majors),
         'minor_count' => count($minors),
     )),
-    'topics' => $source['topics'],
-    'free_input' => $source['free_input'],
-    'positions' => $source['positions'],
-    'max_rounds' => (int) $source['max_rounds'],
-    'min_rounds' => (int) $source['min_rounds'],
+    'topics' => $topics,
+    'free_input' => $source['free_input'] ?? array('enabled' => true),
+    'positions' => $positions,
+    'max_rounds' => (int) ($source['max_rounds'] ?? 4),
+    'min_rounds' => (int) ($source['min_rounds'] ?? 1),
+    'ui' => $source['ui'] ?? array(),
     'cards' => $cards,
-    'closing' => $source['closing'],
-    'safety' => $source['safety'],
-    'minor_rules' => $source['minor_rules'],
+    'closing' => $closing,
+    'safety' => $safety,
+    'minor_rules' => $minorRules,
 );
 
-$php = "<?php\n"
+$header = "<?php\n"
     . "/**\n"
-    . " * Echo tarot content v" . $source['meta']['version'] . " — generated by tools/build-echo-content.php.\n"
-    . " * Source: " . basename($jsonPath) . " + " . basename($minorPath) . ".\n"
-    . " * Do not hand-edit; regenerate from the approved content sources.\n"
-    . " */\n\n"
-    . "return " . var_export($data, true) . ";\n";
+    . " * Echo tarot content v{$version} — generated by tools/build-echo-content.php.\n"
+    . " * Source: " . ltrim(str_replace($root . '/', '', $jsonPath), '/') . "\n"
+    . " * Version: {$version}\n"
+    . " * Command: {$command}\n"
+    . " * User-facing strings are English. Do not hand-edit; regenerate from the JSON source.\n"
+    . " * `name` is the only renderable card name. Any comparison-only Chinese-name field is internal and NEVER RENDERED.\n"
+    . " */\n\n";
 
-if (file_put_contents($outPath, $php) === false) {
+$body = preg_replace('/[ \t]+$/m', '', var_export($data, true));
+if (file_put_contents($outPath, $header . 'return ' . $body . ";\n") === false) {
     fwrite(STDERR, "Could not write {$outPath}\n");
     exit(1);
 }
 
 fwrite(STDOUT, "Wrote {$outPath}\n");
-fwrite(STDOUT, "cards=" . count($cards) . " majors=" . count($majors) . " minors=" . count($minors) . "\n");
+fwrite(STDOUT, 'cards=' . count($cards) . ' majors=' . count($majors) . ' minors=' . count($minors) . "\n");
