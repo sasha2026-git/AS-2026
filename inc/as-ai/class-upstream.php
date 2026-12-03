@@ -274,7 +274,9 @@ final class AllScented_AI_Upstream {
             $system = 'You are an AllScented fragrance advisor. Ask one concrete question at a time and stay in role.';
         }
 
-        $knowledge = self::read_text(ALLSCENTED_AI_DIR . '/knowledge/' . $persona . '.md');
+        // Knowledge files may carry YAML frontmatter for internal provenance.
+        // Strip it before injection so source metadata never reaches the model.
+        $knowledge = self::strip_frontmatter(self::read_text(ALLSCENTED_AI_DIR . '/knowledge/' . $persona . '.md'));
         if ($knowledge !== '') {
             $system .= "\n\nKNOWLEDGE_CARD:\n" . $knowledge;
         }
@@ -342,6 +344,13 @@ final class AllScented_AI_Upstream {
         }
         $text = (string) file_get_contents($path);
         return trim($text);
+    }
+
+    private static function strip_frontmatter(string $text): string {
+        if (preg_match('/\A---\r?\n.*?\r?\n---\r?\n/s', $text, $match)) {
+            return trim(substr($text, strlen($match[0])));
+        }
+        return $text;
     }
 
     public static function product_whitelist(): array {

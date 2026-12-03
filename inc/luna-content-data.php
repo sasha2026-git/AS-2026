@@ -15,7 +15,7 @@ return array (
     'language' => 'en-US',
     'source' => 'luna-content-upgrade-v1.md (approved by Sasha, 2026-12-03)',
     'rule' => 'allscented.com is an English site. No user-facing string may contain CJK characters. This file is the build source for inc/luna-content-data.php.',
-    'compiled_at' => '2026-12-03T12:38:03+00:00',
+    'compiled_at' => '2026-12-03T16:51:15+00:00',
     'compiled_from' =>
     array (
       'json' => 'content/luna-content-en.json',
@@ -33,37 +33,37 @@ return array (
       array (
         'label' => 'Racing (overstimulated)',
         'catch' => 'Racing feels like a mind you can\'t switch off. It isn\'t that you won\'t stop — your nervous system still has its foot on the gas.',
-        'knowledge' => 'Scent is one of the few channels that reaches the limbic system without going through thought first, which is why smelling the right thing can land faster than talking yourself down. (What the Nose Knows)',
+        'knowledge' => 'Scent can land before you\'ve found words for it. When your mind is racing, one clear note — something green, something citrus — reaches the body faster than a sentence telling yourself to calm down.',
       ),
       'dragging' =>
       array (
         'label' => 'Dragging (depleted)',
         'catch' => 'Dragging is the kind of tired that comes from an empty tank — the kind a full night\'s sleep doesn\'t refill.',
-        'knowledge' => 'Different kinds of tired respond to different scent routes: nervous fatigue tends to want something bright and woody; emotional depletion tends to want something soothing and floral. (Clinical Aromatherapy)',
+        'knowledge' => 'Not all tiredness wants the same smell. Wired, nervous tired usually lifts with something bright and woody; the flat, emptied kind asks for something soft and floral. Pick the route that matches the tired you actually are.',
       ),
       'numb' =>
       array (
         'label' => 'Numb (shut down)',
         'catch' => 'Numb is like turning yourself to mute — you can\'t feel much, and you don\'t especially want to be felt.',
-        'knowledge' => 'Gentle waking works better than sharp stimulation when the system is shut down: citrus peel molecules seem made to knock lightly, not bang. (The Fragrant Mind)',
+        'knowledge' => 'When everything has gone quiet, sharp stimulation can feel like an assault. Citrus peel, a little and held close, knocks lightly instead of banging. One small bright note is enough to signal the day is still there.',
       ),
       'restless' =>
       array (
         'label' => 'Restless (can\'t settle)',
         'catch' => 'Restless is a body that wants to move and a mind that keeps drifting — sitting doesn\'t work, standing doesn\'t either.',
-        'knowledge' => 'Calming is not the same as sedating: lavender with bergamot lowers arousal while keeping you awake, which is what restorative rest is made of. (Clinical Aromatherapy)',
+        'knowledge' => 'Calm is not the same as sedated. Lavender with bergamot can lower the volume while leaving you awake — rest without the fog. Keep it low; the aim is settled, not switched off.',
       ),
       'even' =>
       array (
         'label' => 'Even (balanced)',
         'catch' => 'Even is worth protecting. What you need right now isn\'t change — it\'s maintenance.',
-        'knowledge' => 'Olfactory adaptation means the same scent seems to disappear after a while; using it in intervals is what keeps a steady state smelling steady. (What the Nose Knows)',
+        'knowledge' => 'A scent you stop noticing is still there — your nose just stopped reporting it. Use it in short visits rather than all evening, and the room keeps its edge.',
       ),
       'curious' =>
       array (
         'label' => 'Curious (open)',
         'catch' => 'Curious is the best place to start. Exploring scent with no task attached is a form of rest in itself.',
-        'knowledge' => 'When you smell without a goal, the brain\'s default-mode network is more active — a state that closely resembles meditation or a walk. (What the Nose Knows)',
+        'knowledge' => 'Smelling with no goal is its own kind of rest. Follow a note without naming it, and the mind drifts the way it does on a walk — no task, no conclusion, just attention.',
       ),
     ),
     2 =>
@@ -72,37 +72,37 @@ return array (
       array (
         'label' => 'Morning',
         'catch' => 'Morning is the hardest state to fake. The moment the alarm goes off, the body tells the truth.',
-        'knowledge' => 'The same scent reads differently at different hours: citrus is \'start\' in the morning and \'interruption\' late at night — circadian rhythm rewrites what a smell means. (What the Nose Knows)',
+        'knowledge' => 'The same scent changes job by the hour. Citrus reads as \'start\' at eight in the morning and as \'interruption\' at midnight. Match the smell to the hour, not just to the mood.',
       ),
       'midday' =>
       array (
         'label' => 'Midday',
         'catch' => 'The midday dip is real. The morning\'s charge is gone and the afternoon is still long.',
-        'knowledge' => 'During the post-lunch dip, mint and citrus have experimental support for extending attention time — but use them in intervals to avoid olfactory adaptation. (Clinical Aromatherapy)',
+        'knowledge' => 'The post-lunch dip is real, and mint or citrus can hold attention a little longer — but only in short visits. Smell it for a minute, put it down, come back. Constant exposure is what makes it disappear.',
       ),
       'late afternoon' =>
       array (
         'label' => 'Late afternoon',
         'catch' => 'Late afternoon is the most overlooked edge of the day. The workday hasn\'t let go and the evening is already pressing in.',
-        'knowledge' => 'Late afternoon suits a transition scent: switching from the work smell to the home smell gives the brain a signal to change gear. (The Fragrant Mind)',
+        'knowledge' => 'Late afternoon needs a transition, not another jolt. Switch from the work smell to the home smell — one scent for the desk, another for the evening — and the brain gets a signal to change gear.',
       ),
       'evening' =>
       array (
         'label' => 'Evening',
         'catch' => 'Evening is supposed to be clocking-off time, but your mind is still at the desk.',
-        'knowledge' => 'Smell sensitivity is actually slightly lower at night than in the early morning — you can go a little stronger in the evening, but keep high-arousal notes out. (Clinical Aromatherapy)',
+        'knowledge' => 'Your nose is a little less sharp at night than in the morning, so evening can take slightly more scent — but keep the high, sharp notes out. Warm and low reads as evening; bright reads as a demand.',
       ),
       'night' =>
       array (
         'label' => 'Night',
         'catch' => 'Night is the hardest stretch. The whole world is asleep and your thoughts are still in a meeting.',
-        'knowledge' => 'A bedtime scent ritual works because a repeated smell becomes a conditioned sleep cue — the body learns to relax when it recognises it. (The Body Keeps the Score)',
+        'knowledge' => 'A bedtime smell becomes a cue if you use the same one at the same hour. The body starts to recognise it and loosens before the mind does. Keep it low, and let repetition do the work.',
       ),
       'all day' =>
       array (
         'label' => 'All day',
         'catch' => 'All day means this isn\'t about one time slot — it\'s systemic. That calls for a background scent rather than a moment.',
-        'knowledge' => 'A low, constant reed diffuser suits an all-day situation better than strong intermittent bursts: the scent stays present without intruding. (Clinical Aromatherapy)',
+        'knowledge' => 'An all-day space wants a background scent, not bursts. A low, steady reed diffuser stays present without intruding — the room has a temperature rather than a moment.',
       ),
     ),
     3 =>
@@ -111,43 +111,43 @@ return array (
       array (
         'label' => 'Calm',
         'catch' => 'Calm isn\'t lying flat. It\'s the ability to bring your heart rate down.',
-        'knowledge' => 'Calming aromatics (lavender, chamomile-type molecules) work through the parasympathetic pathway — they don\'t stop you thinking, they let the body loosen first. (Clinical Aromatherapy)',
+        'knowledge' => 'Calming isn\'t the same as putting you out. Lavender and chamomile-type notes let the body loosen first — they don\'t stop the thinking, they lower the volume underneath it.',
       ),
       'focus' =>
       array (
         'label' => 'Focus',
         'catch' => 'Focus is expensive right now. It isn\'t that you can\'t concentrate — too many things are competing for the same attention.',
-        'knowledge' => 'Rosemary and citrus have experimental support for alertness; but a focus scent should be low concentration — too strong becomes the distraction. (Clinical Aromatherapy)',
+        'knowledge' => 'Rosemary and citrus can sharpen attention, but a focus scent has to stay low. Too strong and the scent itself becomes the thing pulling you away. Light concentration, short visits.',
       ),
       'energy' =>
       array (
         'label' => 'Energy',
         'catch' => 'What energy is missing isn\'t caffeine. It\'s the urge to move.',
-        'knowledge' => 'Stimulation through arousal, not force: cool notes (mint, eucalyptus, citrus peel) raise alertness without borrowing against tomorrow — a sugary \'energising\' note tends to end in fatigue. (The Complete Book of Essential Oils and Aromatherapy)',
+        'knowledge' => 'Energy comes from arousal, not force. Cool notes — mint, eucalyptus, citrus peel — lift you without borrowing against tomorrow. A sugary \'energising\' note tends to end in a flatter crash.',
       ),
       'comfort' =>
       array (
         'label' => 'Comfort',
         'catch' => 'Comfort is the feeling of being caught, steadily, by something.',
-        'knowledge' => 'Soothing scents share low information density: vanilla, creamy notes, wood — the brain doesn\'t have to interpret them, so they add no load. (What the Nose Knows)',
+        'knowledge' => 'Comforting scents are usually low in information: vanilla, cream, soft wood. The nose doesn\'t have to work to read them, so they add no load. That\'s why they feel like being caught.',
       ),
       'grounding' =>
       array (
         'label' => 'Grounding',
         'catch' => 'Grounding is the feeling of both feet back on the floor. Right now you\'re a little floaty.',
-        'knowledge' => 'In aromatherapy tradition, earthy notes (vetiver, cedarwood, patchouli) are the way back into the body: heavy, slow, close to the ground. (The Complete Book of Essential Oils and Aromatherapy)',
+        'knowledge' => 'Earthy notes — vetiver, cedarwood, patchouli — are the way back down into the body: heavy, slow, close to the floor. If you feel floaty, choose weight over brightness.',
       ),
       'escape' =>
       array (
         'label' => 'Escape',
         'catch' => 'Escape isn\'t wrong. The brain needs to change rooms occasionally.',
-        'knowledge' => 'Scent is the cheapest trip there is: olfactory memory is bound tightly to place memory (the Proust effect), and one scent can build a temporary exit. (What the Nose Knows)',
+        'knowledge' => 'A smell can open a door straight back to a place: one note and you\'re in another room, another year. That\'s not avoidance — it\'s a short, clean exit the brain knows how to use.',
       ),
       'clarity' =>
       array (
         'label' => 'Clarity',
         'catch' => 'Clarity is wanting to pull a few strands out of the knot in your head.',
-        'knowledge' => 'The logic of a \'clear\' scent: single, clean, not overly complex — the simpler the olfactory information, the less the mind gets stirred. (The Fragrant Mind)',
+        'knowledge' => 'A \'clear\' scent is usually a simple one. Single, clean, not too many notes at once — the less the nose has to sort, the less the mind gets stirred. Complexity is for pleasure, not for focus.',
       ),
     ),
     4 =>
@@ -156,37 +156,37 @@ return array (
       array (
         'label' => 'A candle ritual',
         'catch' => 'A candle is for people who want a ritual. Lighting it is the beginning.',
-        'knowledge' => 'Light it, watch the flame, take a breath: that three-step action engages the parasympathetic system — half the value of a candle is the scent, half is the gesture. (The Body Keeps the Score)',
+        'knowledge' => 'Light it, watch the flame, take a breath. Half the value of a candle is the scent; the other half is the gesture. The three-step action is what tells the body the day is closing.',
       ),
       'a constant diffuser' =>
       array (
         'label' => 'A constant diffuser',
         'catch' => 'A constant diffuser suits people who don\'t want to manage one more thing. Put it down and it stays there.',
-        'knowledge' => 'The low, continuous release of a reed diffuser is well suited to mood regulation: unobtrusive, but always present. (Clinical Aromatherapy)',
+        'knowledge' => 'The low, continuous release of a reed diffuser is made for mood, not drama: unobtrusive, always there. It changes the room without asking you to notice it.',
       ),
       'close to skin' =>
       array (
         'label' => 'Close to skin',
         'catch' => 'Scent worn close to the skin is the most private kind — only you and you can smell it.',
-        'knowledge' => 'Skin-close scent creates a personal scent boundary; it regulates mood on the move, without depending on the room. (The Fragrant Mind)',
+        'knowledge' => 'Scent worn close to the skin is the most private kind — only you, and anyone you let near, can smell it. It carries a mood with you instead of depending on the room.',
       ),
       'in my space' =>
       array (
         'label' => 'In my space',
         'catch' => 'Let scent move into the room and the room gains another layer of character.',
-        'knowledge' => 'A consistent room scent becomes a spatial anchor — the body learns to shift state when it smells it. (What the Nose Knows)',
+        'knowledge' => 'A consistent room scent becomes an anchor: the body learns to shift when it smells it. Use the same note at the same transition and the room starts doing some of the work for you.',
       ),
       'on the go' =>
       array (
         'label' => 'On the go',
         'catch' => 'A scent you carry is for the moments when you don\'t quite belong anywhere.',
-        'knowledge' => 'The key to portable inhalation is a small single dose: one inhale at a time, used in intervals, to avoid olfactory fatigue. (Clinical Aromatherapy)',
+        'knowledge' => 'Portable scent works best in a small single dose: one inhale at a time, then put it away. Intervals keep the nose fresh; a long, constant exposure just teaches it to stop noticing.',
       ),
       'a mix' =>
       array (
         'label' => 'A mix',
         'catch' => 'Mixing is right. Different moments need different scent tools.',
-        'knowledge' => 'Scent by zone: a different profile for the desk, the sofa, and the hour before sleep fits olfactory adaptation better than one scent for everything. (What the Nose Knows)',
+        'knowledge' => 'Different zones can take different scents: one for the desk, one for the sofa, one for the hour before sleep. The change itself helps — the nose resets when the profile changes.',
       ),
     ),
     5 =>
@@ -195,37 +195,37 @@ return array (
       array (
         'label' => 'Sensitive to strong scents',
         'catch' => 'Sensitivity isn\'t fussiness. Your nervous system is simply more honest.',
-        'knowledge' => 'For sensitive systems, use low concentration, high frequency: several light exposures beat one strong one. (Clinical Aromatherapy)',
+        'knowledge' => 'For a sensitive system, go low and often: several light exposures beat one strong one. You want the scent to arrive at the edge of noticing, not at the front of the room.',
       ),
       'prefer sweet' =>
       array (
         'label' => 'Prefer sweet',
         'catch' => 'Liking sweet is not a flaw. Sweetness is one of the brain\'s most basic safety signals.',
-        'knowledge' => 'Vanilla and caramel-type sweetness is tightly bound to comforting memory — but pair sweetness with wood so it doesn\'t turn cloying. (The Fragrant Mind)',
+        'knowledge' => 'Sweetness reads as safety to most noses — vanilla, caramel, baked notes. Pair it with wood or something dry so it doesn\'t turn cloying; sweet with a floor under it lasts longer.',
       ),
       'prefer fresh' =>
       array (
         'label' => 'Prefer fresh',
         'catch' => 'Fresh is the kind that gives the mind some air.',
-        'knowledge' => 'Cool, clean notes (sea salt, citrus, green leaves) have the advantage of low stickiness — they can stay present for hours without pressing. (The Complete Book of Essential Oils and Aromatherapy)',
+        'knowledge' => 'Cool, clean notes — sea salt, citrus, green leaves — have low stickiness: they can stay present for hours without pressing. Fresh is a good choice when the room needs air, not another object.',
       ),
       'prefer woody' =>
       array (
         'label' => 'Prefer woody',
         'catch' => 'Woody is where a lot of people end up without noticing — steady, undemanding, with weight.',
-        'knowledge' => 'Woody molecules are structurally simple and low-information, so the limbic system doesn\'t have to interpret them — which is why they read as steady. (What the Nose Knows)',
+        'knowledge' => 'Woody notes are simple and low-information: the nose reads them as steady without having to work. That\'s why they feel like weight rather than decoration.',
       ),
       'no limits' =>
       array (
         'label' => 'No limits',
         'catch' => 'No limits means choose boldly — but the standard for a good scent is still that it doesn\'t intrude.',
-        'knowledge' => 'The fastest way to judge whether a scent suits you: half an hour later, are you still aware of it without being annoyed by it? (What the Nose Knows)',
+        'knowledge' => 'The fastest test of a scent is half an hour later: are you still aware of it without being annoyed by it? If yes, it fits. If it has become a background irritation, it doesn\'t.',
       ),
       'surprise me' =>
       array (
         'label' => 'Surprise me',
         'catch' => 'Surprise me means I\'ll match the scent to your state, not to a bestseller list.',
-        'knowledge' => 'Personalised scent matching isn\'t about what\'s most popular — it\'s about complementing the current state: something bright for depletion, something soothing for overload. (Clinical Aromatherapy)',
+        'knowledge' => 'Matching a scent is not about what sells best. It\'s about what the current state needs: something bright when you\'re depleted, something soft when you\'re overloaded. The nose follows the day.',
       ),
     ),
   ),
@@ -235,7 +235,7 @@ return array (
     array (
       'name' => 'Leopard Glass Candle',
       'price' => '55',
-      'mechanism' => 'Soy wax burns slowly and the glass holds the heat, so the scent releases steadily rather than hitting you all at once — the curve rises gradually, it doesn\'t punch. (Clinical Aromatherapy, slow-release principle)',
+      'mechanism' => 'Soy wax burns slowly and the glass holds the heat, so the scent rises gradually instead of hitting you all at once. It opens rather than punches — a curve, not a spike.',
       'match' => 'For anyone who chose a candle ritual + Evening/Night + Calm/Comfort/Grounding — flame for the eyes, wood for the nose, a complete clocking-off signal.',
       'ritual' => 'After lighting it, cup your hand about 10 cm above the flame and take three slow breaths. Those three breaths are the nervous system\'s clock-out.',
       'family' => 'Warm woody',
@@ -245,7 +245,7 @@ return array (
     array (
       'name' => 'Dessert Candle',
       'price' => '37',
-      'mechanism' => 'Sweet scent (vanilla, baked notes) binds directly to the memory of being fed — one of the most primitive safety channels in human olfaction. (The Fragrant Mind)',
+      'mechanism' => 'Sweet scent — vanilla, baked notes — goes straight to the memory of being fed, one of the oldest safety channels the nose has. It doesn\'t argue; it softens the room.',
       'match' => 'For anyone who chose Comfort + sweet + time alone or the hour before sleep — it doesn\'t argue, it just makes the room softer.',
       'ritual' => 'Carve out a private dessert hour: when you light it, no work and no phone. Give yourself twenty minutes of doing nothing.',
       'family' => 'Sweet warm',
@@ -255,7 +255,7 @@ return array (
     array (
       'name' => 'Leopard Diffuser Vessel',
       'price' => '45',
-      'mechanism' => 'The reeds release a low, continuous concentration — present but not intrusive, which is exactly right when you need a background scent rather than a highlight. (Clinical Aromatherapy, low-concentration principle)',
+      'mechanism' => 'The reeds give a low, continuous concentration: present but not intrusive. That\'s what you want when the scent should be background, not a highlight.',
       'match' => 'For the combination of a constant diffuser + All day + Grounding — it works like the room\'s steadiness; once the reeds are in, you can put it down.',
       'ritual' => 'Flip the reeds once a week (out, in, turn, replace). The gesture itself is a deep breath for the room.',
       'family' => 'Woody base',
@@ -265,7 +265,7 @@ return array (
     array (
       'name' => 'Steel Diffuser Bottle',
       'price' => '35',
-      'mechanism' => 'A metal vessel and a clean profile: visually and olfactorily \'crisp\'. Low-information scent keeps the mind from being stirred. (The Fragrant Mind)',
+      'mechanism' => 'A metal vessel and a clean profile read as crisp, visually and in the nose. Low-information scent keeps the mind from being stirred.',
       'match' => 'For Focus/Clarity + fresh + a Morning/Midday work window.',
       'ritual' => 'Set it up before work starts and flip the reeds when you finish — let scent draw the line between on and off.',
       'family' => 'Cool clean',
@@ -275,7 +275,7 @@ return array (
     array (
       'name' => 'Cinnamon & Brandy Refill',
       'price' => '59',
-      'mechanism' => 'Warm spice raises the sense of being held without sedating — the standard formula for a fire-element scent, with momentum and warmth together. (The Complete Book of Essential Oils and Aromatherapy)',
+      'mechanism' => 'Warm spice raises the sense of being held without putting you to sleep — warmth and momentum together. It\'s a fire-element scent: the room feels occupied.',
       'match' => 'For Energy/Comfort as a double craving + Evening + candle ritual or a standing diffuser, especially in autumn and winter.',
       'ritual' => 'Fifteen minutes before guests arrive, flip the reeds — let scent say \'come in\' for you.',
       'family' => 'Warm spice',
@@ -285,7 +285,7 @@ return array (
     array (
       'name' => 'Honey & Currant Refill',
       'price' => '59',
-      'mechanism' => 'Fruit and honey in one accord, sweet without sinking — it finds a rare balance between lifting and soothing. (The Fragrant Mind)',
+      'mechanism' => 'Fruit and honey in one accord, sweet without sinking — it finds the rare balance between lifting and soothing.',
       'match' => 'For Dragging/Numb + Morning/Midday + Calm/Energy — the low-battery moments when you don\'t want caffeine to drag you upright.',
       'ritual' => 'A breakfast scent zone: flip the reeds after you get up and give the new day a scent signature.',
       'family' => 'Fruit and honey',
@@ -295,7 +295,7 @@ return array (
     array (
       'name' => 'Nutmeg & Freesia Refill',
       'price' => '59',
-      'mechanism' => 'Sea salt, orange blossom and jasmine in a watery accord — cool at the base, floral underneath, releasing rather than numbing. It\'s the scent version of letting that breath out. (Clinical Aromatherapy, calming pathway)',
+      'mechanism' => 'Sea salt, orange blossom and jasmine in a watery accord — cool at the base, floral underneath, releasing rather than numbing. It\'s the scent version of letting a breath out.',
       'match' => 'For Escape/Clarity/Calm + Night/Evening + a releasing phase (waning energy) — watery clarity paired with woody steadiness.',
       'ritual' => 'Turn it on an hour before bed, with one last deep breath before the lights go out — let \'this is enough for tonight\' become a signal the body remembers.',
       'family' => 'Aquatic floral',
@@ -305,5 +305,5 @@ return array (
   'closing_suffix' => 'If you want it to become part of your daily ritual, it\'s right here on the site. And it\'s completely fine if not — the intake has already done its work.',
   'crisis_copy' => 'What you\'ve just said matters — too much to hand to a candle. If you\'re in danger right now, please contact your local emergency service, or call someone who can be with you immediately. In mainland China you can call the psychological support line 400-161-9995; in North America you can call or text 988. You don\'t have to carry this alone.',
   'summary_rule' => 'Keep the existing summary_template structure, but the closing must add one sentence on why this scent: reference the round 1 + round 3 answers and the product\'s mechanism line.',
-  'why_rule' => 'why_lines becomes three lines: mechanism (with book title), then match (reflecting all five answers), then ritual.',
+  'why_rule' => 'why_lines becomes three lines: mechanism (in her own words, no sources), then match (reflecting all five answers), then ritual.',
 );

@@ -123,17 +123,17 @@ $ai_engine_defaults = array(
             array(
                 'question' => 'Intake one: where is your energy right now?',
                 'options' => array('Racing (overstimulated)', 'Dragging (depleted)', 'Numb (shut down)', 'Restless (can\'t settle)', 'Even (balanced)', 'Curious (open)'),
-                'knowledge' => 'Scent reaches the limbic system before your thinking brain gets a vote — that is why a single note can shift your state in seconds. (What the Nose Knows)',
+                'knowledge' => 'Scent can land before you have found words for it. When your mind is racing, one clear note — something green, something citrus — reaches the body faster than a sentence telling yourself to calm down.',
             ),
             array(
                 'question' => 'When does this state hit you hardest?',
                 'options' => array('Morning', 'Midday', 'Late afternoon', 'Evening', 'Night', 'All day'),
-                'knowledge' => 'Your body runs on a circadian rhythm; the same note can read as wake at 8am and calm at 10pm.',
+                'knowledge' => 'The same note reads as wake at 8am and as company at 10pm. The hour changes what a smell means.',
             ),
             array(
                 'question' => 'What are you craving more of right now?',
                 'options' => array('Calm', 'Focus', 'Energy', 'Comfort', 'Grounding', 'Escape', 'Clarity'),
-                'knowledge' => 'In clinical aromatherapy, calming and uplifting oils work through different pathways — matching the craving matters. (Clinical Aromatherapy)',
+                'knowledge' => 'Calming and lifting notes take different routes: one lowers the volume, the other adds light. Match the route to the craving, not just the label.',
             ),
             array(
                 'question' => 'How do you want this scent to live with you?',
@@ -143,7 +143,7 @@ $ai_engine_defaults = array(
             array(
                 'question' => 'Last check — any sensitivities or preferences?',
                 'options' => array('Sensitive to strong scents', 'Prefer sweet', 'Prefer fresh', 'Prefer woody', 'No limits', 'Surprise me'),
-                'knowledge' => 'Good — I will keep it gentle. Essential oils are potent; we always respect your boundaries. (safety guardrail)',
+                'knowledge' => 'Good — I will keep it gentle. Essential oils are potent; we always respect your boundaries.',
             ),
         ),
         'mappings' => array(

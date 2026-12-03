@@ -87,6 +87,63 @@ function verify_cjk_scan($value, $path, &$hits) {
     }
 }
 
+function verify_denylist_rules() {
+    return array(
+        'CJK title brackets' => '/《|》/u',
+        'The Body Keeps the Score' => '/The Body Keeps the Score|Body Keeps the Score|van der Kolk/i',
+        'What the Nose Knows' => '/What the Nose Knows|Avery Gilbert|\bGilbert\b/i',
+        'Clinical Aromatherapy' => '/Clinical Aromatherapy|\bBuckle\b/',
+        'Mindfulness in Plain English' => '/Mindfulness in Plain English|Gunaratana/i',
+        'Feeling Good' => '/Feeling Good|David Burns/',
+        'Chemistry of Essential Oils' => '/Chemistry of Essential Oils/i',
+        'The Fragrant Mind' => '/The Fragrant Mind|Worwood/i',
+        'Complete Book of Essential Oils' => '/Complete Book of Essential Oils|The Complete Book of Essential Oils and Aromatherapy/i',
+        'Proust attribution' => '/\bProust\b/',
+        'research attribution' => '/studies show|research shows|research says|according to (?:a |the )?(?:study|studies|research)|experimental(?:ly)? support/i',
+    );
+}
+
+function verify_denylist_scan_text($text, $path, &$hits) {
+    foreach (verify_denylist_rules() as $label => $pattern) {
+        if (!preg_match_all($pattern, $text, $matches, PREG_OFFSET_CAPTURE)) {
+            continue;
+        }
+        foreach ($matches[0] as $match) {
+            $offset = (int) $match[1];
+            $start = max(0, $offset - 45);
+            $snippet = function_exists('mb_substr')
+                ? mb_substr($text, $start, 100, 'UTF-8')
+                : substr($text, $start, 100);
+            $hits[] = array(
+                'path' => $path,
+                'rule' => $label,
+                'match' => $match[0],
+                'snippet' => trim(preg_replace('/\s+/', ' ', $snippet)),
+            );
+        }
+    }
+}
+
+function verify_denylist_scan_value($value, $path, &$hits) {
+    if (is_string($value)) {
+        verify_denylist_scan_text($value, $path, $hits);
+        return;
+    }
+    if (!is_array($value)) {
+        return;
+    }
+    foreach ($value as $key => $item) {
+        verify_denylist_scan_value($item, $path . '[' . $key . ']', $hits);
+    }
+}
+
+function verify_strip_frontmatter($text) {
+    if (preg_match('/\A---\r?\n.*?\r?\n---\r?\n/s', $text, $match)) {
+        return substr($text, strlen($match[0]));
+    }
+    return $text;
+}
+
 echo "Echo engine verification\n";
 echo "========================\n";
 
@@ -393,6 +450,63 @@ if ($cjk_hits) {
 verify_assert(count($cjk_hits) === 0,
     'CJK scan: 0 hits across all Echo + Luná renderable fields',
     count($cjk_hits) . ' hit(s)');
+
+/* ---- Citation denylist (v1.15.2) ---- */
+$denylist_hits = array();
+
+verify_denylist_scan_value($data, 'inc/echo-tarot-data.php', $denylist_hits);
+verify_denylist_scan_value($echo_luna_data, 'inc/luna-content-data.php', $denylist_hits);
+
+foreach (glob($source_root . '/*.json') as $json_path) {
+    $label = 'content/' . basename($json_path);
+    try {
+        $json = json_decode((string) file_get_contents($json_path), true, 512, JSON_THROW_ON_ERROR);
+    } catch (Throwable $e) {
+        $denylist_hits[] = array(
+            'path' => $label,
+            'rule' => 'invalid json',
+            'match' => 'parse error',
+            'snippet' => $e->getMessage(),
+        );
+        continue;
+    }
+    verify_denylist_scan_value($json, $label, $denylist_hits);
+}
+
+$prompt_knowledge_files = array_merge(
+    glob(dirname(__DIR__) . '/inc/as-ai/prompts/*.md') ?: array(),
+    glob(dirname(__DIR__) . '/inc/as-ai/knowledge/*.md') ?: array()
+);
+foreach ($prompt_knowledge_files as $path) {
+    $relative = 'inc/as-ai/' . basename(dirname($path)) . '/' . basename($path);
+    if (strpos($relative, 'knowledge/_provenance/') !== false) {
+        continue;
+    }
+    $text = (string) file_get_contents($path);
+    if (basename(dirname($path)) === 'knowledge') {
+        $text = verify_strip_frontmatter($text);
+    }
+    verify_denylist_scan_text($text, $relative, $denylist_hits);
+}
+
+// Runtime fallbacks mirror the approved content when ACF/WooCommerce data is absent.
+foreach (array('page-ai-synthesis.php', 'functions.php') as $relative) {
+    $path = dirname(__DIR__) . '/' . $relative;
+    if (is_file($path)) {
+        verify_denylist_scan_text((string) file_get_contents($path), $relative, $denylist_hits);
+    }
+}
+
+if ($denylist_hits) {
+    echo "\nDenylist hits\n-------------\n";
+    foreach ($denylist_hits as $hit) {
+        echo $hit['path'] . '  [' . $hit['rule'] . ']  "' . $hit['match'] . '"  ' . $hit['snippet'] . "\n";
+    }
+    echo "\n";
+}
+verify_assert(count($denylist_hits) === 0,
+    'Denylist scan: no book/author/research citations in rendered content or prompts',
+    count($denylist_hits) . ' hit(s)');
 
 echo "========================\n";
 if ($failures) {
