@@ -97,7 +97,7 @@
 - [x] WooCommerce/ACF fallback 不破坏；Sage 与现有路由不变
   - 证据：`verify-echo.php` 在 ACF/WooCommerce 缺失下 PASS；Sage 代码与入口未改；页面仍由现有 `page-ai-synthesis.php` 路由承载。
 - [x] 本地 commit 完成（不 push），交付报告含 hash/文件清单/自测截图说明
-  - 证据：见 `DIGITAL_HUMANS_DELIVERY_v1.md`；仅本地 `site-allscented` 分支 commit。
+  - 证据：功能 commit `9c513dd`（基线 `14d4498`）；详见 `DIGITAL_HUMANS_DELIVERY_v1.md`；仅本地 `site-allscented` 分支 commit，未 push / 未打 tag / 未发 Release。
 
 ## 7. 变更记录
 | 日期 | 变更 | 执行者 |
