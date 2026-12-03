@@ -3,7 +3,7 @@ Theme Name: Allscented
 Theme URI: https://github.com/sasha2026-git/AS-2026
 Author: Sasha
 Description: Allscented fragrance brand — child theme of Hello Elementor. Built from v20 preview (AI consultation flow + smart pagination).
-Version: 1.14.0
+Version: 1.15.0
 Template: hello-elementor
 Text Domain: allscented
 */
@@ -12,6 +12,7 @@ Text Domain: allscented
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* Changelog
+ * v1.15.0 - English-only frontend: Echo & Luná content translated, per-round free-text follow-ups with contextual suggestions, external picks with why/ritual/caveat, unified suggestion-in-composer input for all three personas; fixed time-of-day element weighting
  * v1.14.0 - Digital humans: Echo tarot ritual with server-side random draw, dynamic rounds, 3D reveal, streamed readings; Luná knowledge cards and 7-SKU closing ritual; shared crisis safety layer; content/code separation
  * v1.13.3 - AI advisor: early-stop button + internal/external cards with reasons on every persona, live and guided fallback
  * v1.13.2 - Homepage guide CTAs open the matching advisor via ?persona=
