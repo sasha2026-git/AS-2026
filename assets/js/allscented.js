@@ -1613,6 +1613,108 @@ var EchoRitual = (function () {
         }
     }
 
+    var TAROT_SUITS = {
+        wands: {
+            label: "Wands",
+            icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.5 2.2c.4 3.1-.5 5.4-2.2 7.1-1.4 1.4-2.3 2.7-2.3 4.5 0 1.6 1.1 2.8 2.6 2.8 1.7 0 2.9-1.3 2.9-3.1 0-1.3-.5-2.5-1.3-3.5 2.8 1.2 4.6 3.5 4.6 6.3 0 3.6-2.7 6.1-6.4 6.1-3.9 0-6.7-2.5-6.7-6.2 0-2.5 1.2-4.6 3.3-6.5 2.1-1.9 3.3-3.8 3.5-6.1.1-.8.8-1.4 1.6-1.4.2 0 .3 0 .4 0z"/></svg>'
+        },
+        cups: {
+            label: "Cups",
+            icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4c-.4 0-.7.2-1 .5C8.2 6.2 5.2 9.8 5.2 13c0 3.8 3 6.4 6.8 6.4s6.8-2.6 6.8-6.4c0-3.2-3-6.8-5.8-10.1-.3-.3-.6-.5-1-.5zm0 3.1c1.9 2.4 3.8 4.8 4.5 6.7H7.5c.7-1.9 2.6-4.3 4.5-6.7zM9.4 20.1h5.2v1.5H9.4z"/></svg>'
+        },
+        swords: {
+            label: "Swords",
+            icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7.5h9.2c1.1 0 2-.9 2-2s-.9-2-2-2c-.4 0-.8.1-1.1.3l-3.3.3c.9-1.4 2.5-2.3 4.4-2.3 2.9 0 5.2 2.3 5.2 5.2 0 .5-.1 1-.2 1.5h4.3v1.8h-6.2c-.3 1.1-1.3 1.9-2.5 1.9H3zm0 5h13.4c1.1 0 2 .9 2 2s-.9 2-2 2c-.4 0-.8-.1-1.1-.3l-3.3-.3c.9 1.4 2.5 2.3 4.4 2.3 2.9 0 5.2-2.3 5.2-5.2 0-.5-.1-1-.2-1.5H21v-1.8h-4.3c-.3-1.1-1.3-1.9-2.5-1.9H3z"/></svg>'
+        },
+        pentacles: {
+            label: "Pentacles",
+            icon: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 19.8l5.4-6.7 3.4 3.9 3-3.4 6.2 6.2H3zm3.1-10.6a2.1 2.1 0 1 1 4.2 0 2.1 2.1 0 0 1-4.2 0zm-1.3 5.2l3-3.5 2.2 2.6-2.8 3.4z"/></svg>'
+        }
+    };
+
+    function safeEchoCardImage(value) {
+        if (!value || typeof value !== "string") return "";
+        try {
+            var url = new URL(value, window.location.origin);
+            if (url.protocol !== "http:" && url.protocol !== "https:") return "";
+            if (url.origin !== window.location.origin) return "";
+            if (!/(^|\/)assets\/tarot\/m(?:0[0-9]|1[0-9]|2[01])\.webp$/.test(url.pathname)) return "";
+            return url.href;
+        } catch (err) {
+            return "";
+        }
+    }
+
+    function tarotSuitKey(value) {
+        var key = String(value || "").toLowerCase();
+        return TAROT_SUITS[key] ? key : "";
+    }
+
+    function tarotRankText(value) {
+        var key = String(value || "").toLowerCase();
+        var roman = {
+            ace: "I", "1": "I", "2": "II", "3": "III", "4": "IV", "5": "V",
+            "6": "VI", "7": "VII", "8": "VIII", "9": "IX", "10": "X"
+        };
+        if (roman[key]) return roman[key];
+        if (key === "page" || key === "knight" || key === "queen" || key === "king") {
+            return key.charAt(0).toUpperCase() + key.slice(1);
+        }
+        return key ? key.toUpperCase() : "";
+    }
+
+    function tarotSuitIcon(key) {
+        var node = createEl("span", "echo-card-suit-icon");
+        if (TAROT_SUITS[key]) node.innerHTML = TAROT_SUITS[key].icon;
+        return node;
+    }
+
+    function renderCardFace(target, draw, compact) {
+        if (!target) return;
+        draw = draw || {};
+        target.innerHTML = "";
+        target.classList.remove("echo-card-face-art", "echo-card-face-fallback");
+
+        var imageSrc = safeEchoCardImage(draw.image);
+        if (imageSrc) {
+            target.classList.add("echo-card-face-art");
+            var art = createEl("span", "echo-card-art");
+            if (draw.orientation === "reversed") art.classList.add("is-reversed");
+            var img = document.createElement("img");
+            img.src = imageSrc;
+            img.alt = draw.name || "Tarot card";
+            img.loading = "lazy";
+            img.decoding = "async";
+            img.width = 300;
+            img.height = 514;
+            art.appendChild(img);
+            target.appendChild(art);
+
+            if (!compact) {
+                var labels = createEl("span", "echo-card-front-labels");
+                labels.appendChild(createEl("span", "echo-card-front-star", "✶"));
+                labels.appendChild(createEl("span", "echo-card-front-position", draw.position_label || ""));
+                labels.appendChild(createEl("span", "echo-card-front-name", draw.name || ""));
+                labels.appendChild(createEl("span", "echo-card-front-orientation", draw.orientation_label || ""));
+                target.appendChild(labels);
+            }
+            return;
+        }
+
+        target.classList.add("echo-card-face-fallback");
+        var suitKey = tarotSuitKey(draw.suit);
+        var fallback = createEl("span", "echo-card-front-fallback");
+        if (draw.orientation === "reversed") fallback.classList.add("is-reversed");
+        fallback.setAttribute("data-suit", suitKey || "unknown");
+        fallback.setAttribute("data-rank", String(draw.rank || "").toLowerCase());
+        fallback.setAttribute("data-card-id", draw.id || "");
+        fallback.appendChild(createEl("span", "echo-card-fallback-rank", tarotRankText(draw.rank)));
+        fallback.appendChild(tarotSuitIcon(suitKey));
+        fallback.appendChild(createEl("span", "echo-card-fallback-name", draw.name || ""));
+        fallback.appendChild(createEl("span", "echo-card-fallback-suit", TAROT_SUITS[suitKey] ? TAROT_SUITS[suitKey].label : ""));
+        target.appendChild(fallback);
+    }
+
     function bind() {
         allscentedEnsureComposer();
         if (els.bound) return;
@@ -1986,12 +2088,9 @@ var EchoRitual = (function () {
             var draw = data.draw || {};
             var front = card.querySelector(".echo-card-front");
             if (front) {
-                front.innerHTML = "";
-                front.appendChild(createEl("span", "echo-card-front-star", "✶"));
-                front.appendChild(createEl("span", "echo-card-front-position", draw.position_label || ""));
-                front.appendChild(createEl("span", "echo-card-front-name", draw.name || ""));
-                front.appendChild(createEl("span", "echo-card-front-orientation", draw.orientation_label || ""));
+                renderCardFace(front, draw, false);
             }
+            card.setAttribute("aria-label", (draw.name || "Tarot card") + (draw.orientation_label ? ", " + draw.orientation_label : ""));
             card.classList.add("is-flipped");
             updateProgress();
             var wait = reduceMotion ? 0 : (parseInt(intro("flip_ms", 600), 10) || 600);
@@ -2018,12 +2117,19 @@ var EchoRitual = (function () {
     function showReading(reading, draw) {
         var row = createEl("div", "ai-chat-row ai-chat-row-ai");
         var bubble = createEl("div", "ai-chat-bubble ai-chat-bubble-ai echo-reading");
+        var layout = createEl("div", "echo-reading-layout");
+        var thumb = createEl("div", "echo-reading-thumb");
+        renderCardFace(thumb, draw, true);
+        var main = createEl("div", "echo-reading-main");
         var head = createEl("div", "echo-reading-head");
         head.appendChild(createEl("span", "echo-reading-position", draw.position_label || reading.position_label || ""));
         head.appendChild(createEl("span", "echo-reading-name", (draw.name || "") + (draw.orientation_label ? " · " + draw.orientation_label : "")));
         var body = createEl("div", "echo-reading-text");
-        bubble.appendChild(head);
-        bubble.appendChild(body);
+        main.appendChild(head);
+        main.appendChild(body);
+        layout.appendChild(thumb);
+        layout.appendChild(main);
+        bubble.appendChild(layout);
         row.appendChild(bubble);
         if (els.bubbles) els.bubbles.appendChild(row);
         scrollBottom();

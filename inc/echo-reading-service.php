@@ -930,14 +930,17 @@ function allscented_echo_public_draw($draw) {
 
 function allscented_echo_card_public_en($card, $orientation, $round) {
     $position = allscented_echo_position_en($round);
+    $media = allscented_echo_card_public_media($card);
     return array(
         'id' => isset($card['id']) ? $card['id'] : '',
         'n' => isset($card['n']) ? (int) $card['n'] : 0,
         'name' => allscented_echo_card_name($card),
         'element' => allscented_echo_element_name($card['element'] ?? ''),
         'element_key' => isset($card['element']) ? $card['element'] : '',
-        'is_major' => !empty($card['is_major']),
-        'suit' => $card['suit'] ?? null,
+        'is_major' => $media['is_major'],
+        'suit' => $media['suit'],
+        'rank' => $media['rank'],
+        'image' => $media['image'],
         'keywords' => allscented_echo_card_keywords($card, 8),
         'archetype' => $card['archetype'] ?? '',
         'orientation' => $orientation,

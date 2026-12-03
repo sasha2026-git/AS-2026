@@ -70,6 +70,77 @@ function preview_data_uri($path) {
     return 'data:' . $mime . ';base64,' . base64_encode((string) file_get_contents($path));
 }
 
+/**
+ * Static artwork evidence for offline QA.
+ *
+ * Replicates the browser rules in EchoRitual.renderCardFace() so the generated
+ * preview HTML contains grep-able proof of both the major-arcana <img> and the
+ * minor-arcana design fallback without needing to drive the full JS flow.
+ */
+function preview_echo_card_face(array $draw, bool $compact = false): string {
+    $esc = static function ($value): string {
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    };
+    $name = isset($draw['name']) ? (string) $draw['name'] : 'Tarot card';
+    $orientation = isset($draw['orientation']) ? (string) $draw['orientation'] : 'upright';
+    $reversed = $orientation === 'reversed';
+    $image = isset($draw['image']) ? (string) $draw['image'] : '';
+    $has_art = !empty($draw['is_major'])
+        && preg_match('#^/assets/tarot/m(?:0[0-9]|1[0-9]|2[01])\.webp$#', $image) === 1;
+
+    if ($has_art) {
+        $inner = '<span class="echo-card-art' . ($reversed ? ' is-reversed' : '') . '">'
+            . '<img src="' . $esc($image) . '" alt="' . $esc($name)
+            . '" width="300" height="514" loading="lazy" decoding="async"></span>';
+        if (!$compact) {
+            $inner .= '<span class="echo-card-front-labels">'
+                . '<span class="echo-card-front-star">✶</span>'
+                . '<span class="echo-card-front-position">' . $esc($draw['position_label'] ?? '') . '</span>'
+                . '<span class="echo-card-front-name">' . $esc($name) . '</span>'
+                . '<span class="echo-card-front-orientation">' . $esc($draw['orientation_label'] ?? '') . '</span>'
+                . '</span>';
+        }
+        $face_class = 'echo-card-face-art';
+    } else {
+        $suit_icons = array(
+            'wands' => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.5 2.2c.4 3.1-.5 5.4-2.2 7.1-1.4 1.4-2.3 2.7-2.3 4.5 0 1.6 1.1 2.8 2.6 2.8 1.7 0 2.9-1.3 2.9-3.1 0-1.3-.5-2.5-1.3-3.5 2.8 1.2 4.6 3.5 4.6 6.3 0 3.6-2.7 6.1-6.4 6.1-3.9 0-6.7-2.5-6.7-6.2 0-2.5 1.2-4.6 3.3-6.5 2.1-1.9 3.3-3.8 3.5-6.1.1-.8.8-1.4 1.6-1.4.2 0 .3 0 .4 0z"/></svg>',
+            'cups' => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.4c-.4 0-.7.2-1 .5C8.2 6.2 5.2 9.8 5.2 13c0 3.8 3 6.4 6.8 6.4s6.8-2.6 6.8-6.4c0-3.2-3-6.8-5.8-10.1-.3-.3-.6-.5-1-.5zm0 3.1c1.9 2.4 3.8 4.8 4.5 6.7H7.5c.7-1.9 2.6-4.3 4.5-6.7zM9.4 20.1h5.2v1.5H9.4z"/></svg>',
+            'swords' => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7.5h9.2c1.1 0 2-.9 2-2s-.9-2-2-2c-.4 0-.8.1-1.1.3l-3.3.3c.9-1.4 2.5-2.3 4.4-2.3 2.9 0 5.2 2.3 5.2 5.2 0 .5-.1 1-.2 1.5h4.3v1.8h-6.2c-.3 1.1-1.3 1.9-2.5 1.9H3zm0 5h13.4c1.1 0 2 .9 2 2s-.9 2-2 2c-.4 0-.8-.1-1.1-.3l-3.3-.3c.9 1.4 2.5 2.3 4.4 2.3 2.9 0 5.2-2.3 5.2-5.2 0-.5-.1-1-.2-1.5H21v-1.8h-4.3c-.3-1.1-1.3-1.9-2.5-1.9H3z"/></svg>',
+            'pentacles' => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 19.8l5.4-6.7 3.4 3.9 3-3.4 6.2 6.2H3zm3.1-10.6a2.1 2.1 0 1 1 4.2 0 2.1 2.1 0 0 1-4.2 0zm-1.3 5.2l3-3.5 2.2 2.6-2.8 3.4z"/></svg>',
+        );
+        $suit = isset($draw['suit']) ? (string) $draw['suit'] : '';
+        $suit_key = strtolower($suit);
+        $rank = isset($draw['rank']) ? strtolower((string) $draw['rank']) : '';
+        $roman = array('ace' => 'I', '1' => 'I', '2' => 'II', '3' => 'III', '4' => 'IV',
+            '5' => 'V', '6' => 'VI', '7' => 'VII', '8' => 'VIII', '9' => 'IX', '10' => 'X');
+        if (isset($roman[$rank])) {
+            $rank_text = $roman[$rank];
+        } elseif (in_array($rank, array('page', 'knight', 'queen', 'king'), true)) {
+            $rank_text = ucfirst($rank);
+        } else {
+            $rank_text = strtoupper($rank);
+        }
+        $inner = '<span class="echo-card-front-fallback' . ($reversed ? ' is-reversed' : '')
+            . '" data-suit="' . $esc($suit_key ?: 'unknown')
+            . '" data-rank="' . $esc($rank)
+            . '" data-card-id="' . $esc($draw['id'] ?? '') . '">'
+            . '<span class="echo-card-fallback-rank">' . $esc($rank_text) . '</span>'
+            . '<span class="echo-card-suit-icon">' . ($suit_icons[$suit_key] ?? '') . '</span>'
+            . '<span class="echo-card-fallback-name">' . $esc($name) . '</span>'
+            . '<span class="echo-card-fallback-suit">' . $esc($suit_key ? ucfirst($suit_key) : '') . '</span>'
+            . '</span>';
+        $face_class = 'echo-card-face-fallback';
+    }
+
+    if ($compact) {
+        return '<span class="echo-reading-thumb ' . $face_class . '">' . $inner . '</span>';
+    }
+    return '<div class="echo-card is-flipped" style="width:150px;--echo-tilt:0deg">'
+        . '<span class="echo-card-inner">'
+        . '<span class="echo-card-face echo-card-front ' . $face_class . '">' . $inner . '</span>'
+        . '</span></div>';
+}
+
 $echo_close = allscented_echo_build_closing(array_slice($sequence, 0, $rounds), $topic);
 foreach ($echo_close['cards'] as $index => $card) {
     if (!empty($card['img']) && strpos($card['img'], 'assets/images/products/') === 0) {
@@ -196,6 +267,9 @@ body{background:#fcf9f8;min-height:100vh}
 .preview-note{font-size:11px;color:var(--on-surface-variant)}
 .preview-stage{padding:8px 0 40px}
 .preview-reset{font:inherit;font-size:11px;border:1px solid var(--outline-variant);border-radius:999px;background:transparent;padding:6px 12px;color:var(--on-surface-variant);cursor:pointer}
+.preview-artifact-qa{max-width:960px;margin:0 auto;padding:24px;border-top:1px dashed var(--outline-variant)}
+.preview-artifact-qa .echo-deck{display:flex;flex-wrap:wrap;gap:18px;max-width:none;margin:16px 0}
+.preview-artifact-qa .echo-reading-layout{margin-top:18px;align-items:center}
 @media (max-width:640px){.preview-bar{padding:16px 16px 4px}.preview-note{display:none}}
 </style>
 </head>
@@ -224,6 +298,18 @@ body{background:#fcf9f8;min-height:100vh}
     <div id="ai-summary-card" class="ai-summary-card"></div>
   </section>
 </main>
+<section id="echo-artwork-qa" class="preview-artifact-qa" aria-label="Echo artwork QA evidence" hidden>
+  <h2 class="preview-brand">Echo artwork QA evidence</h2>
+  <p class="preview-note">Static markup generated from the preview draw payloads. Harness-only; it does not alter the live interaction.</p>
+  <div class="echo-deck">
+    <?php echo preview_echo_card_face($echo_draws[2]['draw']); ?>
+    <?php echo preview_echo_card_face($echo_draws[1]['draw']); ?>
+  </div>
+  <div class="echo-reading-layout">
+    <?php echo preview_echo_card_face($echo_draws[4]['draw'], true); ?>
+    <div class="echo-reading-main"><p class="preview-note">Compact reading thumbnails: major artwork (top) and minor fallback (bottom).</p><?php echo preview_echo_card_face($echo_draws[3]['draw'], true); ?></div>
+  </div>
+</section>
 <script id="ai-engine-defaults" type="application/json"><?php echo preview_json($engine_defaults); ?></script>
 <script id="ai-wc-products" type="application/json"><?php echo preview_json($luna_products); ?></script>
 <script id="ai-affiliates" type="application/json">[]</script>

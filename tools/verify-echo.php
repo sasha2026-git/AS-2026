@@ -241,6 +241,92 @@ verify_assert(!array_key_exists('name_cn', $public_card), 'public card payload e
 verify_assert(!empty($public_card['name']) && !preg_match('/[\x{4e00}-\x{9fff}]/u', $public_card['name']),
     'public card name is the English render name');
 
+/* ---- Card artwork payload (v1.15.1) ---- */
+$major_card = null;
+$minor_card = null;
+foreach ($data['cards'] as $candidate) {
+    if ($major_card === null && !empty($candidate['is_major'])) {
+        $major_card = $candidate;
+    }
+    if ($minor_card === null && empty($candidate['is_major'])) {
+        $minor_card = $candidate;
+    }
+    if ($major_card !== null && $minor_card !== null) {
+        break;
+    }
+}
+verify_assert($major_card !== null && $minor_card !== null,
+    'deck exposes both a major and a minor card for artwork checks');
+
+$image_pattern = '#^/assets/tarot/m(?:0[0-9]|1[0-9]|2[01])\.webp$#';
+$major_payload = allscented_echo_card_public_en($major_card, 'upright', 1);
+$major_legacy = allscented_echo_card_public($major_card, 'upright', 1);
+verify_assert(isset($major_payload['image']) && preg_match($image_pattern, $major_payload['image']) === 1,
+    'major public card image points at a local tarot webp',
+    isset($major_payload['image']) ? $major_payload['image'] : 'missing');
+verify_assert($major_payload['image'] === '/assets/tarot/m' . sprintf('%02d', (int) $major_payload['n']) . '.webp',
+    'major image filename matches its arcana number');
+verify_assert(isset($major_legacy['image']) && $major_legacy['image'] === $major_payload['image'],
+    'legacy + en public card constructors agree on major image');
+
+$minor_payload = allscented_echo_card_public_en($minor_card, 'reversed', 1);
+$minor_legacy = allscented_echo_card_public($minor_card, 'reversed', 1);
+verify_assert(isset($minor_payload['image']) && $minor_payload['image'] === '',
+    'minor public card image is an empty string');
+verify_assert(in_array($minor_payload['suit'], array('Wands', 'Cups', 'Swords', 'Pentacles'), true),
+    'minor public card carries an English suit label', (string) $minor_payload['suit']);
+verify_assert(!empty($minor_payload['rank'])
+    && preg_match('/^(Ace|[2-9]|10|Page|Knight|Queen|King)$/', $minor_payload['rank']) === 1,
+    'minor public card carries an English rank label', (string) $minor_payload['rank']);
+verify_assert($minor_legacy['image'] === '' && $minor_legacy['suit'] === $minor_payload['suit']
+    && $minor_legacy['rank'] === $minor_payload['rank'],
+    'legacy + en public card constructors agree on minor media');
+
+$media_hits = array();
+$major_numbers = array();
+$major_image_count = 0;
+foreach ($data['cards'] as $candidate) {
+    $payload_en = allscented_echo_card_public_en($candidate, 'upright', 1);
+    $payload_base = allscented_echo_card_public($candidate, 'upright', 1);
+    verify_cjk_scan($payload_en, 'public_card_en:' . $candidate['id'], $media_hits);
+    verify_cjk_scan($payload_base, 'public_card:' . $candidate['id'], $media_hits);
+    if (!empty($candidate['is_major'])) {
+        $major_image_count++;
+        $major_numbers[] = (int) $candidate['n'];
+        $expected_image = '/assets/tarot/m' . sprintf('%02d', (int) $candidate['n']) . '.webp';
+        if ($payload_en['image'] !== $expected_image || $payload_base['image'] !== $expected_image) {
+            $media_hits[] = array('path' => 'image:' . $candidate['id'], 'match' => 'mismatch',
+                'snippet' => $payload_en['image'] . ' / ' . $payload_base['image']);
+        }
+        if (!is_file(dirname(__DIR__) . $expected_image)) {
+            $media_hits[] = array('path' => 'file:' . $candidate['id'], 'match' => 'missing',
+                'snippet' => $expected_image);
+        }
+    } elseif ($payload_en['image'] !== '' || !$payload_en['suit'] || !$payload_en['rank']
+        || $payload_base['image'] !== '' || !$payload_base['suit'] || !$payload_base['rank']) {
+        $media_hits[] = array('path' => 'minor:' . $candidate['id'], 'match' => 'media',
+            'snippet' => json_encode(array(
+                'image' => $payload_en['image'],
+                'suit' => $payload_en['suit'],
+                'rank' => $payload_en['rank'],
+            )));
+    }
+}
+sort($major_numbers);
+verify_assert($major_image_count === 22 && $major_numbers === range(0, 21),
+    'all 22 major arcana map to artwork exactly once', 'got ' . $major_image_count . ' / ' . implode(',', $major_numbers));
+$m00_info = @getimagesize(dirname(__DIR__) . '/assets/tarot/m00.webp');
+verify_assert($m00_info !== false && (int) $m00_info[0] === 300 && (int) $m00_info[1] === 514,
+    'tarot webp assets are 300x514', $m00_info === false ? 'unreadable' : $m00_info[0] . 'x' . $m00_info[1]);
+verify_assert(count($media_hits) === 0,
+    'CJK/media scan: all 78 public cards are English and media-complete',
+    count($media_hits) . ' hit(s)');
+if ($media_hits) {
+    foreach ($media_hits as $hit) {
+        echo '  media hit: ' . $hit['path'] . ' [' . $hit['match'] . '] ' . $hit['snippet'] . "\n";
+    }
+}
+
 $externals = $closing_four['external_cards'];
 verify_assert(is_array($externals) && count($externals) >= 1,
     'closing includes at least one external pick', 'got ' . count((array) $externals));

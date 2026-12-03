@@ -222,16 +222,72 @@ function allscented_echo_state_delete($token) {
     }
 }
 
+function allscented_echo_card_suit_label($suit) {
+    $map = array(
+        'wands' => 'Wands',
+        'cups' => 'Cups',
+        'swords' => 'Swords',
+        'pentacles' => 'Pentacles',
+    );
+    $key = strtolower(trim((string) $suit));
+    return isset($map[$key]) ? $map[$key] : '';
+}
+
+function allscented_echo_card_rank_label($rank) {
+    $key = strtolower(trim((string) $rank));
+    if ($key === '') {
+        return '';
+    }
+    $map = array(
+        'ace' => 'Ace',
+        'page' => 'Page',
+        'knight' => 'Knight',
+        'queen' => 'Queen',
+        'king' => 'King',
+    );
+    return isset($map[$key]) ? $map[$key] : $key;
+}
+
+function allscented_echo_card_image($card) {
+    if (empty($card['is_major'])) {
+        return '';
+    }
+    $n = isset($card['n']) ? (int) $card['n'] : -1;
+    if ($n < 0 || $n > 21) {
+        return '';
+    }
+    $path = '/assets/tarot/m' . sprintf('%02d', $n) . '.webp';
+    $base = function_exists('get_stylesheet_directory_uri')
+        ? rtrim((string) get_stylesheet_directory_uri(), '/')
+        : '';
+    return $base . $path;
+}
+
+function allscented_echo_card_public_media($card) {
+    $is_major = !empty($card['is_major']);
+    return array(
+        'is_major' => $is_major,
+        'suit' => $is_major ? null : allscented_echo_card_suit_label($card['suit'] ?? ''),
+        'rank' => $is_major ? null : allscented_echo_card_rank_label($card['rank'] ?? ''),
+        'image' => allscented_echo_card_image($card),
+    );
+}
+
 function allscented_echo_card_public($card, $orientation, $round) {
     $position = allscented_echo_position($round);
+    $media = allscented_echo_card_public_media($card);
     return array(
         'id' => $card['id'],
-        'name_cn' => $card['name_cn'],
-        'name_en' => $card['name_en'],
+        'n' => isset($card['n']) ? (int) $card['n'] : 0,
+        'name' => $card['name'] ?? '',
         'element' => $card['element'],
-        'is_major' => !empty($card['is_major']),
-        'suit' => $card['suit'] ?? null,
+        'element_key' => $card['element'] ?? '',
+        'is_major' => $media['is_major'],
+        'suit' => $media['suit'],
+        'rank' => $media['rank'],
+        'image' => $media['image'],
         'keywords' => $card['keywords'] ?? array(),
+        'archetype' => $card['archetype'] ?? '',
         'orientation' => $orientation,
         'orientation_label' => allscented_echo_orientation_label($orientation),
         'position_key' => $position['key'],

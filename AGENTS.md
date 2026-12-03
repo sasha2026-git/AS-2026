@@ -105,3 +105,4 @@
 | 2026-12-03 | 初始化本文件；记录 Echo 抽牌仪式版 + Luná 内容升级任务上下文 | Codex |
 | 2026-12-03 | Echo 改为服务端真随机抽牌仪式（1-4 轮、3D 翻牌、打字机解读、牌间关系、1 主 1 备香气卡）；Luná 接入逐选项接住情绪 + 知识卡 + 收尾三件套；新增通用危机中止与脱敏日志；内容构建/离线预览/51 项自检工具；验收 10/10 通过，仅本地 commit | Codex |
 | 2026-12-03 | 发布前收尾：清除渲染层 CJK（正逆位标签、intro 兜底、prompts/knowledge、预览/页面 JSON 转义）；修复元素权重英文键（Fire/Air/Water/Earth），早晨/下午加成恢复；统一 `allscented_echo_orientation_label()` 单一定义；verify 82 项 PASS，预览 CJK=0；详见 `ECHO_CJK_CLEANUP_v1.md`；仅本地 commit | Codex |
+| 2026-12-03 | v1.15.1：Echo 公共 card 补 `image`/`suit`/`rank`/`is_major`，大阿卡纳接回仓库 22 张 WebP，小阿卡纳用内联 SVG + 罗马等级替代牌面，解读气泡加缩略图；建议选项改网格（桌面 3 列 / ≤900px 2 列 / ≤380px 1 列，去横向滚动）；verify 93 项 PASS，预览 CJK=0；详见 `ECHO_ARTWORK_LAYOUT_v1.md`；仅本地 commit | Codex |
