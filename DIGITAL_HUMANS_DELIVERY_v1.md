@@ -183,3 +183,64 @@ php -S 127.0.0.1:8080
 
 - WordPress 后台若已保存过旧版 ACF 覆盖值，可能不会自动采用新默认值。上线前请在 ACF 字段组中清理/更新已保存值，或删除对应 postmeta 后重新保存，以让升级内容生效。
 - 本地 commit 已完成但 `git status` 需保持干净；截图与预览文件均在 `/tmp`，不纳入仓库。
+
+---
+
+## 12. v1.14.0 整合发布（2026-12-03）
+
+### 12.1 发布背景
+
+- 远端 `origin/main` 已推进到 `247f5dc`（v1.13.3，含 AI Advisor、external catalog、Stitch 产品模板）。
+- 本任务的 v1 功能提交基于旧基线 `14d4498`，无法直接 push；按批准的安全路径，在干净克隆中将功能 cherry-pick 到 `origin/main` 后统一发布。
+- 发布入口固定为 `publish.sh`；未使用手动 push / tag / Release。
+
+### 12.2 分支与提交
+
+| 项 | 值 |
+|---|---|
+| 发布克隆 | `/tmp/allscented-v1.14.0-release` |
+| 基线 | `247f5dc`（`origin/main`，v1.13.3） |
+| 功能 cherry-pick | `c539ce6` — Echo tarot ritual + Luná content upgrade + shared crisis layer |
+| 报告 cherry-pick | `2e2764b` — v1 digital humans delivery report |
+| 发布提交 | `05ca056` — `release: AllScented v1.14.0`（版本号 + Echo/Advisor 路由修正） |
+| 发布分支 | `main`（`HEAD:main` fast-forward） |
+
+### 12.3 冲突解决清单
+
+| 文件 | 冲突/风险 | 解决方式 |
+|---|---|---|
+| `functions.php` | AI Advisor bootstrap/版本常量与 `inc/` 数字人服务引入重叠 | 保留 AI Advisor 全量注册，同时引入 Echo/Luná/crisis 服务；`ALLSCENTED_AI_VERSION` 升为 `1.14.0` |
+| `page-ai-synthesis.php` | AI Advisor 公共配置注入与 Echo 公共配置注入重叠 | 两套配置均保留：Advisor 的 personas/strings 与 Echo 的 rounds/topics 同时输出，路由不变 |
+| `assets/js/allscented.js` | external catalog / 推荐卡 / 直播顾问逻辑与 EchoRitual / Luná 知识卡 / crisis 重叠 | 保留 AI Advisor 的 catalog、`recommendExternal(products)`、`AllScentedAdvisorCards`、签名与卡片逻辑；叠加 `EchoRitual`、Luná 知识卡、危机拦截 |
+| `style.css` | v1.13.x Advisor/卡片样式与牌背/3D 翻牌/收尾/危机卡样式重叠 | 两套样式均保留；`Version` 升为 `1.14.0`，changelog 追加 v1.14.0 条目 |
+| `assets/js/as-advisor.js` | Advisor 接管 `startChat` 后可能吞掉 Echo 仪式入口 | 新增路由：`echo` 交回 `EchoRitual`；切到 `luna`/`sage` 时先 `EchoRitual.leave()` 再走 Advisor；Advisor 引导 fallback 逻辑不变 |
+
+未发现需要产品取舍的未决冲突；AI Advisor 与 Stitch 既有行为保持，数字人功能完整可用。
+
+### 12.4 回归结果
+
+| 检查 | 结果 |
+|---|---|
+| `php -l`（全仓库） | 79/79 PHP 文件通过 |
+| `php tools/verify-echo.php` | 51/51 checks PASS |
+| `php tools/preview-echo.php --rounds=4` | 生成完整离线预览（约 3.0 MB） |
+| `node --check assets/js/allscented.js` | PASS |
+| `node --check assets/js/as-advisor.js` | PASS |
+| `git diff --check` | clean |
+| 关键 helper（9 项） | 全部存在（含 `page-ai-synthesis.php` 中 2 项） |
+| AI Advisor 类/标记 | `AllScented_AI_Config`、`AllScented_AI_Rest`、`AllScented_AI_Upstream`、`AllScented_AI_Tarot`、`window.AllScentedAdvisorCards`、`ai-external-catalog`、`recommendExternal(products)` 均在 |
+| Stitch 产品模板 | `woocommerce/single-product.php` 仍引用 `template-parts/stitch-product-detail` |
+| 受保护文件 vs `origin/main` | `header.php`、`footer.php`、`front-page.php`、`page-the-atelier.php`、`woocommerce/` 均无差异 |
+
+### 12.5 发布记录
+
+| 项 | 值 |
+|---|---|
+| 发布入口 | `publish.sh --site allscented --version v1.14.0` |
+| 分支 | `main` |
+| Tag | `v1.14.0` |
+| Release | https://github.com/sasha2026-git/AS-2026/releases/tag/v1.14.0 |
+| Latest | `v1.14.0`（旧 Release 全部 `--latest=false`） |
+| ZIP | `allscented-v1.14.0.zip`（约 9 MB，含全部 `KEY_FILES`，顶层 `allscented/`） |
+| 安全扫描 | 铁律 ❼ Step 1 + Step 9 均通过（无 IP/key/token/危险文件命中） |
+| 远程校验 | 以 `publish.sh` Step 9 输出与 GitHub API 为准：远程 tag SHA == 本地 HEAD、Release 非 draft、Latest 指向 `v1.14.0` |
