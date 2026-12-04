@@ -268,7 +268,7 @@ final class AllScented_AI_Upstream {
         return (int) round($usd * 1000000);
     }
 
-    public static function build_messages(string $persona, array $history, string $message, int $turn = 0, int $max_rounds = 0, ?array $tarot = null): array {
+    public static function build_messages(string $persona, array $history, string $message, int $turn = 0, int $max_rounds = 0, ?array $tarot = null, bool $post_reco = false): array {
         $system = self::read_text(ALLSCENTED_AI_DIR . '/prompts/' . $persona . '.md');
         if ($system === '') {
             $system = 'You are an AllScented fragrance advisor. Ask one concrete question at a time and stay in role.';
@@ -313,8 +313,13 @@ final class AllScented_AI_Upstream {
             . "Use the exact product id, or the exact ext-xxx id from EXTERNAL_CATALOG. Never put ext-xxx ids in product_ids. "
             . "Each reason must name a scent note, format, or use-case detail that fits the user's own words. "
             . "Never use generic filler such as high quality, premium, luxury, best-in-class, or world-class. Never output URLs or prices.";
-        if ($turn > 0 && (($max_rounds > 0 && $turn >= $max_rounds) || $turn >= self::recommendation_turn_limit())) {
-            $system .= "\n\nFINAL_TURN: This is the user's last turn. Set done=true. Choose 2-3 exact PRODUCT_WHITELIST ids in product_ids and 3-5 EXTERNAL_CATALOG ids in recommendations. Name the picks in reply.";
+        $reco_limit = self::recommendation_turn_limit();
+        $hit_reco_turn = $turn > 0 && $turn >= $reco_limit;
+        $hit_hard_limit = $turn > 0 && $max_rounds > 0 && $turn >= $max_rounds;
+        if (!$post_reco && ($hit_reco_turn || $hit_hard_limit)) {
+            $system .= "\n\nFINAL_TURN: This is the recommendation turn. Set done=true. Choose 2-3 exact PRODUCT_WHITELIST ids in product_ids and 3-5 EXTERNAL_CATALOG ids in recommendations. Name the picks in reply.";
+        } elseif ($post_reco && $hit_hard_limit) {
+            $system .= "\n\nFOLLOWUP_CLOSING: The recommendations were already shown. Answer the user's follow-up briefly, then set done=true with an empty product_ids array. Do not introduce new products.";
         }
         if (self::is_recommendation_request($message)) {
             $system .= "\n\nEARLY_RECOMMENDATION_REQUEST: The user asked to stop and see recommendations now. "
@@ -682,9 +687,10 @@ final class AllScented_AI_Upstream {
         return implode("\n", $lines);
     }
 
-    /** Recommendation-only turns: the advisor must close after this many user turns. */
+    /** Recommendation turn. Ten intake turns by default, overridable via ALLSCENTED_AI_RECO_TURN. */
     public static function recommendation_turn_limit(): int {
-        return 4;
+        $limit = defined('ALLSCENTED_AI_RECO_TURN') ? (int) ALLSCENTED_AI_RECO_TURN : 10;
+        return max(1, $limit);
     }
 
     public static function is_recommendation_request(string $message): bool {
@@ -694,7 +700,8 @@ final class AllScented_AI_Upstream {
         }
         return (bool) preg_match(
             '/(?:that.?s enough|i.?m done|enough questions|no more questions|stop asking|wrap (?:it )?up|'
-            . 'just (?:give me )?(?:the )?recommend|show me (?:the )?recommend|what (?:do|would) you recommend|'
+            . 'just (?:give me )?(?:the )?recommend|show me (?:the )?recommend|show me (?:the )?scents|'
+            . 'show me scents now|just show me (?:the )?scents|what (?:do|would) you recommend|'
             . 'what do you suggest|give me (?:your )?recommend|ready for (?:a |the )?recommend|skip (?:the )?questions|'
             . '直接(?:给|推荐)|推荐什么|有什么推荐|给我推荐|不用问了|别问了|够了|就到这里)/u',
             $text

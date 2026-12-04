@@ -138,7 +138,7 @@ $guide_colors = array(
         </div>
         <div class="char-cards-grid" style="margin-bottom:0">
             <?php foreach ($guides as $i => $g) : $c = $guide_colors[$i]; $cta_url = $g['link'] ?: home_url('/ai-synthesis/?persona=' . $g['persona']); ?>
-            <div class="aura-glass char-card" style="border-radius:16px;padding:20px;display:flex;flex-direction:column;cursor:pointer">
+            <a class="aura-glass char-card" href="<?php echo esc_url($cta_url); ?>" aria-label="<?php echo esc_attr($g['cta'] . ' — ' . $g['name']); ?>" style="border-radius:16px;padding:20px;display:flex;flex-direction:column;cursor:pointer;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent">
                 <div class="char-avatar" style="border-radius:999px;overflow:hidden;margin-bottom:12px;<?php echo $g['avatar'] ? '' : 'background:color-mix(in srgb,' . $c['bg'] . '40%,transparent);display:flex;align-items:center;justify-content:center;'; ?>">
                     <?php if (!empty($g['avatar'])) : ?>
                         <img src="<?php echo esc_url($g['avatar']); ?>" alt="<?php echo esc_attr($g['name']); ?>" style="width:100%;height:100%;object-fit:cover;border-radius:999px">
@@ -153,8 +153,8 @@ $guide_colors = array(
                     <span class="font-label-caps" style="font-size:11px;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,<?php echo $c['bg']; ?>30%,transparent);color:<?php echo $c['chip']; ?>"><?php echo esc_html($g['tag1']); ?></span>
                     <span class="font-label-caps" style="font-size:11px;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,<?php echo $c['bg']; ?>30%,transparent);color:<?php echo $c['chip']; ?>"><?php echo esc_html($g['tag2']); ?></span>
                 </div>
-                <a class="font-label-caps guide-cta" style="font-size:12px;color:<?php echo $c['fg']; ?>;display:inline-flex;align-items:center;gap:4px;margin-top:auto;cursor:pointer" aria-label="<?php echo esc_attr($g['cta']); ?>" href="<?php echo esc_url($cta_url); ?>"><?php echo esc_html($g['cta']); ?> <span class="material-symbols-outlined" style="font-size:12px">arrow_forward</span></a>
-            </div>
+                <span class="font-label-caps guide-cta" style="font-size:12px;color:<?php echo $c['fg']; ?>;display:inline-flex;align-items:center;gap:4px;margin-top:auto;cursor:pointer"><?php echo esc_html($g['cta']); ?> <span class="material-symbols-outlined" style="font-size:12px" aria-hidden="true">arrow_forward</span></span>
+            </a>
             <?php endforeach; ?>
         </div>
     </section>

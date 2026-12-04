@@ -18,7 +18,7 @@
     var originalReset = window.resetChat;
     var SESSION_REUSE_MS = 25 * 60 * 1000;
     var REQUEST_TIMEOUT_MS = 60000;
-    var EARLY_LABEL = 'That\'s enough — show me recommendations';
+    var EARLY_LABEL = 'Just show me scents';
     var els = {};
     var state = {
         persona: null,
@@ -32,7 +32,8 @@
         tarotTimer: 0,
         tarotRenderedId: '',
         tarotDialog: null,
-        round: 0
+        round: 0,
+        postReco: false
     };
 
     function byId(id) {
@@ -417,6 +418,7 @@
         if (!reuseSession) {
             state.round = 0;
         }
+        state.postReco = false;
         state.serial += 1;
         var serial = state.serial;
 
@@ -430,11 +432,12 @@
         }
         setStatus('');
         addAiMessage(persona.greeting || '');
-        renderOptions(persona.options || [], !reuseSession);
+        renderOptions(persona.options || [], !reuseSession, false);
         setComposerEnabled(reuseSession);
+        setComposerHint('You can type freely, or pick one of our suggestions.');
 
         if (reuseSession) {
-            renderOptions(persona.options || [], false, state.round >= 1);
+            renderOptions(persona.options || [], false, true);
             if (personaId === 'echo' && state.session && state.session.tarot) {
                 renderTarot(state.session.tarot);
             } else {
@@ -468,7 +471,7 @@
                 state.sessionPersona = personaId;
                 state.busy = false;
                 setProgress('');
-                renderOptions(data.options || persona.options || [], false);
+                renderOptions(data.options || persona.options || [], false, true);
                 if (personaId === 'echo' && state.session.tarot) {
                     renderTarot(state.session.tarot);
                 } else {
@@ -598,16 +601,27 @@
                     renderProducts(internalProducts, externalProducts);
                 }
                 var done = data.done === true || data.rounds_left === 0;
-                if (done) {
-                    forgetSession();
+                var followupsLeft = typeof data.followups_left === 'number' ? data.followups_left : null;
+                if (state.postReco) {
                     renderOptions([], false, false);
-                } else {
-                    renderOptions(data.options || [], false, state.round >= 1);
-                }
-                if (done) {
-                    disableComposer();
-                } else {
+                    setStatus('');
+                    if (followupsLeft === 0 || data.rounds_left === 0) {
+                        forgetSession();
+                        disableComposer();
+                        setComposerHint('Those two follow-ups are used. Use "Start over" to run another intake.');
+                    } else {
+                        setComposerEnabled(true);
+                        setComposerHint('You can ask about these picks, or start over.');
+                    }
+                } else if (done) {
+                    state.postReco = true;
+                    renderOptions([], false, false);
                     setComposerEnabled(true);
+                    setComposerHint('You can ask about these picks, or start over.');
+                } else {
+                    renderOptions(data.options || [], false, true);
+                    setComposerEnabled(true);
+                    setComposerHint('You can type freely, or pick one of our suggestions.');
                 }
                 state.busy = false;
                 setProgressFromLeft(data.rounds_left);
@@ -1591,6 +1605,13 @@
     function setStatus(text) {
         if (els.status) {
             els.status.textContent = text || '';
+        }
+    }
+
+    function setComposerHint(text) {
+        var hint = byId('ai-chat-composer-hint');
+        if (hint) {
+            hint.textContent = text || '';
         }
     }
 

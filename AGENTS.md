@@ -7,7 +7,7 @@
 - 项目名：Allscented WordPress 子主题（AI 数字人引擎）
 - 站点/域名：Allscented（Hello Elementor 子主题；线上域名以站点配置为准）
 - 仓库地址 + 分支：`git@github.com:sasha2026-git/AS-2026.git` / `site-allscented`
-- 当前版本 / 最近 tag：v1.17.0（站外商品目录 v2 + 上下文/档位/慈善推荐）；最近 tag 仍为 v1.10.23；本任务不打 tag
+- 当前版本 / 最近 tag：v1.17.1（移动端整卡直达 + 随时推荐 + 第 10 轮强制推荐）；最近 tag 仍为 v1.10.23；本任务不打 tag
 - 归属 agent：Ava（代 Sasha 执行内容与验收）
 - 疑难支援：Codex agent（仅标准与疑难，不做日常施工）
 - 站点建立日期：既有站，2026-12-03 进行 AI 数字人引擎改造
@@ -109,3 +109,4 @@
 | 2026-12-04 | v1.15.2：Luná 38 条内容及 `page-ai-synthesis.php`/`functions.php` fallback 清除全部书名/作者括号引用，改为第一人称观察；三个角色 prompt 加入统一「不引用」规则；删除 Luná 的 healing-library 来源署名；knowledge frontmatter 在拼 prompt 前剥离；verify 新增 denylist 门禁，94 项 PASS，预览 CJK=0；详见 `PERSONA_CITATION_REMOVAL_v1.md`；仅本地 commit | Codex |
 | 2026-12-05 | v1.16.0：`/ai-synthesis/` 落地页 SEO + GEO；H1 改为 `AI Scent Consultation — Meet Your Three Scent Guides`；聊天区下方新增三段服务端说明、三顾问语义化对比表与可核实引语；新增 6 问 FAQ、FAQPage 与 WebApplication JSON-LD；`tools/verify-echo.php` 新增 8 项渲染断言，102 项 PASS；可见词数 463→943，渲染 CJK=0；375px 页面无横向溢出，对比表在容器内横向滚动；详见 `SEO_AI_SYNTHESIS_v1.md`；改动在工作区，因 `.git` 只读未创建 commit | Codex |
 | 2026-12-05 | v1.17.0：站外商品目录升级为 26 条调研款（25 条可推荐，low 9 / mid 8 / high 8），读取层过滤 unverified/空 URL；`match_external()` 重写为上下文打分 + 三角色偏置 + 档位覆盖 + 三段理由；Echo 收尾复用同一 matcher；前端卡片新增 price_label / tier / charity；verify 新增 9 项，111 项 PASS；详见 `EXTERNAL_RECO_V2.md`；改动在工作区，因 `.git` 只读未创建 commit | Codex |
+| 2026-12-05 | v1.17.1：首页三张角色卡改为整卡 `<a>` 直达 `?persona=`，内部 CTA 改 `<span>`，44px 触控目标 + 去 tap highlight；进入带参数页面后隐藏角色选择区并滚动到聊天区；三个角色从第一轮起可随时要推荐；服务端 `recommendation_turn_limit()` 默认 10（`ALLSCENTED_AI_RECO_TURN` 可覆盖），第 10 轮强制推荐后保留 2 轮追问；Echo 支持无抽牌 topic-only 收尾；verify 新增 21 项，132 项 PASS；详见 `RECO_FLOW_V2.md`；改动在工作区，因 `.git` 只读未能创建 commit | Codex |

@@ -468,10 +468,34 @@ function allscentedEnsureComposer() {
     return composer;
 }
 
+function allscentedTogglePersonaPicker(visible) {
+    var pickers = document.querySelectorAll('[data-persona-picker]');
+    for (var i = 0; i < pickers.length; i++) {
+        var picker = pickers[i];
+        if (!picker) continue;
+        if (visible) {
+            picker.style.display = '';
+            picker.removeAttribute('data-persona-hidden');
+            picker.removeAttribute('aria-hidden');
+        } else {
+            picker.style.display = 'none';
+            picker.setAttribute('data-persona-hidden', '1');
+            picker.setAttribute('aria-hidden', 'true');
+        }
+    }
+}
+window.allscentedTogglePersonaPicker = allscentedTogglePersonaPicker;
+
+function allscentedSetComposerHint(text) {
+    var hint = document.getElementById('ai-chat-composer-hint');
+    if (hint) hint.textContent = text || '';
+}
+window.allscentedSetComposerHint = allscentedSetComposerHint;
+
 var AIChatEngine = (function () {
     'use strict';
 
-    var EARLY_LABEL = 'That\'s enough — show me recommendations';
+    var EARLY_LABEL = 'Just show me scents';
 
     var state = {
         personaId: null,
@@ -485,7 +509,8 @@ var AIChatEngine = (function () {
         slotValues: {},
         lunaRuntime: {},
         busy: false,
-        crisis: false
+        crisis: false,
+        doneFollowups: 0
     };
 
     var els = {};
@@ -712,6 +737,10 @@ var AIChatEngine = (function () {
         if (els.send) els.send.disabled = !on;
     }
 
+    function setComposerHint(text) {
+        allscentedSetComposerHint(text);
+    }
+
     function onComposerKeyDown(event) {
         if (event.key !== 'Enter' && event.keyCode !== 13) return;
         if (event.shiftKey) return;
@@ -731,7 +760,34 @@ var AIChatEngine = (function () {
         els.input.value = '';
         autoGrowInput();
 
-        if (state.done || !state.config || !state.config.rounds) {
+        if (state.done) {
+            renderUser(text);
+            var used = state.doneFollowups || 0;
+            if (used >= 2) {
+                setComposerEnabled(false);
+                setComposerHint('Those two follow-ups are used. Use "Start over" to run another intake.');
+                addAiMessage('Those two follow-ups are used. Use "Start over" to run another intake.', null, false);
+                return;
+            }
+            used += 1;
+            state.doneFollowups = used;
+            var picks = recommendProducts().slice(0, 2).map(function (product) {
+                return product.name || 'this scent';
+            });
+            var answer = picks.length
+                ? 'The picks come from your own answers. ' + picks.join(' and ') + ' are the closest match in this intake; if you want a different direction, start over and I will re-read the same signals.'
+                : 'The picks come from your own answers in this intake. Start over if you want to change the direction.';
+            addAiMessage(answer, null, false);
+            if (used >= 2) {
+                setComposerEnabled(false);
+                setComposerHint('Those two follow-ups are used. Use "Start over" to run another intake.');
+            } else {
+                setComposerHint('You can ask about these picks, or start over.');
+            }
+            return;
+        }
+
+        if (!state.config || !state.config.rounds) {
             renderUser(text);
             addAiMessage('Your synthesis is ready above. Use "Start over" to run another intake.', null, false);
             return;
@@ -865,7 +921,7 @@ var AIChatEngine = (function () {
             els.options.appendChild(button);
         });
         setComposerEnabled(true);
-        if (state.round >= 1 && !state.busy) {
+        if (!state.busy) {
             var early = document.createElement('button');
             early.type = 'button';
             early.className = 'ai-chat-option as-advisor-early-option';
@@ -986,7 +1042,9 @@ var AIChatEngine = (function () {
         addAiMessage(closing, null, true).then(function () {
             state.busy = false;
             state.done = true;
+            state.doneFollowups = 0;
             setComposerEnabled(true);
+            setComposerHint('You can ask about these picks, or start over.');
             renderSummary();
         });
     }
@@ -1514,10 +1572,12 @@ var AIChatEngine = (function () {
             lunaRuntime: {},
             busy: false,
             crisis: false,
-            done: false
+            done: false,
+            doneFollowups: 0
         };
 
         setComposerEnabled(true);
+        setComposerHint('You can type freely, or pick one of our suggestions.');
         if (!preserveBubbles) els.bubbles.innerHTML = '';
         clearOptions();
         els.summaryCard.innerHTML = '';
@@ -1553,8 +1613,10 @@ var AIChatEngine = (function () {
             lunaRuntime: {},
             busy: false,
             crisis: false,
-            done: false
+            done: false,
+            doneFollowups: 0
         };
+        allscentedTogglePersonaPicker(true);
         if (els.bubbles) els.bubbles.innerHTML = '';
         clearOptions();
         if (els.summaryCard) els.summaryCard.innerHTML = '';
@@ -2000,6 +2062,12 @@ var EchoRitual = (function () {
             });
             els.options.appendChild(button);
         });
+        var showNow = createEl("button", "ai-chat-option as-advisor-early-option echo-early-close", "Show me scents now");
+        showNow.type = "button";
+        showNow.addEventListener("click", function () {
+            closeReading(true);
+        });
+        els.options.appendChild(showNow);
         setComposerPlaceholder(intro("free_placeholder", "Or write your question in one sentence"));
         setComposerEnabled(true);
         scrollBottom();
@@ -2192,6 +2260,12 @@ var EchoRitual = (function () {
             });
             els.options.appendChild(deepen);
         }
+        var showNow = createEl("button", "ai-chat-option as-advisor-early-option echo-early-close", "Show me scents now");
+        showNow.type = "button";
+        showNow.addEventListener("click", function () {
+            closeReading(true);
+        });
+        els.options.appendChild(showNow);
         var close = createEl("button", "ai-chat-option echo-close", intro("close", "Close the reading here"));
         close.type = "button";
         close.addEventListener("click", closeReading);
@@ -2269,13 +2343,16 @@ var EchoRitual = (function () {
         });
     }
 
-    function closeReading() {
-        if (state.busy || state.crisis || state.closed || !state.token) return;
+    function closeReading(early) {
+        if (state.busy || state.crisis || state.closed) return;
+        if (!early && !state.token) return;
         state.busy = true;
         state.stage = "closing";
         clearOptions();
         setComposerEnabled(false);
-        ajax("allscented_echo_close", { token: state.token }).then(function (data) {
+        var payload = { token: state.token || "" };
+        if (!state.token) payload.topic = state.topic || "";
+        ajax("allscented_echo_close", payload).then(function (data) {
             if (data && data.crisis) {
                 showCrisis(data);
                 return;
@@ -2502,6 +2579,7 @@ var EchoRitual = (function () {
         if (els.section) els.section.style.display = "none";
         if (els.summarySection) els.summarySection.style.display = "none";
         if (els.progress) els.progress.textContent = "";
+        allscentedTogglePersonaPicker(true);
         var cards = document.querySelector(".char-cards-grid");
         if (cards && cards.scrollIntoView) {
             cards.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });

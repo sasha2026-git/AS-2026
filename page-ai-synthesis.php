@@ -645,7 +645,7 @@ if (!$ai_web_app_schema_json) {
         </noscript>
     </section>
 
-    <section class="px-margin-desktop container-max" style="padding-bottom:36px">
+    <section id="persona-picker" class="px-margin-desktop container-max" data-persona-picker style="padding-bottom:36px">
         <div class="char-cards-grid">
             <div class="aura-glass char-card<?php echo $g1_avatar ? ' guide-hero-card' : ''; ?>" style="border-radius:16px;overflow:hidden;display:flex;flex-direction:column;<?php echo $g1_avatar ? 'padding:0' : 'padding:20px'; ?>">
                 <?php if ($g1_avatar): ?>
@@ -940,6 +940,47 @@ if (!$ai_web_app_schema_json) {
     var started = false;
     var retries = 0;
 
+    function hidePersonaPicker() {
+        if (typeof window.allscentedTogglePersonaPicker === 'function') {
+            window.allscentedTogglePersonaPicker(false);
+            return;
+        }
+        var picker = document.getElementById('persona-picker');
+        if (picker) {
+            picker.style.display = 'none';
+            picker.setAttribute('data-persona-hidden', '1');
+        }
+    }
+
+    function scrollToChat() {
+        var chat = document.getElementById('ai-chat-section');
+        if (!chat) {
+            return;
+        }
+        try {
+            chat.scrollIntoView({ block: 'start' });
+        } catch (err) {
+            /* Older WebViews: fall through to the offset calculation. */
+        }
+        var top = chat.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 16;
+        try {
+            window.scrollTo({ top: Math.max(0, top), left: 0, behavior: 'auto' });
+        } catch (err2) {
+            window.scrollTo(0, Math.max(0, top));
+        }
+    }
+
+    function revealChat() {
+        hidePersonaPicker();
+        if (window.requestAnimationFrame) {
+            window.requestAnimationFrame(function () {
+                window.requestAnimationFrame(scrollToChat);
+            });
+        } else {
+            window.setTimeout(scrollToChat, 60);
+        }
+    }
+
     function launchPersona() {
         if (started) {
             return;
@@ -947,6 +988,7 @@ if (!$ai_web_app_schema_json) {
         if (typeof window.startChat === 'function') {
             started = true;
             window.startChat(persona);
+            revealChat();
             return;
         }
         if (retries < 3) {

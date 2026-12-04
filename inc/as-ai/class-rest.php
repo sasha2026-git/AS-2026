@@ -290,8 +290,26 @@ final class AllScented_AI_Rest {
         }
         $early_recommendation = AllScented_AI_Upstream::is_recommendation_request($message);
         $turn_number          = (int) $sess->turn_count + 1;
-        $recommendation_turn  = $turn_number >= AllScented_AI_Upstream::recommendation_turn_limit();
-        $must_recommend       = $early_recommendation || $recommendation_turn;
+        list($reco_delivered, $reco_followups) = self::recommendation_state($uuid);
+        $post_reco            = $reco_delivered && $reco_followups < 2;
+        $recommendation_turn  = !$reco_delivered && $turn_number >= AllScented_AI_Upstream::recommendation_turn_limit();
+        $must_recommend       = !$reco_delivered && ($early_recommendation || $recommendation_turn);
+
+        if ($reco_delivered && $reco_followups >= 2) {
+            return self::json(array(
+                'fallback'          => false,
+                'code'              => 'ok',
+                'reply'             => AllScented_AI_Config::neutral_closing(),
+                'options'           => array(),
+                'product_ids'       => array(),
+                'products'          => array(),
+                'external_products' => array(),
+                'done'              => true,
+                'safety_flag'       => 'none',
+                'rounds_left'       => max(0, AllScented_AI_Config::max_rounds() - (int) $sess->turn_count),
+                'followups_left'    => 0,
+            ), 200);
+        }
 
         $history = self::history($uuid);
 
@@ -331,7 +349,8 @@ final class AllScented_AI_Rest {
             $message,
             $turn_number,
             AllScented_AI_Config::max_rounds(),
-            $tarot_card
+            $tarot_card,
+            $post_reco
         );
         $result   = AllScented_AI_Upstream::chat($messages, $uuid, $request_id, (string) $sess->persona);
 
@@ -454,9 +473,11 @@ final class AllScented_AI_Rest {
         }
         $rounds_left = max(0, AllScented_AI_Config::max_rounds() - ((int) $sess->turn_count + 1));
 
-        $is_done = !empty($parsed['done']) || $must_recommend || $rounds_left === 0;
+        $is_done = $post_reco
+            ? ($rounds_left === 0)
+            : (!empty($parsed['done']) || $must_recommend || $rounds_left === 0);
         $external_products = array();
-        if ($is_done) {
+        if ($is_done && !$post_reco) {
             $cards = AllScented_AI_Upstream::recommendations_for_done(
                 (string) $sess->persona,
                 $history,
@@ -467,6 +488,8 @@ final class AllScented_AI_Rest {
             );
             $products          = $cards['products'];
             $external_products = $cards['external_products'];
+        } elseif ($post_reco) {
+            $products = array();
         } else {
             $quote   = AllScented_AI_Upstream::quote_from_conversation($history, $message);
             $user_text = AllScented_AI_Upstream::conversation_text($history, $message);
@@ -483,7 +506,7 @@ final class AllScented_AI_Rest {
             'fallback'          => false,
             'code'              => 'ok',
             'reply'             => (string) $parsed['reply'],
-            'options'           => $is_done ? array() : array_slice((array) $parsed['options'], 0, 4),
+            'options'           => ($is_done || $post_reco) ? array() : array_slice((array) $parsed['options'], 0, 4),
             'product_ids'       => array_values(array_map(function ($product) {
                 return (int) $product['id'];
             }, $products)),
@@ -493,6 +516,11 @@ final class AllScented_AI_Rest {
             'safety_flag'       => (string) $parsed['safety_flag'],
             'rounds_left'       => $rounds_left,
         );
+        if ($must_recommend) {
+            $safe['followups_left'] = 2;
+        } elseif ($post_reco) {
+            $safe['followups_left'] = max(0, 2 - ($reco_followups + 1));
+        }
         if ($token_refresh !== '') {
             $safe['token'] = $token_refresh;
         }
@@ -531,7 +559,7 @@ final class AllScented_AI_Rest {
             'tokens_out'        => (int) ($usage['completion_tokens'] ?? 0),
             'model'             => 'advisor',
             'cost_micros'       => $actual,
-            'flags'             => substr((string) $parsed['safety_flag'], 0, 32),
+            'flags'             => substr(($is_done && !$post_reco ? 'reco:' : '') . (string) $parsed['safety_flag'], 0, 32),
             'created_at'        => $now,
         ));
 
@@ -568,6 +596,31 @@ final class AllScented_AI_Rest {
         }
         $opening = AllScented_AI_Text::substr($first !== '' ? $first : $last, 0, 110);
         return sprintf('%s · %d rounds · "%s"', $persona_name, max(0, $turns), $opening);
+    }
+
+    /**
+     * Whether a recommendation turn already happened, and how many user
+     * follow-up turns came after it. Used to keep the post-reco window open.
+     *
+     * @return array{0: bool, 1: int}
+     */
+    private static function recommendation_state(string $uuid): array {
+        global $wpdb;
+        $table = AllScented_AI_Ledger::table('messages');
+        $reco_id = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT id FROM {$table} WHERE session_uuid = %s AND role = 'assistant' AND flags LIKE %s ORDER BY id ASC LIMIT 1",
+            $uuid,
+            'reco:%'
+        ));
+        if ($reco_id <= 0) {
+            return array(false, 0);
+        }
+        $followups = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM {$table} WHERE session_uuid = %s AND role = 'user' AND id > %d",
+            $uuid,
+            $reco_id
+        ));
+        return array(true, $followups);
     }
 
     private static function history(string $uuid): array {

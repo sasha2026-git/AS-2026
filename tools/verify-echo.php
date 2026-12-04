@@ -23,6 +23,9 @@ require_once __DIR__ . '/../inc/luna-service.php';
 require_once __DIR__ . '/../inc/echo-reading-service.php';
 
 // Minimal WordPress shims for rendering page-ai-synthesis.php in this CLI harness.
+if (!defined('OBJECT')) {
+    define('OBJECT', 'OBJECT');
+}
 if (!class_exists('AllScented_AI_Config')) {
     class AllScented_AI_Config {
         public static function enabled() {
@@ -31,6 +34,10 @@ if (!class_exists('AllScented_AI_Config')) {
 
         public static function max_rounds() {
             return 5;
+        }
+
+        public static function greeting($persona = '', $lang = null) {
+            return '';
         }
     }
 }
@@ -83,6 +90,41 @@ if (!function_exists('__')) {
 if (!function_exists('esc_attr__')) {
     function esc_attr__($text, $domain = null) {
         return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+    }
+}
+if (!function_exists('get_option')) {
+    function get_option($key, $default = false) {
+        return $default;
+    }
+}
+if (!function_exists('get_page_by_path')) {
+    function get_page_by_path($path, $output = OBJECT, $post_type = 'page') {
+        return null;
+    }
+}
+if (!function_exists('home_url')) {
+    function home_url($path = '') {
+        return 'https://example.test' . $path;
+    }
+}
+if (!function_exists('allscented_group_field')) {
+    function allscented_group_field($group, $key, $default = '', $post_id = null) {
+        return $default;
+    }
+}
+if (!function_exists('get_transient')) {
+    function get_transient($key) {
+        return false;
+    }
+}
+if (!function_exists('set_transient')) {
+    function set_transient($key, $value, $expiration = 0) {
+        return true;
+    }
+}
+if (!function_exists('add_action')) {
+    function add_action($hook, $callback, $priority = 10, $accepted_args = 1) {
+        return true;
     }
 }
 
@@ -251,6 +293,26 @@ function verify_render_ai_synthesis_page() {
     return $html;
 }
 
+function verify_render_front_page() {
+    static $html = null;
+    if ($html !== null) {
+        return $html;
+    }
+    ob_start();
+    include dirname(__DIR__) . '/front-page.php';
+    $html = (string) ob_get_clean();
+    return $html;
+}
+
+function verify_php_cli_value($code) {
+    $php = PHP_BINARY !== '' ? PHP_BINARY : 'php';
+    $cmd = escapeshellarg($php) . ' -d display_errors=0 -d error_reporting=0 -r ' . escapeshellarg($code) . ' 2>/dev/null';
+    $out = array();
+    $status = 1;
+    @exec($cmd, $out, $status);
+    return array(trim(implode("\n", $out)), (int) $status);
+}
+
 function verify_extract_json_ld($html) {
     $blocks = array();
     if (!preg_match_all('#<script\b[^>]*type=(["\'])application/ld\+json\1[^>]*>(.*?)</script>#is', (string) $html, $matches)) {
@@ -280,6 +342,108 @@ function verify_faq_visible_pairs($html) {
 }
 
 echo "Echo engine verification\n";
+/* ---- v1.17.1: whole-card persona links + early reco + round-10 reco ---- */
+require_once __DIR__ . '/../inc/echo-ajax.php';
+
+verify_assert(function_exists('allscented_echo_ajax_close'),
+    'Echo close endpoint is registered in inc/echo-ajax.php');
+
+$reco_limit = AllScented_AI_Upstream::recommendation_turn_limit();
+verify_assert($reco_limit === 10,
+    'recommendation_turn_limit() defaults to 10', (string) $reco_limit);
+
+$upstream_path = ALLSCENTED_AI_DIR . '/class-upstream.php';
+$text_path = ALLSCENTED_AI_DIR . '/class-text.php';
+list($override_out, $override_status) = verify_php_cli_value(
+    "define('ABSPATH', " . var_export(ABSPATH, true) . "); define('ALLSCENTED_AI_RECO_TURN', 7); require " . var_export($text_path, true)
+    . "; require " . var_export($upstream_path, true)
+    . "; echo AllScented_AI_Upstream::recommendation_turn_limit();"
+);
+verify_assert($override_status === 0 && $override_out === '7',
+    'ALLSCENTED_AI_RECO_TURN overrides the reco turn',
+    'status ' . $override_status . ' output "' . $override_out . '"');
+
+$sys9 = AllScented_AI_Upstream::build_messages('luna', array(), 'hello', 9, 12);
+$sys10 = AllScented_AI_Upstream::build_messages('luna', array(), 'hello', 10, 12);
+$sys_follow = AllScented_AI_Upstream::build_messages('luna', array(), 'is it for me?', 12, 12, null, true);
+$system9 = isset($sys9[0]['content']) ? (string) $sys9[0]['content'] : '';
+$system10 = isset($sys10[0]['content']) ? (string) $sys10[0]['content'] : '';
+$system_follow = isset($sys_follow[0]['content']) ? (string) $sys_follow[0]['content'] : '';
+verify_assert(strpos($system9, 'FINAL_TURN') === false,
+    'turn 9 does not force a FINAL_TURN prompt');
+verify_assert(strpos($system10, 'FINAL_TURN') !== false
+    && strpos($system10, 'done=true') !== false
+    && strpos($system10, '3-5 EXTERNAL_CATALOG') !== false,
+    'turn 10 forces FINAL_TURN with 2-3 internal and 3-5 external ids');
+verify_assert(strpos($system_follow, 'FOLLOWUP_CLOSING') !== false,
+    'a post-reco turn at max_rounds closes without new products');
+
+$fake_whitelist = array(
+    9101 => array('id' => 9101, 'slug' => 'steel-diffuser-bottle', 'name' => 'Steel Diffuser Bottle', 'category' => array('home'), 'notes' => array('bergamot', 'white musk')),
+    9102 => array('id' => 9102, 'slug' => 'nutmeg-freesia-refill', 'name' => 'Nutmeg Freesia Refill', 'category' => array('home'), 'notes' => array('freesia', 'musk')),
+    9103 => array('id' => 9103, 'slug' => 'vesper-muse', 'name' => 'Vesper Muse', 'category' => array('personal'), 'notes' => array('iris', 'jasmine')),
+);
+$worst = AllScented_AI_Upstream::recommendations_for_done('luna', array(), '', $fake_whitelist);
+verify_assert(!empty($worst['products']) || !empty($worst['external_products']),
+    'the no-LLM worst path still returns non-empty recommendations',
+    'internal ' . count($worst['products']) . ' / external ' . count($worst['external_products']));
+verify_assert(count($worst['products']) >= 2 && count($worst['external_products']) >= 3,
+    'worst path fills 2+ internal and 3+ external picks',
+    'internal ' . count($worst['products']) . ' / external ' . count($worst['external_products']));
+
+$topic_only = allscented_echo_build_closing(array(), 'love');
+verify_assert(count($topic_only['cards']) === 2 && !empty($topic_only['external_cards']),
+    'Echo topic-only closing returns non-empty scent recommendations',
+    'cards ' . count($topic_only['cards']) . ' / external ' . count($topic_only['external_cards']));
+verify_assert(isset($topic_only['drawn_count']) && (int) $topic_only['drawn_count'] === 0,
+    'topic-only closing reports zero draws but still recommends');
+
+$echo_ajax_src = (string) file_get_contents(__DIR__ . '/../inc/echo-ajax.php');
+verify_assert(strpos($echo_ajax_src, 'Topic-only closing') !== false
+    && strpos($echo_ajax_src, "!is_array(\$state)") !== false
+    && strpos($echo_ajax_src, "allscented_echo_build_closing(\$drawn, \$state['topic'])") !== false,
+    'Echo close endpoint accepts a token-less topic-only request');
+
+$front_html = verify_render_front_page();
+$char_open = substr_count($front_html, '<a class="aura-glass char-card"');
+verify_assert($char_open === 3, 'homepage renders three whole-card anchors', (string) $char_open);
+$persona_links = preg_match_all('/<a class="aura-glass char-card"[^>]*href="[^"]*[?]persona=(luna|echo|sage)"/', $front_html);
+verify_assert($persona_links === 3, 'each homepage card href carries the persona param', (string) $persona_links);
+$nested = false;
+if (preg_match_all('/<a class="aura-glass char-card".*?<\/a>/s', $front_html, $card_matches)) {
+    foreach ($card_matches[0] as $card_html) {
+        if (preg_match_all('/<a\b/', $card_html) !== 1) {
+            $nested = true;
+            break;
+        }
+    }
+}
+verify_assert(!$nested, 'homepage cards contain no nested anchors');
+verify_assert(strpos($front_html, 'guide-cta') !== false
+    && !preg_match('/<a[^>]*guide-cta/', $front_html),
+    'the inner guide CTA is a span, not a second anchor');
+$front_cjk = preg_match_all(verify_cjk_regex(), $front_html, $front_cjk_matches);
+verify_assert($front_cjk === 0, 'rendered homepage HTML contains zero CJK characters', $front_cjk . ' hit(s)');
+
+$js_src = (string) file_get_contents(__DIR__ . '/../assets/js/allscented.js');
+$js_adv = (string) file_get_contents(__DIR__ . '/../assets/js/as-advisor.js');
+verify_assert(strpos($js_src, 'Just show me scents') !== false
+    && strpos($js_adv, 'Just show me scents') !== false,
+    'early-reco label is the shared English copy');
+verify_assert(preg_match('/if \(!state\.busy\) \{\s*var early = document\.createElement/', $js_src) === 1
+    && strpos($js_src, 'state.round >= 1 && !state.busy') === false,
+    'EARLY_LABEL renders on round 0 in allscented.js');
+verify_assert(strpos($js_adv, 'renderOptions(data.options || persona.options || [], false, true)') !== false
+    && strpos($js_adv, 'renderOptions(persona.options || [], !reuseSession, false)') !== false,
+    'as-advisor.js requests the early option from the first render');
+verify_assert(substr_count($js_src, 'Show me scents now') >= 2,
+    'Echo offers Show me scents now on the topic screen and every reading turn',
+    substr_count($js_src, 'Show me scents now') . ' occurrence(s)');
+verify_assert(strpos($js_src, "if (!early && !state.token) return;") !== false
+    && strpos($js_src, 'payload.topic = state.topic || ""') !== false,
+    'Echo early close falls back to a topic-only request when no card was drawn');
+
+
 echo "========================\n";
 
 $data = allscented_echo_content();

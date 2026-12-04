@@ -165,20 +165,41 @@ add_action('wp_ajax_nopriv_allscented_echo_draw', 'allscented_echo_ajax_draw');
 
 function allscented_echo_ajax_close() {
     allscented_echo_ajax_nonce();
-    list($token, $state) = allscented_echo_ajax_session();
 
-    $drawn = isset($state['drawn']) && is_array($state['drawn']) ? $state['drawn'] : array();
-    if (!$drawn) {
-        wp_send_json_error(array('code' => 'no_draws', 'message' => 'Draw at least one card before closing.'), 409);
+    $token = allscented_echo_ajax_text('token');
+    $state = $token !== '' ? allscented_echo_state_get($token) : null;
+    if ($token !== '' && !is_array($state)) {
+        wp_send_json_error(array('code' => 'session_expired', 'message' => 'This reading has expired. Please start again.'), 410);
     }
 
+    // Topic-only closing: "Show me scents now" before any card is drawn.
+    // The same builder runs, so the picks stay non-empty with zero draws.
+    $topic_only = !is_array($state);
+    if ($topic_only) {
+        $topic = allscented_echo_topic(allscented_echo_ajax_text('topic'));
+        $state = array(
+            'persona' => 'echo',
+            'seed' => 0,
+            'time_factor' => allscented_echo_time_factor(),
+            'topic' => $topic['id'],
+            'topic_label' => $topic['label'],
+            'drawn' => array(),
+            'excluded' => array(),
+            'closed' => false,
+        );
+    }
+
+    $drawn = isset($state['drawn']) && is_array($state['drawn']) ? $state['drawn'] : array();
     $closing = allscented_echo_build_closing($drawn, $state['topic']);
-    $state['closed'] = true;
-    $state['closed_at'] = time();
-    allscented_echo_state_set($token, $state);
+
+    if (!$topic_only) {
+        $state['closed'] = true;
+        $state['closed_at'] = time();
+        allscented_echo_state_set($token, $state);
+    }
 
     allscented_ai_log_event('echo_close', array(
-        'session_hash' => substr(hash('sha256', $token), 0, 16),
+        'session_hash' => $topic_only ? 'topic-only' : substr(hash('sha256', $token), 0, 16),
         'seed' => (int) $state['seed'],
         'drawn_count' => count($drawn),
     ));
