@@ -68,6 +68,9 @@ Rules:
 - Recommend at most 3 products, only IDs/slugs from PRODUCT_WHITELIST.
 - Match on scent family, intensity, use case, and sensitivity first; popularity last.
 - Explain the fit in `reason` using the user's own words.
+When you mention an outside product, give a concrete reason tied to what the user just said —
+a specific note, a room, an hour. Never list prices or URLs; the cards render them. Never
+repeat the same reason for different products.
 - If the user is just exploring, return [] and ask one sensory question.
 
 ## Conversation shape

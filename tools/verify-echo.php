@@ -9,6 +9,15 @@
  * hard CJK gate over every string in the generated Echo + Luná content.
  */
 
+if (!defined('ABSPATH')) {
+    define('ABSPATH', dirname(__DIR__) . '/');
+}
+if (!defined('ALLSCENTED_AI_DIR')) {
+    define('ALLSCENTED_AI_DIR', dirname(__DIR__) . '/inc/as-ai');
+}
+require_once ALLSCENTED_AI_DIR . '/class-text.php';
+require_once ALLSCENTED_AI_DIR . '/class-upstream.php';
+
 require_once __DIR__ . '/../inc/ai-safety.php';
 require_once __DIR__ . '/../inc/luna-service.php';
 require_once __DIR__ . '/../inc/echo-reading-service.php';
@@ -527,6 +536,159 @@ if (!empty($externals)) {
     verify_assert(isset($ext['sponsored']) && is_bool($ext['sponsored']),
         'external pick carries an explicit sponsored boolean');
 }
+
+/* ---- External catalog v2: tier coverage, persona divergence, context fit ---- */
+$ext_catalog = AllScented_AI_Upstream::external_catalog();
+$ext_tier_counts = array('low' => 0, 'mid' => 0, 'high' => 0);
+foreach ($ext_catalog as $ext_item) {
+    $ext_tier = (string) ($ext_item['tier'] ?? '');
+    if (isset($ext_tier_counts[$ext_tier])) {
+        $ext_tier_counts[$ext_tier]++;
+    }
+}
+verify_assert(count($ext_catalog) >= 20
+    && $ext_tier_counts['low'] >= 6 && $ext_tier_counts['mid'] >= 6 && $ext_tier_counts['high'] >= 6,
+    'external catalog loads at least 20 eligible picks with 6+ per tier',
+    count($ext_catalog) . ' items; low ' . $ext_tier_counts['low']
+    . ', mid ' . $ext_tier_counts['mid'] . ', high ' . $ext_tier_counts['high']);
+
+$ext_seed_echo = array(
+    'signals' => array('hotel lobby'),
+    'keywords' => array('hotel lobby'),
+    'card_names' => array('The Star'),
+    'elements' => array('water'),
+);
+$ext_sets = array(
+    'luna' => AllScented_AI_Upstream::match_external('luna', array(), 'hotel lobby', array(), '', 3, 4),
+    'sage' => AllScented_AI_Upstream::match_external('sage', array(), 'hotel lobby', array(), '', 3, 4),
+    'echo' => AllScented_AI_Upstream::match_external('echo', array(), 'hotel lobby', array(), '', 3, 4, $ext_seed_echo),
+);
+$ext_ids = array();
+foreach ($ext_sets as $persona => $rows) {
+    $ext_ids[$persona] = array_map(static function ($row) {
+        return (string) $row['id'];
+    }, $rows);
+}
+$ext_pairs_differ = count(array_diff($ext_ids['luna'], $ext_ids['sage'])) >= 1
+    && count(array_diff($ext_ids['luna'], $ext_ids['echo'])) >= 1
+    && count(array_diff($ext_ids['sage'], $ext_ids['echo'])) >= 1;
+verify_assert($ext_pairs_differ,
+    'same context produces different pick sets for luna, sage and echo',
+    json_encode($ext_ids));
+
+$ext_tier_ok = true;
+$ext_tier_detail = array();
+foreach ($ext_sets as $persona => $rows) {
+    $tiers = array();
+    foreach ($rows as $row) {
+        $tiers[(string) $row['tier']] = true;
+    }
+    $ext_tier_detail[$persona] = array_keys($tiers);
+    if (count($tiers) < 2) {
+        $ext_tier_ok = false;
+    }
+}
+verify_assert($ext_tier_ok,
+    'every recommendation set spans at least two price tiers',
+    json_encode($ext_tier_detail));
+
+$ext_sleep_sets = array(
+    'luna' => AllScented_AI_Upstream::match_external('luna', array(), "can't switch off at night", array(), '', 3, 4),
+    'sage' => AllScented_AI_Upstream::match_external('sage', array(), "can't switch off at night", array(), '', 3, 4),
+    'echo' => AllScented_AI_Upstream::match_external('echo', array(), "can't switch off at night", array(), '', 3, 4, array(
+        'signals' => array("can't switch off at night"),
+        'keywords' => array('night'),
+        'card_names' => array('The Star'),
+        'elements' => array('water'),
+    )),
+);
+$ext_sleep_citrus = array();
+foreach ($ext_sleep_sets as $persona => $rows) {
+    foreach ($rows as $row) {
+        if (strtolower((string) $row['scent_family']) === 'citrus') {
+            $ext_sleep_citrus[] = $persona . ':' . $row['id'];
+        }
+    }
+}
+verify_assert(count($ext_sleep_citrus) === 0,
+    'sleep context recommends no citrus-family product',
+    implode(', ', $ext_sleep_citrus));
+
+$ext_space_large = array();
+foreach ($ext_sets as $persona => $rows) {
+    $large = 0;
+    foreach ($rows as $row) {
+        if (AllScented_AI_Upstream::external_is_large_format($row)) {
+            $large++;
+        }
+    }
+    if ($large < 1) {
+        $ext_space_large[] = $persona;
+    }
+}
+verify_assert(count($ext_space_large) === 0,
+    'space context recommends at least one large-format product',
+    implode(', ', $ext_space_large));
+
+$ext_luna_charity = 0;
+foreach ($ext_sets['luna'] as $row) {
+    if (!empty($row['charity']) && !empty($row['charity']['program'])) {
+        $ext_luna_charity++;
+    }
+}
+verify_assert($ext_luna_charity >= 1,
+    'luna recommends at least one charity-linked product when available',
+    'charity picks: ' . $ext_luna_charity);
+
+$ext_why_ok = true;
+$ext_why_detail = array();
+$ext_note_index = array();
+foreach ($ext_catalog as $ext_item) {
+    $ext_note_index[(string) $ext_item['id']] = array_map('strtolower', (array) $ext_item['notes']);
+}
+foreach ($ext_sets as $persona => $rows) {
+    foreach ($rows as $row) {
+        $id = (string) $row['id'];
+        $has_three = !empty($row['why_notes']) && !empty($row['why_ritual']) && !empty($row['why_caveat']);
+        $note_hit = false;
+        foreach ((array) ($ext_note_index[$id] ?? array()) as $needle) {
+            if ($needle !== '' && strpos(strtolower((string) $row['why_notes']), $needle) !== false) {
+                $note_hit = true;
+                break;
+            }
+        }
+        if (!$has_three || !$note_hit) {
+            $ext_why_ok = false;
+            $ext_why_detail[] = $persona . ':' . $id
+                . ($has_three ? '' : ' missing-field')
+                . ($note_hit ? '' : ' no-note');
+        }
+    }
+}
+verify_assert($ext_why_ok,
+    'every pick has why_notes/why_ritual/why_caveat and names a catalog note',
+    implode(', ', $ext_why_detail));
+
+$ext_url_ok = true;
+$ext_url_detail = array();
+foreach ($ext_sets as $persona => $rows) {
+    foreach ($rows as $row) {
+        if (empty($row['url']) || (string) $row['confidence'] !== 'verified' || (string) $row['id'] === 'ext-108') {
+            $ext_url_ok = false;
+            $ext_url_detail[] = $persona . ':' . $row['id'];
+        }
+    }
+}
+verify_assert($ext_url_ok,
+    'every pick has a real URL and no unverified entry survives filtering',
+    implode(', ', $ext_url_detail));
+
+$ext_cjk_hits = array();
+verify_cjk_scan($ext_sets, 'external_recommendations', $ext_cjk_hits);
+verify_cjk_scan($ext_catalog, 'external_catalog', $ext_cjk_hits);
+verify_assert(count($ext_cjk_hits) === 0,
+    'external catalog and recommendations contain zero CJK',
+    count($ext_cjk_hits) . ' hit(s)');
 
 $echo_cfg_en = allscented_echo_public_config_en();
 verify_assert(!empty($echo_cfg_en['free_input']['note']), 'public config carries the unified free-input note');

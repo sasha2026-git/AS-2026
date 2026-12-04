@@ -1,74 +1,1114 @@
-[
-  {
-    "id": "ext-001",
-    "brand": "Diptyque",
-    "name": "Baies Candle 6.5 oz",
-    "retailer": "Amazon",
-    "category": ["home"],
-    "notes": ["blackcurrant", "rose"],
-    "url": "https://www.amazon.com/dp/B00429KMH6",
-    "affiliate_url": "",
-    "tags": ["home", "evening", "romantic"],
-    "brand_color": "#1c1c1c"
-  },
-  {
-    "id": "ext-002",
-    "brand": "Jo Malone London",
-    "name": "English Pear & Freesia Cologne 100ml",
-    "retailer": "Amazon",
-    "category": ["personal"],
-    "notes": ["pear", "freesia", "patchouli"],
-    "url": "https://www.amazon.com/dp/B0CVNPQ9N7",
-    "affiliate_url": "",
-    "tags": ["personal", "fresh", "clear"],
-    "brand_color": "#efe7dc"
-  },
-  {
-    "id": "ext-003",
-    "brand": "Le Labo",
-    "name": "Santal 33 EDP 50ml",
-    "retailer": "Amazon",
-    "category": ["personal"],
-    "notes": ["sandalwood", "cardamom", "leather"],
-    "url": "https://www.amazon.com/dp/B08G6HXFHK",
-    "affiliate_url": "",
-    "tags": ["personal", "woody", "unisex"],
-    "brand_color": "#3b3b3b"
-  },
-  {
-    "id": "ext-004",
-    "brand": "NEST New York",
-    "name": "Reed Diffuser Grapefruit 5.9 oz",
-    "retailer": "Amazon",
-    "category": ["home"],
-    "notes": ["grapefruit", "citrus"],
-    "url": "https://www.amazon.com/dp/B00465UM1C",
-    "affiliate_url": "",
-    "tags": ["home", "bright", "flameless"],
-    "brand_color": "#dcd7cd"
-  },
-  {
-    "id": "ext-005",
-    "brand": "NEST New York",
-    "name": "Reed Diffuser Liquid Refill Grapefruit",
-    "retailer": "Amazon",
-    "category": ["home"],
-    "notes": ["grapefruit"],
-    "url": "https://www.amazon.com/dp/B07WN1S6TV",
-    "affiliate_url": "",
-    "tags": ["home", "refill"],
-    "brand_color": "#dcd7cd"
-  },
-  {
-    "id": "ext-006",
-    "brand": "Diptyque",
-    "name": "Baies Candle 51.3 oz indoor/outdoor",
-    "retailer": "Amazon",
-    "category": ["commercial"],
-    "notes": ["blackcurrant", "rose"],
-    "url": "https://www.amazon.com/dp/B01AAI2OYQ",
-    "affiliate_url": "",
-    "tags": ["commercial", "lobby"],
-    "brand_color": "#1c1c1c"
-  }
-]
+{
+    "_meta": {
+        "schema_version": 2,
+        "source_version": "2.0",
+        "source_date": "2026-12-03",
+        "market": "US",
+        "currency": "USD",
+        "count": 26,
+        "eligible_count": 25,
+        "tiers": {
+            "low": 10,
+            "mid": 8,
+            "high": 8
+        },
+        "charity_count": 4
+    },
+    "_note": "Prices are typical US retail as of 2026-12-03 and must be re-verified before publishing. confidence=verified means the product page/ASIN was live on the checked date; prices move. Entries with confidence=unverified stay in this file for reference only and are filtered out by inc/as-ai/class-upstream.php::external_catalog().",
+    "items": [
+        {
+            "id": "ext-101",
+            "brand": "Mrs. Meyer's Clean Day",
+            "name": "Soy Candle, Lavender 7.2 oz",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B00X5Z0H3W",
+            "affiliate_url": "",
+            "category": [
+                "home"
+            ],
+            "notes": [
+                "lavender",
+                "bergamot",
+                "cedar"
+            ],
+            "tags": [
+                "clean",
+                "calm",
+                "post-dinner cleanup",
+                "weeknight reset",
+                "herbal",
+                "candle"
+            ],
+            "brand_color": "#4f6b52",
+            "price_usd": 10.99,
+            "price_label": "$10.99",
+            "tier": "low",
+            "format": "candle",
+            "scent_family": "herbal",
+            "mood": [
+                "clean",
+                "calm"
+            ],
+            "occasion": [
+                "post-dinner cleanup",
+                "weeknight reset"
+            ],
+            "why_hint": "Light it after dinner in the kitchen; soft lavender and cedar drift low, clearing cooking smells without shouting.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-102",
+            "brand": "Mrs. Meyer's Clean Day",
+            "name": "Soy Tin Candle, Lavender 2.9 oz",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B086BKDDMN",
+            "affiliate_url": "",
+            "category": [
+                "home"
+            ],
+            "notes": [
+                "lavender",
+                "bergamot"
+            ],
+            "tags": [
+                "fresh",
+                "calm",
+                "bathroom refresh",
+                "small gift",
+                "herbal",
+                "candle"
+            ],
+            "brand_color": "#4f6b52",
+            "price_usd": 5.49,
+            "price_label": "$5.49",
+            "tier": "low",
+            "format": "candle",
+            "scent_family": "herbal",
+            "mood": [
+                "fresh",
+                "calm"
+            ],
+            "occasion": [
+                "bathroom refresh",
+                "small gift"
+            ],
+            "why_hint": "Drop it on a bathroom shelf; steam wakes the lavender and the whole room smells freshly laundered for an hour.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-103",
+            "brand": "Yankee Candle",
+            "name": "Balsam & Cedar Small Tumbler 7 oz",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B0037XBWZY",
+            "affiliate_url": "",
+            "category": [
+                "home"
+            ],
+            "notes": [
+                "balsam",
+                "cedar",
+                "juniper berry"
+            ],
+            "tags": [
+                "warm",
+                "nostalgic",
+                "holiday entryway",
+                "host gift",
+                "resinous",
+                "candle"
+            ],
+            "brand_color": "#7a2230",
+            "price_usd": 14.99,
+            "price_label": "$14.99",
+            "tier": "low",
+            "format": "candle",
+            "scent_family": "resinous",
+            "mood": [
+                "warm",
+                "nostalgic"
+            ],
+            "occasion": [
+                "holiday entryway",
+                "host gift"
+            ],
+            "why_hint": "December entryway candle: balsam and cedar hit the first step inside, like carrying a cut tree through the door.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-104",
+            "brand": "Yankee Candle",
+            "name": "Balsam & Cedar Concentrated Room Spray",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B09RNFHGB3",
+            "affiliate_url": "",
+            "category": [
+                "home"
+            ],
+            "notes": [
+                "balsam",
+                "cedar",
+                "juniper berry"
+            ],
+            "tags": [
+                "warm",
+                "welcoming",
+                "before guests arrive",
+                "hallway refresh",
+                "resinous",
+                "room spray"
+            ],
+            "brand_color": "#7a2230",
+            "price_usd": 11.99,
+            "price_label": "$11.99",
+            "tier": "low",
+            "format": "room spray",
+            "scent_family": "resinous",
+            "mood": [
+                "warm",
+                "welcoming"
+            ],
+            "occasion": [
+                "before guests arrive",
+                "hallway refresh"
+            ],
+            "why_hint": "Two sprays on hallway curtains before guests arrive; evergreen fills the entry and fades within the hour.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-105",
+            "brand": "NEST New York",
+            "name": "Grapefruit Votive Candle 2 oz",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B003U2BHD4",
+            "affiliate_url": "",
+            "category": [
+                "home"
+            ],
+            "notes": [
+                "pink pomelo grapefruit",
+                "lily of the valley",
+                "coriander"
+            ],
+            "tags": [
+                "bright",
+                "focused",
+                "desk break",
+                "gray afternoon",
+                "citrus",
+                "candle"
+            ],
+            "brand_color": "#b7ab97",
+            "price_usd": 20,
+            "price_label": "$20",
+            "tier": "low",
+            "format": "candle",
+            "scent_family": "citrus",
+            "mood": [
+                "bright",
+                "focused"
+            ],
+            "occasion": [
+                "desk break",
+                "gray afternoon"
+            ],
+            "why_hint": "Small desk-side burn for gray afternoons; pink grapefruit lifts the air and sharpens the room without sweetness.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-106",
+            "brand": "Plant Therapy",
+            "name": "Sweet Orange Essential Oil 10 mL",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B005V4ZO0G",
+            "affiliate_url": "",
+            "category": [
+                "home"
+            ],
+            "notes": [
+                "sweet orange peel"
+            ],
+            "tags": [
+                "cheerful",
+                "energized",
+                "morning diffuser",
+                "rainy day",
+                "citrus",
+                "essential oil"
+            ],
+            "brand_color": "#2f7d5b",
+            "price_usd": 8.99,
+            "price_label": "$8.99",
+            "tier": "low",
+            "format": "essential oil",
+            "scent_family": "citrus",
+            "mood": [
+                "cheerful",
+                "energized"
+            ],
+            "occasion": [
+                "morning diffuser",
+                "rainy day"
+            ],
+            "why_hint": "Three drops in a diffuser by the front door; orange peel brightens a dim entry and children stop noticing the rain.",
+            "charity": {
+                "program": "Planting Kindness",
+                "beneficiary": "rotating monthly nonprofit",
+                "url": "https://www.planttherapy.com/pages/planting-kindness",
+                "claim": "$5 from every bottle of the monthly featured oil is donated; this SKU's inclusion rotates monthly - verify before publishing"
+            },
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-107",
+            "brand": "Plant Therapy",
+            "name": "Top 6 USDA Organic Essential Oil Set 10 mL x 6",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B00J8O18TQ",
+            "affiliate_url": "",
+            "category": [
+                "home"
+            ],
+            "notes": [
+                "lavender",
+                "peppermint",
+                "eucalyptus",
+                "lemon",
+                "tea tree",
+                "orange"
+            ],
+            "tags": [
+                "grounded",
+                "practical",
+                "new apartment",
+                "starter kit",
+                "herbal",
+                "essential oil set"
+            ],
+            "brand_color": "#2f7d5b",
+            "price_usd": 32.99,
+            "price_label": "$32.99",
+            "tier": "low",
+            "format": "essential oil set",
+            "scent_family": "herbal",
+            "mood": [
+                "grounded",
+                "practical"
+            ],
+            "occasion": [
+                "new apartment",
+                "starter kit"
+            ],
+            "why_hint": "Starter kit for a new apartment: lavender for bedtime, lemon for the kitchen, eucalyptus for the shower steam.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-108",
+            "brand": "Aveda",
+            "name": "Limited Edition Beautifying Hand Relief Moisturizing Creme 4.2 oz",
+            "retailer": "Aveda",
+            "url": "https://www.aveda.com/product/17759/146398/body/hand-care/limited-edition-beautifying-hand-relieftm-moisturizing-creme",
+            "affiliate_url": "",
+            "category": [
+                "personal"
+            ],
+            "notes": [
+                "lavender",
+                "rosemary",
+                "peppermint"
+            ],
+            "tags": [
+                "comforted",
+                "restored",
+                "kitchen sink",
+                "winter hands",
+                "herbal",
+                "hand cream"
+            ],
+            "brand_color": "#5f6f52",
+            "price_usd": 32,
+            "price_label": "$32",
+            "tier": "low",
+            "format": "hand cream",
+            "scent_family": "herbal",
+            "mood": [
+                "comforted",
+                "restored"
+            ],
+            "occasion": [
+                "kitchen sink",
+                "winter hands"
+            ],
+            "why_hint": "Keep it by the kitchen sink; rosemary-mint lingers on hands and turns dishwashing into a two-minute pause.",
+            "charity": {
+                "program": "Aveda Pink Ribbon / Breast Cancer Campaign",
+                "beneficiary": "Breast Cancer Research Foundation",
+                "url": "https://www.bcrf.org/partners/aveda/",
+                "claim": "$10 from every limited-edition Pink Ribbon purchase donated to BCRF (2026 campaign); seasonal SKU, confirm availability"
+            },
+            "confidence": "unverified",
+            "excluded_reason": "confidence=unverified: seasonal SKU kept for reference; excluded from all recommendations at read time."
+        },
+        {
+            "id": "ext-109",
+            "brand": "Yankee Candle",
+            "name": "Balsam & Cedar 3-Wick Tumbler 14.5 oz",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B0F3DRQ2P9",
+            "affiliate_url": "",
+            "category": [
+                "home"
+            ],
+            "notes": [
+                "balsam",
+                "cedar",
+                "juniper berry"
+            ],
+            "tags": [
+                "festive",
+                "cozy",
+                "tree trimming",
+                "holiday hosting",
+                "resinous",
+                "candle"
+            ],
+            "brand_color": "#7a2230",
+            "price_usd": 32,
+            "price_label": "$32",
+            "tier": "low",
+            "format": "candle",
+            "scent_family": "resinous",
+            "mood": [
+                "festive",
+                "cozy"
+            ],
+            "occasion": [
+                "tree trimming",
+                "holiday hosting"
+            ],
+            "why_hint": "Fill the living room for a tree-trimming afternoon; balsam, cedar and juniper warm the room like a fireplace.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-110",
+            "brand": "Voluspa",
+            "name": "Baltic Amber Large Jar Candle 18 oz",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B005Z5Q3Z6",
+            "affiliate_url": "",
+            "category": [
+                "home"
+            ],
+            "notes": [
+                "amber resin",
+                "sandalwood",
+                "cedar",
+                "vanilla orchid"
+            ],
+            "tags": [
+                "warm",
+                "grounding",
+                "autumn entryway",
+                "quiet evening",
+                "resinous",
+                "candle"
+            ],
+            "brand_color": "#7b3f2e",
+            "price_usd": 38,
+            "price_label": "$38",
+            "tier": "low",
+            "format": "candle",
+            "scent_family": "resinous",
+            "mood": [
+                "warm",
+                "grounding"
+            ],
+            "occasion": [
+                "autumn entryway",
+                "quiet evening"
+            ],
+            "why_hint": "Entry console for autumn; amber resin and sandalwood warm cold tile and hang on coats for hours.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-111",
+            "brand": "NEST New York",
+            "name": "Grapefruit Classic Candle 8.1 oz",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B00394WWOQ",
+            "affiliate_url": "",
+            "category": [
+                "home"
+            ],
+            "notes": [
+                "pink pomelo grapefruit",
+                "lily of the valley",
+                "coriander"
+            ],
+            "tags": [
+                "awake",
+                "clean",
+                "weekend morning",
+                "kitchen prep",
+                "citrus",
+                "candle"
+            ],
+            "brand_color": "#b7ab97",
+            "price_usd": 50,
+            "price_label": "$50",
+            "tier": "mid",
+            "format": "candle",
+            "scent_family": "citrus",
+            "mood": [
+                "awake",
+                "clean"
+            ],
+            "occasion": [
+                "weekend morning",
+                "kitchen prep"
+            ],
+            "why_hint": "Kitchen island candle for weekend mornings; grapefruit and lily of the valley cut through coffee and open the room.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-112",
+            "brand": "NEST New York",
+            "name": "Grapefruit 3-Wick Candle 21.2 oz",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B003U33JIE",
+            "affiliate_url": "",
+            "category": [
+                "home"
+            ],
+            "notes": [
+                "pink pomelo grapefruit",
+                "lily of the valley",
+                "coriander"
+            ],
+            "tags": [
+                "open",
+                "social",
+                "open-plan living room",
+                "first cool evening",
+                "citrus",
+                "candle"
+            ],
+            "brand_color": "#b7ab97",
+            "price_usd": 72,
+            "price_label": "$72",
+            "tier": "mid",
+            "format": "candle",
+            "scent_family": "citrus",
+            "mood": [
+                "open",
+                "social"
+            ],
+            "occasion": [
+                "open-plan living room",
+                "first cool evening"
+            ],
+            "why_hint": "Open-plan living room, first cool evening: three wicks push grapefruit to the hallway within twenty minutes.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-113",
+            "brand": "Diptyque",
+            "name": "Baies Candle 6.5 oz",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B00429KMH6",
+            "affiliate_url": "",
+            "category": [
+                "home"
+            ],
+            "notes": [
+                "blackcurrant leaf",
+                "blackcurrant berry",
+                "rose"
+            ],
+            "tags": [
+                "romantic",
+                "evening",
+                "dinner party",
+                "date night",
+                "green floral",
+                "candle"
+            ],
+            "brand_color": "#1c1c1c",
+            "price_usd": 74,
+            "price_label": "$74",
+            "tier": "mid",
+            "format": "candle",
+            "scent_family": "green floral",
+            "mood": [
+                "romantic",
+                "evening"
+            ],
+            "occasion": [
+                "dinner party",
+                "date night"
+            ],
+            "why_hint": "Dinner-party candle: blackcurrant leaf and rose settle over the table, then soften to jam as the plates clear.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-114",
+            "brand": "Diptyque",
+            "name": "Feu de Bois Candle 6.5 oz",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B001DTPQDI",
+            "affiliate_url": "",
+            "category": [
+                "home"
+            ],
+            "notes": [
+                "smoky wood",
+                "leather",
+                "labdanum"
+            ],
+            "tags": [
+                "still",
+                "sheltered",
+                "winter study",
+                "reading night",
+                "smoky",
+                "candle"
+            ],
+            "brand_color": "#1c1c1c",
+            "price_usd": 74,
+            "price_label": "$74",
+            "tier": "mid",
+            "format": "candle",
+            "scent_family": "smoky",
+            "mood": [
+                "still",
+                "sheltered"
+            ],
+            "occasion": [
+                "winter study",
+                "reading night"
+            ],
+            "why_hint": "Winter study candle; smoky cedar and leather make a small room feel paneled, firelit and finally quiet.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-115",
+            "brand": "Jo Malone London",
+            "name": "English Pear & Freesia Cologne 30 mL",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B0081FLE4C",
+            "affiliate_url": "",
+            "category": [
+                "personal"
+            ],
+            "notes": [
+                "King William pear",
+                "freesia",
+                "patchouli"
+            ],
+            "tags": [
+                "fresh",
+                "approachable",
+                "lunch date",
+                "daytime meeting",
+                "green floral",
+                "cologne"
+            ],
+            "brand_color": "#d8cbb8",
+            "price_usd": 85,
+            "price_label": "$85",
+            "tier": "mid",
+            "format": "cologne",
+            "scent_family": "green floral",
+            "mood": [
+                "fresh",
+                "approachable"
+            ],
+            "occasion": [
+                "lunch date",
+                "daytime meeting"
+            ],
+            "why_hint": "Two sprays before a lunch date; pear and freesia sit close to the skin, fresh rather than sweet.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-116",
+            "brand": "Hope Fragrances",
+            "name": "Hope Scented Candle",
+            "retailer": "Hope Fragrances",
+            "url": "https://hopefragrances.com/shop/scented-candle/",
+            "affiliate_url": "",
+            "category": [
+                "home"
+            ],
+            "notes": [
+                "white florals",
+                "jasmine",
+                "musk"
+            ],
+            "tags": [
+                "comforted",
+                "hopeful",
+                "low evening",
+                "bedroom wind-down",
+                "powdery",
+                "candle"
+            ],
+            "brand_color": "#b06a8a",
+            "price_usd": 75,
+            "price_label": "$75",
+            "tier": "mid",
+            "format": "candle",
+            "scent_family": "powdery",
+            "mood": [
+                "comforted",
+                "hopeful"
+            ],
+            "occasion": [
+                "low evening",
+                "bedroom wind-down"
+            ],
+            "why_hint": "Bedroom candle for low evenings; white florals and musk slow the room down, and the profit goes to depression research.",
+            "charity": {
+                "program": "Hope for Depression Research Foundation",
+                "beneficiary": "depression research",
+                "url": "https://hopefragrances.com/",
+                "claim": "100% of net profits donated to depression research (brand-stated on hopefragrances.com, checked 2026-12-03)"
+            },
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-117",
+            "brand": "Boy Smells",
+            "name": "Cowboy Kush Candle 8.5 oz",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B08QJMMVM5",
+            "affiliate_url": "",
+            "category": [
+                "home"
+            ],
+            "notes": [
+                "suede",
+                "saffron",
+                "patchouli"
+            ],
+            "tags": [
+                "moody",
+                "worn-in",
+                "studio dusk",
+                "reading corner",
+                "soft woody",
+                "candle"
+            ],
+            "brand_color": "#2b2b2b",
+            "price_usd": 48,
+            "price_label": "$48",
+            "tier": "mid",
+            "format": "candle",
+            "scent_family": "soft woody",
+            "mood": [
+                "moody",
+                "worn-in"
+            ],
+            "occasion": [
+                "studio dusk",
+                "reading corner"
+            ],
+            "why_hint": "Studio or reading corner at dusk; saffron, suede and patchouli make the room feel worn-in and a little reckless.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-118",
+            "brand": "Aveda",
+            "name": "Shampure Vegan Soy Wax Candle 8.1 oz",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B0B4BP3NFL",
+            "affiliate_url": "",
+            "category": [
+                "home"
+            ],
+            "notes": [
+                "lavender",
+                "petitgrain",
+                "ylang ylang"
+            ],
+            "tags": [
+                "soothed",
+                "spa-like",
+                "long bath",
+                "sunday reset",
+                "herbal",
+                "candle"
+            ],
+            "brand_color": "#5f6f52",
+            "price_usd": 54,
+            "price_label": "$54",
+            "tier": "mid",
+            "format": "candle",
+            "scent_family": "herbal",
+            "mood": [
+                "soothed",
+                "spa-like"
+            ],
+            "occasion": [
+                "long bath",
+                "Sunday reset"
+            ],
+            "why_hint": "Bathroom shelf before a long bath; lavender, petitgrain and ylang ylang steam up and turn the room into a spa.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-119",
+            "brand": "Cire Trudon",
+            "name": "Abd El Kader Candle 9.5 oz",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B07W5X2L4W",
+            "affiliate_url": "",
+            "category": [
+                "home"
+            ],
+            "notes": [
+                "Moroccan mint",
+                "ginger",
+                "tobacco",
+                "tea"
+            ],
+            "tags": [
+                "exotic",
+                "conversational",
+                "after-dinner table",
+                "long dinner party",
+                "herbal",
+                "candle"
+            ],
+            "brand_color": "#2f3b52",
+            "price_usd": 140,
+            "price_label": "$140",
+            "tier": "high",
+            "format": "candle",
+            "scent_family": "herbal",
+            "mood": [
+                "exotic",
+                "conversational"
+            ],
+            "occasion": [
+                "after-dinner table",
+                "long dinner party"
+            ],
+            "why_hint": "Dining room after dinner; cold mint, ginger and tobacco cool the air and keep conversation going past midnight.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-120",
+            "brand": "Maison Margiela",
+            "name": "Replica Sailing Day Eau de Toilette 100 mL",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B077Y51BY2",
+            "affiliate_url": "",
+            "category": [
+                "personal"
+            ],
+            "notes": [
+                "aquatic accord",
+                "coriander",
+                "red seaweed",
+                "amberwood"
+            ],
+            "tags": [
+                "breezy",
+                "clean",
+                "hot commute",
+                "summer weekend",
+                "aquatic",
+                "eau de toilette"
+            ],
+            "brand_color": "#6b6b6b",
+            "price_usd": 165,
+            "price_label": "$165",
+            "tier": "high",
+            "format": "eau de toilette",
+            "scent_family": "aquatic",
+            "mood": [
+                "breezy",
+                "clean"
+            ],
+            "occasion": [
+                "hot commute",
+                "summer weekend"
+            ],
+            "why_hint": "Spray it on a hot commute; salt, coriander and seaweed smell like a harbor breeze and dry down clean.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-121",
+            "brand": "Le Labo",
+            "name": "Santal 33 Eau de Parfum 50 mL",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B08G6HXFHK",
+            "affiliate_url": "",
+            "category": [
+                "personal"
+            ],
+            "notes": [
+                "sandalwood",
+                "cardamom",
+                "leather",
+                "iris"
+            ],
+            "tags": [
+                "grounded",
+                "quietly confident",
+                "cold-weather day",
+                "library afternoon",
+                "soft woody",
+                "eau de parfum"
+            ],
+            "brand_color": "#3b3b3b",
+            "price_usd": 230,
+            "price_label": "$230",
+            "tier": "high",
+            "format": "eau de parfum",
+            "scent_family": "soft woody",
+            "mood": [
+                "grounded",
+                "quietly confident"
+            ],
+            "occasion": [
+                "cold-weather day",
+                "library afternoon"
+            ],
+            "why_hint": "One spray on a scarf in November; sandalwood, cardamom and leather read like a library full of old books.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-122",
+            "brand": "Byredo",
+            "name": "Gypsy Water Eau de Parfum 50 mL",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B00GDKSSV4",
+            "affiliate_url": "",
+            "category": [
+                "personal"
+            ],
+            "notes": [
+                "pine needle",
+                "lemon",
+                "incense",
+                "amber"
+            ],
+            "tags": [
+                "free",
+                "outdoorsy",
+                "weekend morning",
+                "cabin trip",
+                "soft woody",
+                "eau de parfum"
+            ],
+            "brand_color": "#d9d4c8",
+            "price_usd": 220,
+            "price_label": "$220",
+            "tier": "high",
+            "format": "eau de parfum",
+            "scent_family": "soft woody",
+            "mood": [
+                "free",
+                "outdoorsy"
+            ],
+            "occasion": [
+                "weekend morning",
+                "cabin trip"
+            ],
+            "why_hint": "Weekend morning scent; pine, lemon and amber smell like a cabin porch and stay close under a sweater.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-123",
+            "brand": "Tom Ford",
+            "name": "Tobacco Vanille Eau de Parfum 50 mL",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B006RG5B78",
+            "affiliate_url": "",
+            "category": [
+                "personal"
+            ],
+            "notes": [
+                "tobacco leaf",
+                "vanilla",
+                "cocoa",
+                "tonka bean"
+            ],
+            "tags": [
+                "warm",
+                "dressed-up",
+                "december evening",
+                "going out",
+                "gourmand",
+                "eau de parfum"
+            ],
+            "brand_color": "#2a1d1a",
+            "price_usd": 290,
+            "price_label": "$290",
+            "tier": "high",
+            "format": "eau de parfum",
+            "scent_family": "gourmand",
+            "mood": [
+                "warm",
+                "dressed-up"
+            ],
+            "occasion": [
+                "December evening",
+                "going out"
+            ],
+            "why_hint": "December evening, before going out; tobacco leaf, vanilla and cocoa fill a coat closet and follow you into the cold.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-124",
+            "brand": "Creed",
+            "name": "Aventus Eau de Parfum 50 mL",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B071CYS5ZZ",
+            "affiliate_url": "",
+            "category": [
+                "personal"
+            ],
+            "notes": [
+                "bergamot",
+                "pineapple",
+                "birch smoke",
+                "ambergris"
+            ],
+            "tags": [
+                "sharp",
+                "confident",
+                "boardroom morning",
+                "winter overcoat",
+                "citrus",
+                "eau de parfum"
+            ],
+            "brand_color": "#1f3b2d",
+            "price_usd": 365,
+            "price_label": "$365",
+            "tier": "high",
+            "format": "eau de parfum",
+            "scent_family": "citrus",
+            "mood": [
+                "sharp",
+                "confident"
+            ],
+            "occasion": [
+                "boardroom morning",
+                "winter overcoat"
+            ],
+            "why_hint": "Boardroom mornings; pineapple and birch smoke project politely, then leave cedar and musk on the collar.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-125",
+            "brand": "Jo Malone London",
+            "name": "English Pear & Freesia Cologne 100 mL",
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B0CVNPQ9N7",
+            "affiliate_url": "",
+            "category": [
+                "personal"
+            ],
+            "notes": [
+                "King William pear",
+                "freesia",
+                "patchouli"
+            ],
+            "tags": [
+                "polished",
+                "light",
+                "wedding guest",
+                "long reception",
+                "green floral",
+                "cologne"
+            ],
+            "brand_color": "#d8cbb8",
+            "price_usd": 150,
+            "price_label": "$150",
+            "tier": "high",
+            "format": "cologne",
+            "scent_family": "green floral",
+            "mood": [
+                "polished",
+                "light"
+            ],
+            "occasion": [
+                "wedding guest",
+                "long reception"
+            ],
+            "why_hint": "Wedding-guest scent; pear and freesia stay light through a long reception and won't collide with dinner.",
+            "charity": null,
+            "confidence": "verified"
+        },
+        {
+            "id": "ext-126",
+            "brand": "Floris London",
+            "name": "White Rose Eau de Toilette 100 mL",
+            "retailer": "Floris London",
+            "url": "https://us.florislondon.com/products/white-rose-eau-de-toilette",
+            "affiliate_url": "",
+            "category": [
+                "personal"
+            ],
+            "notes": [
+                "velvet rose",
+                "violet leaf",
+                "amber"
+            ],
+            "tags": [
+                "romantic",
+                "old-world",
+                "spring garden party",
+                "daytime wedding",
+                "powdery",
+                "eau de toilette"
+            ],
+            "brand_color": "#8a2f45",
+            "price_usd": 165,
+            "price_label": "$165",
+            "tier": "high",
+            "format": "eau de toilette",
+            "scent_family": "powdery",
+            "mood": [
+                "romantic",
+                "old-world"
+            ],
+            "occasion": [
+                "spring garden party",
+                "daytime wedding"
+            ],
+            "why_hint": "Spring garden party; powdery rose and amber sit close, like pressed petals in a linen drawer.",
+            "charity": {
+                "program": "Florence Nightingale White Rose Appeal",
+                "beneficiary": "nurses and midwives across the UK",
+                "url": "https://us.florislondon.com/blogs/news/the-florence-nightingale-white-rose-appeal",
+                "claim": "A share of White Rose sales supports the Florence Nightingale Foundation appeal; confirm current-year terms before publishing"
+            },
+            "confidence": "verified"
+        }
+    ]
+}

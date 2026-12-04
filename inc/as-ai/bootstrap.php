@@ -15,7 +15,7 @@ if (!defined('ALLSCENTED_AI_DIR')) {
     define('ALLSCENTED_AI_DIR', __DIR__);
 }
 if (!defined('ALLSCENTED_AI_VERSION')) {
-    define('ALLSCENTED_AI_VERSION', '1.16.0');
+    define('ALLSCENTED_AI_VERSION', '1.17.0');
 }
 
 require_once ALLSCENTED_AI_DIR . '/class-config.php';

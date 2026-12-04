@@ -544,47 +544,140 @@ final class AllScented_AI_Upstream {
             return $catalog;
         }
 
+        $rows = isset($data['items']) && is_array($data['items']) ? $data['items'] : $data;
         $out = array();
-        foreach ($data as $row) {
+        foreach ($rows as $row) {
             if (!is_array($row) || empty($row['id']) || empty($row['brand']) || empty($row['name']) || empty($row['url'])) {
                 continue;
             }
+            $confidence = strtolower(trim((string) ($row['confidence'] ?? 'verified')));
+            if ($confidence === 'unverified') {
+                continue;
+            }
+
+            $price = isset($row['price_usd']) && is_numeric($row['price_usd']) ? (float) $row['price_usd'] : 0.0;
+            $tier = strtolower(trim((string) ($row['tier'] ?? '')));
+            if (!in_array($tier, array('low', 'mid', 'high'), true)) {
+                $tier = self::external_tier_from_price($price);
+            }
+
+            $brand = trim((string) $row['brand']);
+            $notes = array_values(array_filter(array_map('strval', (array) ($row['notes'] ?? array())), 'strlen'));
+            $mood = array_values(array_filter(array_map('strval', (array) ($row['mood'] ?? array())), 'strlen'));
+            $occasion = array_values(array_filter(array_map('strval', (array) ($row['occasion'] ?? array())), 'strlen'));
+            $format = strtolower(trim((string) ($row['format'] ?? '')));
+            $family = strtolower(trim((string) ($row['scent_family'] ?? '')));
+            $tags = array_values(array_filter(array_map('strval', (array) ($row['tags'] ?? array())), 'strlen'));
+            if (!$tags) {
+                foreach (array_merge($mood, $occasion, array($family, $format)) as $tag) {
+                    $tag = strtolower(trim((string) $tag));
+                    if ($tag !== '' && !in_array($tag, $tags, true)) {
+                        $tags[] = $tag;
+                    }
+                }
+            }
+
             $color = isset($row['brand_color']) && preg_match('/^#[0-9a-f]{6}$/i', (string) $row['brand_color'])
                 ? (string) $row['brand_color']
-                : '#1c1c1c';
+                : self::external_brand_color($brand);
+
             $out[] = array(
                 'id'            => (string) $row['id'],
-                'brand'         => (string) $row['brand'],
+                'brand'         => $brand,
                 'name'          => (string) $row['name'],
                 'retailer'      => (string) ($row['retailer'] ?? 'Amazon'),
                 'category'      => array_values(array_map('strval', (array) ($row['category'] ?? array()))),
-                'notes'         => array_values(array_map('strval', (array) ($row['notes'] ?? array()))),
+                'notes'         => $notes,
                 'url'           => (string) $row['url'],
                 'affiliate_url' => (string) ($row['affiliate_url'] ?? ''),
-                'tags'          => array_values(array_map('strval', (array) ($row['tags'] ?? array()))),
+                'tags'          => $tags,
                 'brand_color'   => $color,
+                'price_usd'     => $price,
+                'price_label'   => (string) ($row['price_label'] ?? ''),
+                'tier'          => $tier,
+                'format'        => $format,
+                'scent_family'  => $family,
+                'mood'          => $mood,
+                'occasion'      => $occasion,
+                'why_hint'      => trim((string) ($row['why_hint'] ?? '')),
+                'charity'       => self::external_normalize_charity($row['charity'] ?? null),
+                'confidence'    => 'verified',
             );
         }
         $catalog = $out;
         return $catalog;
     }
 
+    private static function external_tier_from_price(float $price): string {
+        if ($price <= 0) {
+            return 'mid';
+        }
+        if ($price <= 60) {
+            return 'low';
+        }
+        if ($price <= 150) {
+            return 'mid';
+        }
+        return 'high';
+    }
+
+    /** @return array<string, string>|null */
+    private static function external_normalize_charity($value): ?array {
+        if (!is_array($value)) {
+            return null;
+        }
+        $program     = trim((string) ($value['program'] ?? ''));
+        $beneficiary = trim((string) ($value['beneficiary'] ?? ''));
+        $claim       = trim((string) ($value['claim'] ?? ''));
+        $url         = self::safe_http_url((string) ($value['url'] ?? ''));
+        if ($program === '' || $beneficiary === '' || $claim === '' || $url === '') {
+            return null;
+        }
+        return array(
+            'program'     => $program,
+            'beneficiary' => $beneficiary,
+            'url'         => $url,
+            'claim'       => $claim,
+        );
+    }
+
+    private static function external_brand_color(string $brand): string {
+        $palette = array('#4f6b52', '#7a2230', '#b7ab97', '#2f7d5b', '#5f6f52', '#7b3f2e', '#1c1c1c', '#d8cbb8');
+        if ($brand === '') {
+            return '#1c1c1c';
+        }
+        $index = (int) (crc32(strtolower($brand)) % count($palette));
+        return $palette[$index];
+    }
+
     private static function external_block(array $catalog): string {
-        $lines = array('EXTERNAL_CATALOG (partner products; the server matches and renders these. Never output their URLs or prices):');
+        $lines = array(
+            'EXTERNAL_CATALOG (partner products; the server scores, selects, and renders their cards):',
+            'RULES: Never output product URLs in your reply. Quote price_label exactly as written; never convert, total, discount, or invent a price or availability claim.',
+            'FIELDS: id | brand | name | tier | price_label | scent_family | notes | mood | occasion | why_hint | charity?',
+        );
         if (!$catalog) {
             $lines[] = '- (partner catalog unavailable)';
             return implode("\n", $lines);
         }
         foreach ($catalog as $item) {
-            $lines[] = sprintf(
-                '- id=%s | brand=%s | name=%s | category=%s | notes=%s | tags=%s',
-                $item['id'],
-                $item['brand'],
-                $item['name'],
-                implode(',', $item['category']),
-                implode(',', $item['notes']),
-                implode(',', $item['tags'])
-            );
+            $charity = 'none';
+            if (!empty($item['charity'])) {
+                $charity = $item['charity']['program'] . ' [' . $item['charity']['beneficiary'] . '] - ' . $item['charity']['claim'];
+            }
+            $lines[] = '- ' . implode(' | ', array(
+                (string) $item['id'],
+                (string) $item['brand'],
+                (string) $item['name'],
+                (string) $item['tier'],
+                (string) $item['price_label'],
+                (string) $item['scent_family'],
+                implode(', ', (array) $item['notes']),
+                implode(', ', (array) $item['mood']),
+                implode(', ', (array) $item['occasion']),
+                (string) $item['why_hint'],
+                $charity,
+            ));
         }
         return implode("\n", $lines);
     }
@@ -827,7 +920,7 @@ final class AllScented_AI_Upstream {
     }
 
     /** @return array<int, array<string, mixed>> */
-    public static function match_external(string $persona, array $history, string $message, array $recommendations = array(), string $quote = '', int $min = 3, int $max = 5): array {
+    public static function match_external(string $persona, array $history, string $message, array $recommendations = array(), string $quote = '', int $min = 3, int $max = 5, array $seed = array()): array {
         $catalog = self::external_catalog();
         if (!$catalog) {
             return array();
@@ -836,65 +929,31 @@ final class AllScented_AI_Upstream {
             $quote = self::quote_from_conversation($history, $message);
         }
         $user_text = self::conversation_text($history, $message);
-        $text      = $user_text;
-        $groups    = self::keyword_groups();
-        $weights   = self::persona_category_weights($persona);
+        $context   = self::external_context($history, $message, $seed);
         $scored    = array();
         $order     = 0;
         foreach ($catalog as $item) {
-            $categories = array_map('strtolower', (array) $item['category']);
-            $tags       = array_map('strtolower', (array) $item['tags']);
-            $notes      = array_map('strtolower', (array) $item['notes']);
-            $hay        = strtolower(implode(' ', array_merge($categories, $tags, $notes, array((string) $item['brand'], (string) $item['name']))));
-            $score      = 0;
-            foreach ($weights as $category => $weight) {
-                foreach ($categories as $value) {
-                    if ($value !== '' && strpos($value, $category) !== false) {
-                        $score += $weight;
-                    }
-                }
-            }
-            foreach ($notes as $note) {
-                if ($note !== '' && strpos($text, $note) !== false) {
-                    $score += 7;
-                }
-            }
-            foreach ($tags as $tag) {
-                if ($tag !== '' && strpos($text, $tag) !== false) {
-                    $score += 5;
-                }
-            }
-            foreach ($groups as $group => $words) {
-                if (self::text_has_any($text, $words) && self::text_has_any($hay, $words)) {
-                    $score += 4;
-                }
-            }
-            $scored[] = array('item' => $item, 'score' => $score, 'order' => $order++);
+            $elementBonus = self::external_element_bonus($item, (array) $context['elements']);
+            $scored[] = array(
+                'item'          => $item,
+                'score'         => self::external_score_item($item, $context, $persona, $recommendations),
+                'element_bonus' => $elementBonus,
+                'order'         => $order++,
+            );
         }
-        usort($scored, function ($a, $b) {
-            if ($a['score'] === $b['score']) {
-                return $a['order'] <=> $b['order'];
-            }
-            return $b['score'] <=> $a['score'];
-        });
-
-        $limit = 4;
-        if (count($scored) >= 5 && $scored[0]['score'] > 0 && $scored[4]['score'] >= $scored[0]['score']) {
-            $limit = 5;
+        $picked = self::external_select($scored, $context, $persona, $min, $max);
+        if (!$picked) {
+            return array();
         }
-        $limit = max($min, min(count($scored), $limit));
 
         $out = array();
-        for ($i = 0; $i < $limit; $i++) {
-            $item   = $scored[$i]['item'];
+        foreach ($picked as $row) {
+            $item   = $row['item'];
             $rec    = self::recommendation_for($recommendations, (string) $item['id'], '', '');
-            $reason = self::clean_reason((string) ($rec['reason'] ?? ''));
-            if ($reason === '') {
-                $reason = self::external_fallback_reason($item, $quote);
-            }
-            $card_quote = self::quote_for_card((string) ($rec['quote'] ?? ''), $user_text, $quote);
-            $affiliate  = self::safe_http_url((string) $item['affiliate_url']);
-            $regular    = self::safe_http_url((string) $item['url']);
+            $parts  = self::external_why_parts($item, $context, $rec);
+            $quoteText = self::quote_for_card((string) ($rec['quote'] ?? ''), $user_text, $quote);
+            $affiliate = self::safe_http_url((string) $item['affiliate_url']);
+            $regular   = self::safe_http_url((string) $item['url']);
             $out[] = array(
                 'id'            => (string) $item['id'],
                 'type'          => 'external',
@@ -909,11 +968,589 @@ final class AllScented_AI_Upstream {
                 'category'      => array_values((array) $item['category']),
                 'notes'         => array_values((array) $item['notes']),
                 'tags'          => array_values((array) $item['tags']),
-                'reason'        => $reason,
-                'quote'         => $card_quote,
+                'price_usd'     => (float) $item['price_usd'],
+                'price_label'   => (string) $item['price_label'],
+                'tier'          => (string) $item['tier'],
+                'format'        => (string) $item['format'],
+                'scent_family'  => (string) $item['scent_family'],
+                'mood'          => array_values((array) $item['mood']),
+                'occasion'      => array_values((array) $item['occasion']),
+                'why_hint'      => (string) $item['why_hint'],
+                'charity'       => $item['charity'],
+                'confidence'    => (string) $item['confidence'],
+                'reason'        => $parts['why_read'],
+                'quote'         => $quoteText,
+                'why_notes'     => $parts['why_notes'],
+                'why_ritual'    => $parts['why_ritual'],
+                'why_caveat'    => $parts['why_caveat'],
+                'why_read'      => $parts['why_read'],
             );
         }
         return $out;
+    }
+
+    /** @return array<string, string> */
+    private static function external_family_map(): array {
+        return array(
+            'resin'      => 'resinous',
+            'amber'      => 'resinous',
+            'incense'    => 'resinous',
+            'woody'      => 'soft woody',
+            'wood'       => 'soft woody',
+            'sandalwood' => 'soft woody',
+            'cedar'      => 'soft woody',
+            'smoky'      => 'smoky',
+            'smoke'      => 'smoky',
+            'fire'       => 'smoky',
+            'leather'    => 'smoky',
+            'citrus'     => 'citrus',
+            'bright'     => 'citrus',
+            'grapefruit' => 'citrus',
+            'orange'     => 'citrus',
+            'lemon'      => 'citrus',
+            'bergamot'   => 'citrus',
+            'herbal'     => 'herbal',
+            'green'      => 'herbal',
+            'mint'       => 'herbal',
+            'lavender'   => 'herbal',
+            'eucalyptus' => 'herbal',
+            'floral'     => 'green floral',
+            'rose'       => 'green floral',
+            'freesia'    => 'green floral',
+            'jasmine'    => 'green floral',
+            'powdery'    => 'powdery',
+            'musk'       => 'powdery',
+            'violet'     => 'powdery',
+            'iris'       => 'powdery',
+            'aquatic'    => 'aquatic',
+            'sea'        => 'aquatic',
+            'ocean'      => 'aquatic',
+            'rain'       => 'aquatic',
+            'gourmand'   => 'gourmand',
+            'vanilla'    => 'gourmand',
+            'sweet'      => 'gourmand',
+            'cocoa'      => 'gourmand',
+        );
+    }
+
+    /** @return array<string, mixed> */
+    private static function external_context(array $history, string $message, array $seed = array()): array {
+        $text  = strtolower(self::conversation_text($history, $message));
+        $extra = array();
+        foreach (array('signals', 'keywords', 'card_names') as $key) {
+            foreach ((array) ($seed[$key] ?? array()) as $value) {
+                $value = strtolower(trim((string) $value));
+                if ($value !== '') {
+                    $extra[] = $value;
+                }
+            }
+        }
+        if (!empty($seed['topic'])) {
+            $extra[] = strtolower((string) $seed['topic']);
+        }
+        $haystack = trim((string) preg_replace('/\s+/u', ' ', $text . ' ' . implode(' ', $extra)));
+        $has = static function (array $words) use ($haystack): bool {
+            foreach ($words as $word) {
+                if ($word !== '' && strpos($haystack, strtolower((string) $word)) !== false) {
+                    return true;
+                }
+            }
+            return false;
+        };
+
+        $sleep = $has(array('sleep', 'night', 'nighttime', 'bedtime', 'unwind', 'wind down', 'wind-down', "can't switch off", 'cant switch off', 'switch off', 'insomnia', 'restless', 'before bed'));
+        $focus = $has(array('focus', 'work', 'desk', 'morning', 'deadline', 'concentrate', 'study', 'deep work'));
+        $space = $has(array('lobby', 'store', 'shop', 'open space', 'open-plan', 'traffic', 'hotel', 'boutique', 'office', 'reception', 'entrance', 'showroom', 'restaurant', 'waiting room', 'large room'));
+        $noCandle = $has(array('no candle', 'candle-free', 'flameless', 'no flame', 'without flame', 'no fire'));
+
+        $families = array();
+        foreach (self::external_family_map() as $word => $family) {
+            if ($has(array($word))) {
+                $families[] = $family;
+            }
+        }
+        if ($sleep) {
+            $families = array_merge($families, array('resinous', 'soft woody', 'powdery'));
+        }
+        if ($focus) {
+            $families = array_merge($families, array('citrus', 'herbal'));
+        }
+        $families = array_values(array_unique(array_filter($families, 'strlen')));
+
+        $elements = array();
+        foreach ((array) ($seed['elements'] ?? array()) as $element) {
+            $element = strtolower(trim((string) $element));
+            if ($element !== '') {
+                $elements[] = $element;
+            }
+        }
+
+        return array(
+            'text'       => $haystack,
+            'sleep'      => $sleep,
+            'focus'      => $focus,
+            'space'      => $space,
+            'no_candle'  => $noCandle,
+            'families'   => $families,
+            'elements'   => array_values(array_unique($elements)),
+            'card_names' => array_values(array_filter(array_map('strval', (array) ($seed['card_names'] ?? array())), 'strlen')),
+        );
+    }
+
+    /** @param array<string, mixed> $context */
+    private static function external_score_item(array $item, array $context, string $persona, array $recommendations): float {
+        $family   = strtolower((string) ($item['scent_family'] ?? ''));
+        $mood     = array_map('strtolower', (array) ($item['mood'] ?? array()));
+        $occasion = array_map('strtolower', (array) ($item['occasion'] ?? array()));
+        $notes    = array_map('strtolower', (array) ($item['notes'] ?? array()));
+        $format   = strtolower((string) ($item['format'] ?? ''));
+        $text     = (string) ($context['text'] ?? '');
+        $score    = 0.0;
+
+        if (in_array($family, (array) ($context['families'] ?? array()), true)) {
+            $score += 3;
+        }
+        foreach ($mood as $value) {
+            if ($value !== '' && strpos($text, $value) !== false) {
+                $score += 2;
+                break;
+            }
+        }
+        foreach ($occasion as $value) {
+            if ($value !== '' && strpos($text, $value) !== false) {
+                $score += 2;
+                break;
+            }
+        }
+        if ($format !== '' && strpos($text, $format) !== false) {
+            $score += 1;
+        }
+        if (!empty($context['space']) && self::external_is_large_format($item)) {
+            $score += 4;
+        }
+
+        $named = false;
+        foreach (self::recommendation_list($recommendations) as $rec) {
+            if (strtolower((string) ($rec['id'] ?? '')) === strtolower((string) $item['id'])) {
+                $named = true;
+                break;
+            }
+        }
+        $brandNeedle = strtolower((string) ($item['brand'] ?? ''));
+        $nameNeedle  = strtolower((string) ($item['name'] ?? ''));
+        if ($brandNeedle !== '' && strpos($text, $brandNeedle) !== false) {
+            $named = true;
+        }
+        if ($nameNeedle !== '' && strpos($text, $nameNeedle) !== false) {
+            $named = true;
+        }
+        if ($named) {
+            $score += 2;
+        }
+
+        if (!empty($context['sleep'])) {
+            if ($family === 'citrus' || in_array('bright', $mood, true) || in_array('awake', $mood, true) || in_array('energized', $mood, true)) {
+                $score -= 6;
+            }
+        }
+        if (!empty($context['no_candle']) && $format === 'candle') {
+            $score -= 8;
+        }
+
+        $tier  = strtolower((string) ($item['tier'] ?? ''));
+        $price = (float) ($item['price_usd'] ?? 0);
+        if ($persona === 'luna') {
+            if (!empty($item['charity'])) {
+                $score += 3;
+            }
+            if (in_array($family, array('resinous', 'soft woody', 'green floral'), true)) {
+                $score += 2;
+            }
+            if ($price > 0 && $price <= 120) {
+                $score += 1.5;
+            }
+            if (in_array($tier, array('low', 'mid'), true)) {
+                $score += 0.5;
+            }
+        } elseif ($persona === 'sage') {
+            if (in_array($tier, array('mid', 'high'), true)) {
+                $score += 1.5;
+            }
+            if (self::external_is_large_format($item)) {
+                $score += 3;
+            }
+            if (in_array($family, array('soft woody', 'smoky'), true)) {
+                $score += 2.5;
+            }
+            if ($family === 'resinous' && in_array('amber', $notes, true)) {
+                $score += 2;
+            }
+            if (in_array('amber', $notes, true)) {
+                $score += 1.5;
+            }
+        } elseif ($persona === 'echo') {
+            $score += self::external_element_bonus($item, (array) ($context['elements'] ?? array()));
+        }
+
+        return round($score, 3);
+    }
+
+    /** @param array<int, string> $elements */
+    private static function external_element_bonus(array $item, array $elements): float {
+        if (!$elements) {
+            return 0.0;
+        }
+        $family = strtolower((string) ($item['scent_family'] ?? ''));
+        $notes  = array_map('strtolower', (array) ($item['notes'] ?? array()));
+        $bonus  = 0.0;
+        foreach ($elements as $element) {
+            switch ($element) {
+                case 'fire':
+                    if (in_array($family, array('smoky', 'gourmand', 'resinous'), true)) {
+                        $bonus += 4;
+                    }
+                    if (array_intersect($notes, array('amber', 'amber resin', 'smoke', 'smoky wood', 'leather', 'tobacco leaf'))) {
+                        $bonus += 1;
+                    }
+                    break;
+                case 'water':
+                    if (in_array($family, array('aquatic', 'green floral'), true)) {
+                        $bonus += 4;
+                    }
+                    if (array_intersect($notes, array('rose', 'freesia', 'jasmine', 'white florals', 'seaweed', 'aquatic accord'))) {
+                        $bonus += 1;
+                    }
+                    break;
+                case 'air':
+                    if (in_array($family, array('citrus', 'powdery'), true)) {
+                        $bonus += 4;
+                    }
+                    if (array_intersect($notes, array('bergamot', 'grapefruit', 'sweet orange peel', 'pink pomelo grapefruit', 'musk', 'iris', 'violet leaf'))) {
+                        $bonus += 1;
+                    }
+                    break;
+                case 'earth':
+                    if (in_array($family, array('soft woody', 'resinous'), true)) {
+                        $bonus += 4;
+                    }
+                    if (array_intersect($notes, array('sandalwood', 'cedar', 'patchouli', 'vetiver', 'amber resin', 'balsam'))) {
+                        $bonus += 1;
+                    }
+                    break;
+            }
+        }
+        return $bonus;
+    }
+
+    public static function external_is_large_format(array $item): bool {
+        $hay = strtolower(implode(' ', array_merge(
+            array((string) ($item['name'] ?? ''), (string) ($item['format'] ?? '')),
+            (array) ($item['tags'] ?? array())
+        )));
+        if (strpos($hay, '3-wick') !== false || strpos($hay, 'large jar') !== false || strpos($hay, 'large bottle') !== false) {
+            return true;
+        }
+        if (preg_match('/([0-9]+(?:\.[0-9]+)?)\s*oz\b/', $hay, $matches)) {
+            return (float) $matches[1] >= 18;
+        }
+        return false;
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $scored
+     * @param array<string, mixed> $context
+     * @return array<int, array<string, mixed>>
+     */
+    private static function external_select(array $scored, array $context, string $persona, int $min, int $max): array {
+        if (!$scored) {
+            return array();
+        }
+        $min = max(0, $min);
+        $max = max($min, $max);
+        usort($scored, function ($a, $b) {
+            if ($a['score'] === $b['score']) {
+                return $a['order'] <=> $b['order'];
+            }
+            return $b['score'] <=> $a['score'];
+        });
+
+        $selected    = array();
+        $selectedIds = array();
+        $tierCounts  = array('low' => 0, 'mid' => 0, 'high' => 0);
+        $add = function (array $row) use (&$selected, &$selectedIds, &$tierCounts): bool {
+            $id = (string) $row['item']['id'];
+            if (isset($selectedIds[$id])) {
+                return false;
+            }
+            $tier = strtolower((string) $row['item']['tier']);
+            if (($tierCounts[$tier] ?? 0) >= 2) {
+                return false;
+            }
+            $selected[] = $row;
+            $selectedIds[$id] = true;
+            $tierCounts[$tier] = ($tierCounts[$tier] ?? 0) + 1;
+            return true;
+        };
+        $bestWhere = function (callable $predicate) use ($scored, &$selectedIds) {
+            foreach ($scored as $row) {
+                if (isset($selectedIds[(string) $row['item']['id']])) {
+                    continue;
+                }
+                if ($predicate($row)) {
+                    return $row;
+                }
+            }
+            return null;
+        };
+        $removeAt = function (int $index) use (&$selected, &$selectedIds, &$tierCounts): void {
+            $row = $selected[$index];
+            $tier = strtolower((string) $row['item']['tier']);
+            unset($selectedIds[(string) $row['item']['id']]);
+            array_splice($selected, $index, 1);
+            $tierCounts[$tier] = max(0, ($tierCounts[$tier] ?? 1) - 1);
+        };
+        $findRemovable = function (callable $predicate) use (&$selected, &$tierCounts, $max): ?int {
+            $presentTiers = 0;
+            foreach ($tierCounts as $count) {
+                if ($count > 0) {
+                    $presentTiers++;
+                }
+            }
+            for ($i = count($selected) - 1; $i >= 0; $i--) {
+                if (!$predicate($selected[$i])) {
+                    continue;
+                }
+                $tier = strtolower((string) $selected[$i]['item']['tier']);
+                if ($presentTiers >= 3 && ($tierCounts[$tier] ?? 0) <= 1) {
+                    continue;
+                }
+                return $i;
+            }
+            return null;
+        };
+
+        $must = array();
+        if ($persona === 'luna') {
+            $must[] = $bestWhere(function ($row) {
+                return !empty($row['item']['charity']);
+            });
+        }
+        if (!empty($context['space']) || $persona === 'sage') {
+            $must[] = $bestWhere(function ($row) {
+                return self::external_is_large_format($row['item']);
+            });
+        }
+        if ($persona === 'echo' && !empty($context['elements'])) {
+            $must[] = $bestWhere(function ($row) {
+                return (float) ($row['element_bonus'] ?? 0) > 0;
+            });
+        }
+        foreach ($must as $row) {
+            if (is_array($row)) {
+                $add($row);
+            }
+        }
+
+        foreach (array('low', 'mid', 'high') as $tier) {
+            if (($tierCounts[$tier] ?? 0) > 0) {
+                continue;
+            }
+            $row = $bestWhere(function ($candidate) use ($tier) {
+                return strtolower((string) $candidate['item']['tier']) === $tier;
+            });
+            if (is_array($row)) {
+                $add($row);
+            }
+        }
+
+        if ($persona === 'luna') {
+            $cheap = function ($rows) {
+                return count(array_filter($rows, function ($row) {
+                    return (float) ($row['item']['price_usd'] ?? 0) > 0 && (float) $row['item']['price_usd'] <= 120;
+                }));
+            };
+            $guard = 0;
+            while ($cheap($selected) < 2 && $guard++ < 4) {
+                $row = $bestWhere(function ($candidate) {
+                    return (float) ($candidate['item']['price_usd'] ?? 0) > 0 && (float) $candidate['item']['price_usd'] <= 120;
+                });
+                if (!is_array($row)) {
+                    break;
+                }
+                if (count($selected) >= $max) {
+                    $index = $findRemovable(function ($candidate) {
+                        return (float) ($candidate['item']['price_usd'] ?? 0) > 120;
+                    });
+                    if ($index === null) {
+                        break;
+                    }
+                    $removeAt($index);
+                }
+                if (!$add($row)) {
+                    break;
+                }
+            }
+        } elseif ($persona === 'sage') {
+            $upperCount = function ($rows) {
+                return count(array_filter($rows, function ($row) {
+                    return in_array(strtolower((string) $row['item']['tier']), array('mid', 'high'), true);
+                }));
+            };
+            $guard = 0;
+            while ($upperCount($selected) < 2 && $guard++ < 4) {
+                $row = $bestWhere(function ($candidate) {
+                    return in_array(strtolower((string) $candidate['item']['tier']), array('mid', 'high'), true);
+                });
+                if (!is_array($row)) {
+                    break;
+                }
+                if (count($selected) >= $max) {
+                    $index = $findRemovable(function ($candidate) {
+                        return strtolower((string) $candidate['item']['tier']) === 'low';
+                    });
+                    if ($index === null) {
+                        break;
+                    }
+                    $removeAt($index);
+                }
+                if (!$add($row)) {
+                    break;
+                }
+            }
+        }
+
+        $desired = min($max, max($min, 4));
+        while (count($selected) < $desired) {
+            $row = $bestWhere(function ($candidate) use (&$tierCounts) {
+                $tier = strtolower((string) $candidate['item']['tier']);
+                return ($tierCounts[$tier] ?? 0) < 2;
+            });
+            if (!is_array($row) || !$add($row)) {
+                break;
+            }
+        }
+        $guard = 0;
+        while (count($selected) < $min && $guard++ < 4) {
+            $row = $bestWhere(function ($candidate) {
+                return true;
+            });
+            if (!is_array($row) || !$add($row)) {
+                break;
+            }
+        }
+        while (count($selected) > $max) {
+            $index = $findRemovable(function ($candidate) {
+                return true;
+            });
+            if ($index === null) {
+                break;
+            }
+            $removeAt($index);
+        }
+
+        usort($selected, function ($a, $b) {
+            if ($a['score'] === $b['score']) {
+                return $a['order'] <=> $b['order'];
+            }
+            return $b['score'] <=> $a['score'];
+        });
+        return $selected;
+    }
+
+    /** @param array<string, mixed> $context */
+    private static function external_why_parts(array $item, array $context, array $rec): array {
+        $notes  = array_values((array) ($item['notes'] ?? array()));
+        $note   = $notes ? (string) $notes[0] : 'fragrance';
+        $family = (string) ($item['scent_family'] ?? 'scent');
+        $hint   = trim((string) ($item['why_hint'] ?? ''));
+        $hint   = rtrim($hint, ". \t");
+        $cardNames = (array) ($context['card_names'] ?? array());
+        $card   = $cardNames ? (string) $cardNames[0] : '';
+        $elements = (array) ($context['elements'] ?? array());
+        $element = $elements ? ucfirst((string) $elements[0]) : '';
+
+        if (!empty($context['sleep'])) {
+            $setting = 'the wind-down you described at night';
+        } elseif (!empty($context['focus'])) {
+            $setting = 'the focused desk stretch you described';
+        } elseif (!empty($context['space'])) {
+            $setting = 'the larger, busier room you described';
+        } else {
+            $matchedOccasion = '';
+            foreach ((array) ($item['occasion'] ?? array()) as $occasion) {
+                if ($occasion !== '' && strpos((string) $context['text'], strtolower((string) $occasion)) !== false) {
+                    $matchedOccasion = (string) $occasion;
+                    break;
+                }
+            }
+            $matchedMood = '';
+            foreach ((array) ($item['mood'] ?? array()) as $mood) {
+                if ($mood !== '' && strpos((string) $context['text'], strtolower((string) $mood)) !== false) {
+                    $matchedMood = (string) $mood;
+                    break;
+                }
+            }
+            if ($matchedOccasion !== '') {
+                $setting = 'the "' . $matchedOccasion . '" moment you described';
+            } elseif ($matchedMood !== '') {
+                $setting = 'the ' . $matchedMood . ' direction you described';
+            } else {
+                $setting = 'the brief you described';
+            }
+        }
+
+        $lead = $hint !== '' ? ucfirst($hint) . '.' : '';
+        $whyNotes = $lead . ' For ' . $setting . ', the ' . $note . ' note is the part that fits';
+        if ($card !== '') {
+            $whyNotes .= ', and your ' . $card . ' card' . ($element !== '' ? ' points its ' . $element . ' element' : '') . ' toward ' . $family;
+        }
+        $whyNotes .= '.';
+
+        $format = strtolower((string) ($item['format'] ?? ''));
+        if ($format === 'candle') {
+            if (!empty($context['sleep'])) {
+                $ritual = 'Light it 20 minutes before bed in the bedroom, then blow it out.';
+            } elseif (!empty($context['focus'])) {
+                $ritual = 'Light it at the desk for one 25-minute work block, then pause.';
+            } elseif (!empty($context['space'])) {
+                $ritual = 'Light it in the lobby for the first hour of arrivals.';
+            } else {
+                $ritual = 'Light it for 30 minutes in the room you named, then let it cool.';
+            }
+        } elseif ($format === 'room spray') {
+            $ritual = 'Spray twice in the hallway five minutes before guests arrive.';
+        } elseif (strpos($format, 'essential oil') !== false) {
+            $ritual = 'Add three drops to the diffuser for a 30-minute morning block.';
+        } elseif (in_array($format, array('cologne', 'eau de toilette', 'eau de parfum'), true)) {
+            $ritual = 'Apply one spray at the wrist before you leave, then check it at midday.';
+        } elseif ($format === 'hand cream') {
+            $ritual = 'Massage a small amount into your hands after the evening dishes.';
+        } elseif (strpos($format, 'diffuser') !== false) {
+            $ritual = 'Place it in the entryway and rotate the reeds once a week.';
+        } else {
+            $ritual = 'Use it for 30 minutes in the room you named, then air the space.';
+        }
+
+        if ($family === 'citrus') {
+            $caveat = 'Avoid it if you want a quiet, low-scent room or dislike bright citrus.';
+        } elseif ($family === 'smoky') {
+            $caveat = 'Not for a nursery, a pet area, or anyone sensitive to smoke.';
+        } elseif (in_array($format, array('cologne', 'eau de toilette', 'eau de parfum'), true)) {
+            $caveat = 'Skip it in scent-free offices or around people who dislike perfume.';
+        } elseif (strpos($format, 'essential oil') !== false) {
+            $caveat = 'Keep it away from cats and dilute it before any skin use.';
+        } elseif ($format === 'candle') {
+            $caveat = 'Not ideal in a small room with pets or around anyone scent-sensitive.';
+        } else {
+            $caveat = 'Skip it if the room must stay scent-free or someone nearby is sensitive.';
+        }
+
+        return array(
+            'why_notes'  => $whyNotes,
+            'why_ritual' => $ritual,
+            'why_caveat' => $caveat,
+            'why_read'   => 'Why this pairing: ' . $whyNotes . ' Ritual: ' . $ritual . ' Caveat: ' . $caveat,
+        );
     }
 
     /** @return array{quote:string,products:array,external_products:array} */

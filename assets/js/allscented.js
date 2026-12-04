@@ -1213,7 +1213,20 @@ var AIChatEngine = (function () {
             category: Array.isArray(item.category) ? item.category : [],
             notes: Array.isArray(item.notes) ? item.notes : [],
             tags: Array.isArray(item.tags) ? item.tags : [],
-            reason: externalReason(item, selected, cue),
+            price_usd: item.price_usd || 0,
+            price_label: item.price_label || '',
+            tier: item.tier || '',
+            format: item.format || '',
+            scent_family: item.scent_family || '',
+            mood: Array.isArray(item.mood) ? item.mood : [],
+            occasion: Array.isArray(item.occasion) ? item.occasion : [],
+            charity: item.charity || null,
+            why_hint: item.why_hint || '',
+            why_notes: item.why_notes || '',
+            why_ritual: item.why_ritual || '',
+            why_caveat: item.why_caveat || '',
+            why_read: item.why_read || '',
+            reason: item.why_read || item.reason || externalReason(item, selected, cue),
             quote: cue === 'your choices' ? '' : cue
         };
     }
@@ -2337,8 +2350,22 @@ var EchoRitual = (function () {
         if (card.brand) body.appendChild(createEl("span", "echo-scent-brand", card.brand));
         body.appendChild(createEl("h3", "echo-scent-name", card.name || ""));
         if (card.retailer) body.appendChild(createEl("span", "echo-scent-retailer", "Sold by " + card.retailer));
+        var priceLabel = card.price_label || card.price || "";
+        var tier = String(card.tier || "").toLowerCase();
+        if (priceLabel || tier === "low" || tier === "mid" || tier === "high") {
+            var meta = createEl("div", "echo-scent-meta");
+            if (priceLabel) meta.appendChild(createEl("span", "echo-scent-price", priceLabel));
+            if (tier === "low" || tier === "mid" || tier === "high") {
+                meta.appendChild(createEl("span", "echo-scent-tier echo-scent-tier-" + tier,
+                    tier.charAt(0).toUpperCase() + tier.slice(1)));
+            }
+            body.appendChild(meta);
+        }
         if (card.notes) body.appendChild(createEl("span", "echo-scent-notes", card.notes));
         body.appendChild(whyBlock(card));
+        if (card.charity && card.charity.program) {
+            body.appendChild(createEl("p", "echo-scent-charity", "Supports: " + card.charity.program));
+        }
         var href = safeHref(card.url || card.link);
         if (href) {
             var retailer = card.retailer || "the retailer";

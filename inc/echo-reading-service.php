@@ -723,7 +723,7 @@ function allscented_echo_why_read($product, $drawn, $rank, $energy) {
 
 function allscented_echo_external_catalog() {
     static $catalog = null;
-    if ($catalog !== null) {
+    if (is_array($catalog)) {
         return $catalog;
     }
     $catalog = array();
@@ -731,15 +731,6 @@ function allscented_echo_external_catalog() {
         $loaded = AllScented_AI_Upstream::external_catalog();
         if (is_array($loaded)) {
             $catalog = $loaded;
-            return $catalog;
-        }
-    }
-    $path = __DIR__ . '/as-ai/data/external-catalog.json';
-    if (is_readable($path)) {
-        $raw = file_get_contents($path);
-        $decoded = json_decode((string) $raw, true);
-        if (is_array($decoded)) {
-            $catalog = $decoded;
         }
     }
     return $catalog;
@@ -776,85 +767,87 @@ function allscented_echo_external_signals($drawn, $topic) {
     return array_values(array_unique(array_filter($signals, 'strlen')));
 }
 
-function allscented_echo_external_picks($drawn, $topic, $limit = 3) {
-    $catalog = allscented_echo_external_catalog();
-    if (!$catalog) {
+function allscented_echo_external_seed($drawn, $topic) {
+    $keywords = array();
+    $card_names = array();
+    $elements = array();
+    foreach ((array) $drawn as $item) {
+        $card = isset($item['card']) && is_array($item['card']) ? $item['card'] : array();
+        $name = allscented_echo_card_name($card);
+        if ($name !== '' && $name !== 'this card') {
+            $card_names[] = $name;
+        }
+        $element = strtolower(allscented_echo_element_name($card['element'] ?? ''));
+        if ($element !== '') {
+            $elements[] = $element;
+        }
+        foreach (allscented_echo_card_keywords($card, 6) as $keyword) {
+            $keyword = strtolower(trim((string) $keyword));
+            if ($keyword !== '') {
+                $keywords[] = $keyword;
+            }
+        }
+    }
+    $topic_data = allscented_echo_topic($topic);
+    return array(
+        'signals' => allscented_echo_external_signals($drawn, $topic),
+        'keywords' => array_values(array_unique($keywords)),
+        'card_names' => array_values(array_unique($card_names)),
+        'elements' => array_values(array_unique($elements)),
+        'topic' => $topic_data['label'],
+    );
+}
+
+/**
+ * Echo external picks now use the same server-side matcher, tier coverage,
+ * persona bias and why-parts builder as the live advisor. No second scoring
+ * loop lives here.
+ */
+function allscented_echo_external_picks($drawn, $topic, $limit = 4) {
+    if (!class_exists('AllScented_AI_Upstream') || !method_exists('AllScented_AI_Upstream', 'match_external')) {
         return array();
     }
-    $signals = allscented_echo_external_signals($drawn, $topic);
-    $scored = array();
-    foreach ($catalog as $index => $item) {
-        $score = 0;
-        $pool = array();
-        foreach (array('notes' => 7, 'tags' => 4, 'category' => 4) as $field => $weight) {
-            if (empty($item[$field]) || !is_array($item[$field])) {
-                continue;
-            }
-            foreach ($item[$field] as $value) {
-                $value = strtolower((string) $value);
-                if ($value === '') {
-                    continue;
-                }
-                $pool[] = array('value' => $value, 'weight' => $weight);
-            }
-        }
-        foreach ($pool as $entry) {
-            foreach ($signals as $signal) {
-                if ($signal !== '' && (strpos($entry['value'], $signal) !== false || strpos($signal, $entry['value']) !== false)) {
-                    $score += $entry['weight'];
-                    break;
-                }
-            }
-        }
-        $scored[] = array('item' => $item, 'score' => $score, 'order' => $index);
-    }
-    usort($scored, function ($a, $b) {
-        if ($a['score'] === $b['score']) {
-            return $a['order'] - $b['order'];
-        }
-        return $b['score'] - $a['score'];
-    });
-
-    $energy = allscented_echo_energy_word($drawn);
-    $first = isset($drawn[0]['card']) ? $drawn[0]['card'] : array();
-    $firstName = allscented_echo_card_name($first);
-    $position = isset($drawn[0]['position']['key']) ? allscented_echo_position_label($drawn[0]['position']['key']) : 'this spread';
+    $limit = max(3, min(5, (int) $limit));
+    $seed = allscented_echo_external_seed($drawn, $topic);
+    $rows = AllScented_AI_Upstream::match_external('echo', array(), '', array(), '', 3, $limit, $seed);
 
     $picks = array();
-    foreach (array_slice($scored, 0, max(0, (int) $limit)) as $row) {
-        $item = $row['item'];
+    foreach (array_slice($rows, 0, $limit) as $item) {
         if (empty($item['name'])) {
             continue;
         }
         $notes = isset($item['notes']) && is_array($item['notes']) ? $item['notes'] : array();
         $notes_text = implode(', ', array_filter(array_map('strval', $notes), 'strlen'));
+        $link = !empty($item['link']) ? (string) $item['link'] : (string) ($item['url'] ?? '');
         $affiliate = !empty($item['affiliate_url']) ? (string) $item['affiliate_url'] : '';
-        $url = $affiliate !== '' ? $affiliate : (string) ($item['url'] ?? ($item['link'] ?? ''));
-        $family = 'external';
-        if (!empty($item['category']) && is_array($item['category'])) {
-            $family = implode(' / ', array_map('strval', $item['category']));
-        }
-        $why_notes = 'External pick: ' . ($notes_text !== '' ? 'the ' . $notes_text . ' in ' . $item['name'] : $item['name'])
-            . ' echo the ' . $energy['word'] . ' direction from ' . $firstName . ' in "' . $position . '".';
-        $why_ritual = 'Try it for one 20-minute block before a decision, then note whether the room or your body feels different.';
-        $why_caveat = 'Skip it if you are sensitive to ' . ($notes_text !== '' ? $notes_text : 'fragrance') . ', or if the space needs to stay scent-free.';
         $picks[] = array(
             'id' => (string) ($item['id'] ?? ''),
             'brand' => (string) ($item['brand'] ?? ''),
             'name' => (string) $item['name'],
             'notes' => $notes_text,
-            'family' => $family,
+            'family' => !empty($item['scent_family']) ? (string) $item['scent_family'] : 'external',
+            'scent_family' => (string) ($item['scent_family'] ?? ''),
+            'category' => array_values((array) ($item['category'] ?? array())),
             'retailer' => (string) ($item['retailer'] ?? 'External retailer'),
-            'url' => $url,
-            'link' => $url,
+            'url' => $link,
+            'link' => $link,
+            'affiliate_url' => $affiliate,
             'external' => true,
             'sponsored' => $affiliate !== '',
             'source' => 'external',
             'brand_color' => (string) ($item['brand_color'] ?? '#1c1c1c'),
-            'why_notes' => $why_notes,
-            'why_ritual' => $why_ritual,
-            'why_caveat' => $why_caveat,
-            'why_read' => 'Why this pairing: ' . $why_notes . ' Ritual: ' . $why_ritual . ' Caveat: ' . $why_caveat,
+            'price_usd' => (float) ($item['price_usd'] ?? 0),
+            'price_label' => (string) ($item['price_label'] ?? ''),
+            'tier' => (string) ($item['tier'] ?? ''),
+            'format' => (string) ($item['format'] ?? ''),
+            'charity' => $item['charity'] ?? null,
+            'why_hint' => (string) ($item['why_hint'] ?? ''),
+            'why_notes' => (string) ($item['why_notes'] ?? ''),
+            'why_ritual' => (string) ($item['why_ritual'] ?? ''),
+            'why_caveat' => (string) ($item['why_caveat'] ?? ''),
+            'why_read' => (string) ($item['why_read'] ?? ''),
+            'reason' => (string) ($item['why_read'] ?? ''),
+            'quote' => (string) ($item['quote'] ?? ''),
         );
     }
     return $picks;
@@ -913,7 +906,7 @@ function allscented_echo_build_closing($drawn, $topic) {
         'elements' => $energy['elements'],
         'summary' => $summary,
         'cards' => array($main, $backup),
-        'external_cards' => allscented_echo_external_picks($drawn, $topic, 3),
+        'external_cards' => allscented_echo_external_picks($drawn, $topic, 4),
         'sovereignty_line' => allscented_echo_content()['closing']['sovereignty_line'],
         'sovereignty_text' => 'A reading shows the energy of this moment. Your choices can change the direction at any time. You do not need to buy anything.',
         'caveat' => 'You do not need any of these scents. The reading is already complete without them.',

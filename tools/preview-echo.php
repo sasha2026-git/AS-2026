@@ -14,6 +14,15 @@
 
 declare(strict_types=1);
 
+if (!defined('ABSPATH')) {
+    define('ABSPATH', dirname(__DIR__) . '/');
+}
+if (!defined('ALLSCENTED_AI_DIR')) {
+    define('ALLSCENTED_AI_DIR', dirname(__DIR__) . '/inc/as-ai');
+}
+require_once ALLSCENTED_AI_DIR . '/class-text.php';
+require_once ALLSCENTED_AI_DIR . '/class-upstream.php';
+
 require_once __DIR__ . '/../inc/ai-safety.php';
 require_once __DIR__ . '/../inc/luna-service.php';
 require_once __DIR__ . '/../inc/echo-reading-service.php';

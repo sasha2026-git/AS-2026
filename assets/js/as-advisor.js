@@ -1378,8 +1378,36 @@
         name.textContent = String(product.name);
         body.appendChild(name);
 
-        appendReason(body, product);
+        var priceLabel = stringValue(product.price_label) || stringValue(product.price);
+        var tier = stringValue(product.tier).toLowerCase();
+        if (priceLabel || tier) {
+            var meta = document.createElement('div');
+            meta.className = 'as-advisor-card-meta';
+            if (priceLabel) {
+                var priceLine = document.createElement('span');
+                priceLine.className = 'as-advisor-card-price';
+                priceLine.textContent = priceLabel;
+                meta.appendChild(priceLine);
+            }
+            if (tier === 'low' || tier === 'mid' || tier === 'high') {
+                var tierChip = document.createElement('span');
+                tierChip.className = 'as-advisor-tier-chip as-advisor-tier-' + tier;
+                tierChip.textContent = tier.charAt(0).toUpperCase() + tier.slice(1);
+                meta.appendChild(tierChip);
+            }
+            body.appendChild(meta);
+        }
+
+        appendExternalReason(body, product);
         appendNotes(body, product);
+
+        var charity = product.charity;
+        if (charity && stringValue(charity.program)) {
+            var charityLine = document.createElement('p');
+            charityLine.className = 'as-advisor-card-charity';
+            charityLine.textContent = 'Supports: ' + stringValue(charity.program);
+            body.appendChild(charityLine);
+        }
 
         var footer = document.createElement('div');
         footer.className = 'as-advisor-card-footer';
@@ -1391,6 +1419,29 @@
 
         card.appendChild(body);
         return card;
+    }
+
+    function appendExternalReason(container, product) {
+        var segments = [
+            ['Why', stringValue(product.why_notes)],
+            ['Ritual', stringValue(product.why_ritual)],
+            ['Caveat', stringValue(product.why_caveat)]
+        ];
+        var rendered = false;
+        for (var i = 0; i < segments.length; i++) {
+            if (!segments[i][1]) {
+                continue;
+            }
+            var line = document.createElement('p');
+            line.className = 'as-advisor-card-reason';
+            line.appendChild(document.createTextNode(segments[i][0] + ': ' + segments[i][1]));
+            container.appendChild(line);
+            rendered = true;
+        }
+        if (rendered) {
+            return;
+        }
+        appendReason(container, product);
     }
 
     function appendReason(container, product) {
