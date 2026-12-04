@@ -304,6 +304,29 @@ function verify_render_front_page() {
     return $html;
 }
 
+function verify_render_footer() {
+    static $html = null;
+    if ($html !== null) {
+        return $html;
+    }
+    $theme_dir = dirname(__DIR__);
+    $code = "define('ABSPATH', " . var_export(ABSPATH, true) . ");"
+        . "function get_theme_mod(\$name, \$default = false) { return \$default; }"
+        . "function get_stylesheet_directory() { return " . var_export($theme_dir, true) . "; }"
+        . "function get_stylesheet_directory_uri() { return 'https://example.test/wp-content/themes/allscented'; }"
+        . "function home_url(\$path = '') { return 'https://example.test' . \$path; }"
+        . "function esc_url(\$url) { return htmlspecialchars((string) \$url, ENT_QUOTES, 'UTF-8'); }"
+        . "function esc_html(\$text) { return htmlspecialchars((string) \$text, ENT_QUOTES, 'UTF-8'); }"
+        . "function wp_nav_menu(\$args = array()) { if (isset(\$args['fallback_cb']) && is_callable(\$args['fallback_cb'])) { call_user_func(\$args['fallback_cb']); } }"
+        . "function wp_footer() {}"
+        . "include " . var_export($theme_dir . '/footer.php', true) . ";";
+    list($html, $status) = verify_php_cli_value($code);
+    if ($status !== 0) {
+        $html = '';
+    }
+    return $html;
+}
+
 function verify_php_cli_value($code) {
     $php = PHP_BINARY !== '' ? PHP_BINARY : 'php';
     $cmd = escapeshellarg($php) . ' -d display_errors=0 -d error_reporting=0 -r ' . escapeshellarg($code) . ' 2>/dev/null';
@@ -424,6 +447,18 @@ verify_assert(strpos($front_html, 'guide-cta') !== false
     'the inner guide CTA is a span, not a second anchor');
 $front_cjk = preg_match_all(verify_cjk_regex(), $front_html, $front_cjk_matches);
 verify_assert($front_cjk === 0, 'rendered homepage HTML contains zero CJK characters', $front_cjk . ' hit(s)');
+
+$footer_html = verify_render_footer();
+$footer_anchor_match = array();
+$footer_anchor_count = preg_match('/<a\b[^>]*href="([^"]*\/affiliate-disclosure\/)"[^>]*>Affiliate Disclosure<\/a>/i', $footer_html, $footer_anchor_match);
+$footer_anchor_html = $footer_anchor_count ? $footer_anchor_match[0] : '';
+$footer_link = $footer_anchor_count ? $footer_anchor_match[1] : '';
+$footer_external_rel = preg_match('/\brel="[^"]*(?:external|nofollow|sponsored|noopener|noreferrer)[^"]*"/i', $footer_anchor_html) === 1;
+verify_assert($footer_anchor_count === 1
+    && $footer_link === home_url('/affiliate-disclosure/')
+    && !$footer_external_rel,
+    'footer links Affiliate Disclosure as an internal page with no outbound rel',
+    'link ' . ($footer_link !== '' ? $footer_link : 'missing') . ($footer_external_rel ? ', outbound rel present' : ''));
 
 $js_src = (string) file_get_contents(__DIR__ . '/../assets/js/allscented.js');
 $js_adv = (string) file_get_contents(__DIR__ . '/../assets/js/as-advisor.js');

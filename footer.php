@@ -55,6 +55,7 @@
                             echo '<ul class="footer-menu">';
                             $links = array(
                                 'Privacy Policy'    => home_url('/privacy/'),
+                                'Affiliate Disclosure' => home_url('/affiliate-disclosure/'),
                                 'Terms of Service'  => home_url('/terms-of-service/'),
                                 'Shipping & Returns' => home_url('/shipping-returns/'),
                             );
