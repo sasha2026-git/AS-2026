@@ -3,7 +3,7 @@ Theme Name: Allscented
 Theme URI: https://github.com/sasha2026-git/AS-2026
 Author: Sasha
 Description: Allscented fragrance brand — child theme of Hello Elementor. Built from v20 preview (AI consultation flow + smart pagination).
-Version: 1.15.2
+Version: 1.16.0
 Template: hello-elementor
 Text Domain: allscented
 */
@@ -12,6 +12,7 @@ Text Domain: allscented
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* Changelog
+ * v1.16.0 - AI synthesis SEO/GEO: keyword H1, three server-rendered explainers and guide comparison, six-question FAQ with matching FAQPage schema, WebApplication schema
  * v1.15.2 - Luná and all personas internalize healing-library concepts: 26 inline book citations removed, prompts forbid naming books/authors/studies, denylist gate added to verify-echo
  * v1.15.1 - Echo card artwork restored (22 Major Arcana WebP + designed Minor Arcana faces, reversed rotation), suggestion chips capped at 3/2/1 columns by breakpoint
  * v1.15.0 - English-only frontend: Echo & Luná content translated, per-round free-text follow-ups with contextual suggestions, external picks with why/ritual/caveat, unified suggestion-in-composer input for all three personas; fixed time-of-day element weighting
@@ -1049,3 +1050,51 @@ body.admin-bar .fixed.top-0 { top: 32px; }
 .echo-scent-why-label{font-family:'Hanken Grotesk',sans-serif;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--secondary);padding-top:2px}
 .echo-scent-why-text{min-width:0}
 .echo-scent-note{font-size:11px;line-height:1.5;color:var(--on-surface-variant)}
+
+/* ── AI synthesis SEO / GEO explainer ── */
+.ai-synthesis-explainer{padding-bottom:32px}
+.ai-synthesis-explainer__card{border-radius:24px;padding:clamp(20px,4vw,40px)}
+.ai-synthesis-explainer__block+.ai-synthesis-explainer__block{margin-top:36px;padding-top:36px;border-top:1px solid color-mix(in srgb,var(--outline-variant)45%,transparent)}
+.ai-synthesis-explainer__heading{margin:0 0 12px;color:var(--on-surface);font-size:clamp(24px,3.2vw,32px);line-height:1.25}
+.ai-synthesis-explainer__block p{max-inline-size:72ch;margin:0 0 12px;font-family:'Hanken Grotesk',sans-serif;font-size:15px;line-height:1.75;color:var(--on-surface-variant)}
+.ai-synthesis-explainer__block p:last-child{margin-bottom:0}
+.ai-synthesis-explainer__block>.ai-synthesis-explainer__lead{font-size:17px;line-height:1.65;color:var(--on-surface)}
+
+.ai-guide-table-wrap{max-inline-size:100%;margin-top:18px;overflow-x:auto;border:1px solid color-mix(in srgb,var(--outline-variant)55%,transparent);border-radius:14px;background:color-mix(in srgb,var(--surface-container-lowest)88%,transparent);-webkit-overflow-scrolling:touch}
+.ai-guide-table-wrap:focus-visible{outline:2px solid var(--secondary);outline-offset:3px}
+.ai-guide-table{width:100%;min-width:760px;border-collapse:separate;border-spacing:0;font-family:'Hanken Grotesk',sans-serif;font-size:14px;line-height:1.55;color:var(--on-surface-variant)}
+.ai-guide-table th,.ai-guide-table td{padding:14px 16px;text-align:left;vertical-align:top;border-bottom:1px solid color-mix(in srgb,var(--outline-variant)40%,transparent)}
+.ai-guide-table thead th{background:color-mix(in srgb,var(--secondary-container)24%,var(--surface-container-lowest));color:var(--secondary);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.ai-guide-table thead th:first-child,.ai-guide-table tbody th{position:sticky;inset-inline-start:0;width:130px;z-index:2}
+.ai-guide-table thead th:first-child{z-index:3;background:color-mix(in srgb,var(--secondary-container)30%,var(--surface-container-lowest))}
+.ai-guide-table tbody th{background:color-mix(in srgb,var(--surface-container-high)88%,transparent);color:var(--on-surface);font-weight:600}
+.ai-guide-table tbody tr:last-child>th,.ai-guide-table tbody tr:last-child>td{border-bottom:0}
+
+.ai-synthesis-quote{margin:22px 0 0;padding:18px 20px;border-inline-start:3px solid var(--secondary);border-radius:0 14px 14px 0;background:color-mix(in srgb,var(--secondary-container)20%,transparent)}
+.ai-synthesis-quote p{margin:0;font-family:'Playfair Display',serif;font-size:20px;font-style:italic;line-height:1.5;color:var(--on-surface)}
+.ai-synthesis-quote cite{display:block;margin-top:8px;font-family:'Hanken Grotesk',sans-serif;font-size:12px;font-style:normal;letter-spacing:.04em;color:var(--on-surface-variant)}
+
+.ai-synthesis-faq{padding-bottom:40px}
+.ai-synthesis-faq__card{border-radius:24px;padding:clamp(20px,4vw,36px)}
+.ai-synthesis-faq__card>.ai-synthesis-explainer__heading{margin-bottom:8px}
+.ai-synthesis-faq__item{border-top:1px solid color-mix(in srgb,var(--outline-variant)45%,transparent)}
+.ai-synthesis-faq__item summary{position:relative;display:block;padding:16px 30px 16px 0;color:var(--on-surface);font-family:'Hanken Grotesk',sans-serif;font-size:15px;font-weight:600;line-height:1.5;list-style:none;cursor:pointer}
+.ai-synthesis-faq__item summary::-webkit-details-marker{display:none}
+.ai-synthesis-faq__item summary::after{content:'+';position:absolute;inset-block-start:50%;inset-inline-end:4px;transform:translateY(-50%);color:var(--secondary);font-size:20px;font-weight:400;line-height:1}
+.ai-synthesis-faq__item[open] summary::after{content:'−'}
+.ai-synthesis-faq__item summary:focus-visible{outline:2px solid var(--secondary);outline-offset:3px;border-radius:4px}
+.ai-synthesis-faq__item p{max-inline-size:72ch;margin:0;padding:0 36px 18px 0;font-family:'Hanken Grotesk',sans-serif;font-size:15px;line-height:1.75;color:var(--on-surface-variant)}
+
+@media(max-width:767px){
+  .ai-synthesis-explainer__card,.ai-synthesis-faq__card{padding:20px}
+  .ai-synthesis-explainer__block+.ai-synthesis-explainer__block{margin-top:28px;padding-top:28px}
+  .ai-guide-table{min-width:680px}
+  .ai-guide-table th,.ai-guide-table td{padding:12px 14px}
+  .ai-synthesis-quote{padding:16px}
+  .ai-synthesis-quote p{font-size:18px}
+  .ai-synthesis-faq__item p{padding-inline-end:0}
+}
+@media(max-width:380px){
+  .ai-synthesis-explainer__card,.ai-synthesis-faq__card{padding:16px}
+  .ai-guide-table{min-width:640px}
+}

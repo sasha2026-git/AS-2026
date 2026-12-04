@@ -13,6 +13,70 @@ require_once __DIR__ . '/../inc/ai-safety.php';
 require_once __DIR__ . '/../inc/luna-service.php';
 require_once __DIR__ . '/../inc/echo-reading-service.php';
 
+// Minimal WordPress shims for rendering page-ai-synthesis.php in this CLI harness.
+if (!class_exists('AllScented_AI_Config')) {
+    class AllScented_AI_Config {
+        public static function enabled() {
+            return true;
+        }
+
+        public static function max_rounds() {
+            return 5;
+        }
+    }
+}
+if (!function_exists('get_header')) {
+    function get_header() {}
+}
+if (!function_exists('get_footer')) {
+    function get_footer() {}
+}
+if (!function_exists('allscented_field')) {
+    function allscented_field($key, $default = null, $post_id = null) {
+        return $default;
+    }
+}
+if (!function_exists('allscented_image_url')) {
+    function allscented_image_url($key, $default = '') {
+        return $default;
+    }
+}
+if (!function_exists('allscented_ai_ui_strings')) {
+    function allscented_ai_ui_strings() {
+        return array();
+    }
+}
+if (!function_exists('wp_json_encode')) {
+    function wp_json_encode($value, $flags = 0, $depth = 512) {
+        return json_encode($value, $flags, $depth);
+    }
+}
+if (!function_exists('esc_html')) {
+    function esc_html($text) {
+        return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+    }
+}
+if (!function_exists('esc_attr')) {
+    function esc_attr($text) {
+        return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+    }
+}
+if (!function_exists('esc_url')) {
+    function esc_url($url) {
+        return htmlspecialchars((string) $url, ENT_QUOTES, 'UTF-8');
+    }
+}
+if (!function_exists('__')) {
+    function __($text, $domain = null) {
+        return $text;
+    }
+}
+if (!function_exists('esc_attr__')) {
+    function esc_attr__($text, $domain = null) {
+        return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+    }
+}
+
 // Task B still reads the retired name_cn/name_en keys at runtime; those
 // warnings are expected until the renderer switches to `name`. Suppress only
 // this known transitional warning so real warnings from the harness still show.
@@ -142,6 +206,68 @@ function verify_strip_frontmatter($text) {
         return substr($text, strlen($match[0]));
     }
     return $text;
+}
+
+function verify_plain_text($html) {
+    $text = strip_tags((string) $html);
+    $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    return trim(preg_replace('/\s+/u', ' ', $text));
+}
+
+function verify_visible_text($html) {
+    $html = preg_replace('#<script\b[^>]*>.*?</script>#is', ' ', (string) $html);
+    $html = preg_replace('#<style\b[^>]*>.*?</style>#is', ' ', $html);
+    $html = preg_replace('#<[^>]*class=(["\'])[^"\']*\bsr-only\b[^"\']*\1[^>]*>.*?</[^>]+>#is', ' ', $html);
+    return verify_plain_text($html);
+}
+
+function verify_visible_word_count($text) {
+    $count = 0;
+    foreach (preg_split('/\s+/u', trim((string) $text), -1, PREG_SPLIT_NO_EMPTY) as $token) {
+        if (preg_match('/[\p{L}\p{N}]/u', $token)) {
+            $count++;
+        }
+    }
+    return $count;
+}
+
+function verify_render_ai_synthesis_page() {
+    static $html = null;
+    if ($html !== null) {
+        return $html;
+    }
+    ob_start();
+    include dirname(__DIR__) . '/page-ai-synthesis.php';
+    $html = (string) ob_get_clean();
+    return $html;
+}
+
+function verify_extract_json_ld($html) {
+    $blocks = array();
+    if (!preg_match_all('#<script\b[^>]*type=(["\'])application/ld\+json\1[^>]*>(.*?)</script>#is', (string) $html, $matches)) {
+        return $blocks;
+    }
+    foreach ($matches[2] as $index => $json) {
+        $decoded = json_decode(trim($json), true);
+        if (is_array($decoded)) {
+            $blocks[] = $decoded;
+        }
+    }
+    return $blocks;
+}
+
+function verify_faq_visible_pairs($html) {
+    $pairs = array();
+    if (!preg_match_all('#<details\b[^>]*class=(["\'])[^"\']*ai-synthesis-faq__item[^"\']*\1[^>]*>\s*<summary[^>]*>(.*?)</summary>\s*<p[^>]*>(.*?)</p>#is', (string) $html, $matches)) {
+        return $pairs;
+    }
+    foreach ($matches[2] as $index => $question) {
+        $pairs[] = array(
+            'question' => verify_plain_text($question),
+            'answer'   => verify_plain_text($matches[3][$index]),
+        );
+    }
+    return $pairs;
 }
 
 echo "Echo engine verification\n";
@@ -507,6 +633,89 @@ if ($denylist_hits) {
 verify_assert(count($denylist_hits) === 0,
     'Denylist scan: no book/author/research citations in rendered content or prompts',
     count($denylist_hits) . ' hit(s)');
+
+/* ---- On-page SEO + GEO (v1.16.0) ---- */
+$ai_page_html = verify_render_ai_synthesis_page();
+$ai_visible_text = verify_visible_text($ai_page_html);
+
+$h1_count = preg_match_all('/<h1\b/i', $ai_page_html);
+$h1_text = '';
+if (preg_match('#<h1\b[^>]*>(.*?)</h1>#is', $ai_page_html, $h1_match)) {
+    $h1_text = verify_plain_text($h1_match[1]);
+}
+verify_assert($h1_count === 1 && strpos($h1_text, 'AI Scent Consultation') !== false,
+    'AI synthesis page renders exactly one H1 containing AI Scent Consultation',
+    'H1 count ' . $h1_count . ': ' . $h1_text);
+
+$h2_texts = array();
+if (preg_match_all('#<h2\b[^>]*>(.*?)</h2>#is', $ai_page_html, $h2_matches)) {
+    foreach ($h2_matches[1] as $h2_html) {
+        $h2_texts[] = verify_plain_text($h2_html);
+    }
+}
+$required_h2 = array(
+    'What an AI scent consultation actually does',
+    'Three guides, three different questions',
+    'How we keep it honest',
+    'Frequently asked questions',
+);
+$missing_h2 = array_values(array_diff($required_h2, $h2_texts));
+verify_assert(count($h2_texts) >= 5 && !$missing_h2,
+    'AI synthesis page renders at least five H2 headings with all approved titles',
+    count($h2_texts) . ' H2(s); missing: ' . implode(' | ', $missing_h2));
+
+$visible_word_count = verify_visible_word_count($ai_visible_text);
+verify_assert($visible_word_count >= 500,
+    'AI synthesis page has at least 500 visible words', (string) $visible_word_count);
+
+$rendered_cjk_count = preg_match_all(verify_cjk_regex(), $ai_page_html, $rendered_cjk_matches);
+verify_assert($rendered_cjk_count === 0,
+    'Rendered AI synthesis HTML contains zero CJK characters', $rendered_cjk_count . ' hit(s)');
+
+$json_ld_blocks = verify_extract_json_ld($ai_page_html);
+$faq_schema = null;
+$web_app_schema = null;
+foreach ($json_ld_blocks as $block) {
+    if (($block['@type'] ?? '') === 'FAQPage') {
+        $faq_schema = $block;
+    }
+    if (($block['@type'] ?? '') === 'WebApplication') {
+        $web_app_schema = $block;
+    }
+}
+verify_assert($faq_schema !== null && $web_app_schema !== null,
+    'AI synthesis page renders both FAQPage and WebApplication JSON-LD',
+    count($json_ld_blocks) . ' JSON-LD block(s)');
+
+$faq_visible_pairs = verify_faq_visible_pairs($ai_page_html);
+$faq_schema_pairs = array();
+if ($faq_schema !== null && !empty($faq_schema['mainEntity']) && is_array($faq_schema['mainEntity'])) {
+    foreach ($faq_schema['mainEntity'] as $entity) {
+        $faq_schema_pairs[] = array(
+            'question' => isset($entity['name']) ? (string) $entity['name'] : '',
+            'answer'   => isset($entity['acceptedAnswer']['text']) ? (string) $entity['acceptedAnswer']['text'] : '',
+        );
+    }
+}
+$faq_pairs_match = count($faq_visible_pairs) === 6 && count($faq_schema_pairs) === 6;
+$faq_mismatch = '';
+if ($faq_pairs_match) {
+    foreach ($faq_visible_pairs as $index => $pair) {
+        if ($pair !== $faq_schema_pairs[$index]) {
+            $faq_pairs_match = false;
+            $faq_mismatch = 'pair ' . ($index + 1);
+            break;
+        }
+    }
+}
+verify_assert($faq_pairs_match,
+    'FAQPage contains six questions whose visible Q/A text matches exactly',
+    'visible ' . count($faq_visible_pairs) . ', schema ' . count($faq_schema_pairs) . ($faq_mismatch !== '' ? ', mismatch ' . $faq_mismatch : ''));
+
+verify_assert(strpos($ai_visible_text, 'never predicts a fixed future') !== false,
+    'AI synthesis page renders the verifiable Echo quote');
+verify_assert(strpos($ai_visible_text, '78') !== false && strpos($ai_visible_text, 'seven days') !== false,
+    'AI synthesis page renders the 78-card and seven-day product facts');
 
 echo "========================\n";
 if ($failures) {

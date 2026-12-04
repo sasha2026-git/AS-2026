@@ -7,7 +7,7 @@
 - 项目名：Allscented WordPress 子主题（AI 数字人引擎）
 - 站点/域名：Allscented（Hello Elementor 子主题；线上域名以站点配置为准）
 - 仓库地址 + 分支：`git@github.com:sasha2026-git/AS-2026.git` / `site-allscented`
-- 当前版本 / 最近 tag：v1.10.23（提交 `14d4498`）；本任务未打 tag
+- 当前版本 / 最近 tag：v1.16.0 工作区改动（基线 v1.15.2 / `6eac26a`）；因 `.git` 只读未能创建 commit；最近 tag 仍为 v1.10.23；本任务未打 tag
 - 归属 agent：Ava（代 Sasha 执行内容与验收）
 - 疑难支援：Codex agent（仅标准与疑难，不做日常施工）
 - 站点建立日期：既有站，2026-12-03 进行 AI 数字人引擎改造
@@ -15,7 +15,7 @@
 ## 2. 技术栈
 | 层 | 选型 | 版本/备注 |
 |---|---|---|
-| CMS | WordPress + Hello Elementor 子主题 | Allscented v1.10.23 |
+| CMS | WordPress + Hello Elementor 子主题 | Allscented v1.16.0 |
 | 插件 | ACF / Polylang / ACF Multilingual / WooCommerce | ACF 为可选依赖，全部字段读取均有 fallback |
 | 前端 | 原生 PHP 模板 + CSS + vanilla JS（无打包器） | 字体/图标来自现有主题资源 |
 | 前端 Baseline 目标 | Baseline 2023 | 不写默认 Widely available，对微信 X5 / 老安卓偏乐观 |
@@ -107,3 +107,4 @@
 | 2026-12-03 | 发布前收尾：清除渲染层 CJK（正逆位标签、intro 兜底、prompts/knowledge、预览/页面 JSON 转义）；修复元素权重英文键（Fire/Air/Water/Earth），早晨/下午加成恢复；统一 `allscented_echo_orientation_label()` 单一定义；verify 82 项 PASS，预览 CJK=0；详见 `ECHO_CJK_CLEANUP_v1.md`；仅本地 commit | Codex |
 | 2026-12-03 | v1.15.1：Echo 公共 card 补 `image`/`suit`/`rank`/`is_major`，大阿卡纳接回仓库 22 张 WebP，小阿卡纳用内联 SVG + 罗马等级替代牌面，解读气泡加缩略图；建议选项改网格（桌面 3 列 / ≤900px 2 列 / ≤380px 1 列，去横向滚动）；verify 93 项 PASS，预览 CJK=0；详见 `ECHO_ARTWORK_LAYOUT_v1.md`；仅本地 commit | Codex |
 | 2026-12-04 | v1.15.2：Luná 38 条内容及 `page-ai-synthesis.php`/`functions.php` fallback 清除全部书名/作者括号引用，改为第一人称观察；三个角色 prompt 加入统一「不引用」规则；删除 Luná 的 healing-library 来源署名；knowledge frontmatter 在拼 prompt 前剥离；verify 新增 denylist 门禁，94 项 PASS，预览 CJK=0；详见 `PERSONA_CITATION_REMOVAL_v1.md`；仅本地 commit | Codex |
+| 2026-12-05 | v1.16.0：`/ai-synthesis/` 落地页 SEO + GEO；H1 改为 `AI Scent Consultation — Meet Your Three Scent Guides`；聊天区下方新增三段服务端说明、三顾问语义化对比表与可核实引语；新增 6 问 FAQ、FAQPage 与 WebApplication JSON-LD；`tools/verify-echo.php` 新增 8 项渲染断言，102 项 PASS；可见词数 463→943，渲染 CJK=0；375px 页面无横向溢出，对比表在容器内横向滚动；详见 `SEO_AI_SYNTHESIS_v1.md`；改动在工作区，因 `.git` 只读未创建 commit | Codex |

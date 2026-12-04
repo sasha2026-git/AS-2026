@@ -6,7 +6,7 @@ get_header();
 
 // ===== v2.0 guide card copy (safe fallbacks replace old v1 wording) =====
 $s_eyebrow = allscented_field('allscented_ai_eyebrow', 'AI SYNTHESIS');
-$s_title   = allscented_field('allscented_ai_title', 'Meet your scent guides.');
+$s_title   = 'AI Scent Consultation — Meet Your Three Scent Guides';
 $ai_advisor_live = class_exists('AllScented_AI_Config') && AllScented_AI_Config::enabled();
 $s_desc_default = $ai_advisor_live
     ? 'Luná reads your state through a five-round intake. Echo draws real tarot cards, one to four at a time. Sage keeps the commercial intake. Choose a prompt or type your own, then receive a synthesis and product direction.'
@@ -565,6 +565,72 @@ $luna_content_json = wp_json_encode(allscented_luna_public_config(), JSON_HEX_TA
 if (!$luna_content_json) {
     $luna_content_json = '{}';
 }
+
+$ai_faq_items = array(
+    array(
+        'question' => 'Is the AI scent consultation free?',
+        'answer'   => 'Yes. All three guides are free to use; you only pay if you buy a scent.',
+    ),
+    array(
+        'question' => 'How long does it take?',
+        'answer'   => 'Two to three minutes. Luná runs a five-round intake, Echo draws one to four cards, and Sage asks about your space.',
+    ),
+    array(
+        'question' => 'Is the tarot draw really random?',
+        'answer'   => 'Yes. The card is drawn on our server with a cryptographic random source, not chosen by the language model.',
+    ),
+    array(
+        'question' => 'Can I type freely instead of picking options?',
+        'answer'   => 'Yes. Every round accepts free text, and you can ask up to two follow-up questions per card.',
+    ),
+    array(
+        'question' => 'Do you store what I type?',
+        'answer'   => 'Your messages are stored on our server for up to seven days so the conversation can carry across rounds, then deleted automatically. Email addresses, phone numbers and payment or ID numbers are stripped before anything is saved. To generate a reply, your message is sent to our AI model provider. Email info@allscented.com if you want a conversation deleted sooner.',
+    ),
+    array(
+        'question' => 'Is this medical or therapeutic advice?',
+        'answer'   => 'No. It is a scent-preference conversation, not diagnosis or treatment.',
+    ),
+);
+
+$ai_faq_entities = array();
+foreach ($ai_faq_items as $item) {
+    $ai_faq_entities[] = array(
+        '@type'          => 'Question',
+        'name'           => $item['question'],
+        'acceptedAnswer' => array(
+            '@type' => 'Answer',
+            'text'  => $item['answer'],
+        ),
+    );
+}
+$ai_faq_schema = array(
+    '@context'   => 'https://schema.org',
+    '@type'      => 'FAQPage',
+    'mainEntity' => $ai_faq_entities,
+);
+$ai_web_app_schema = array(
+    '@context'            => 'https://schema.org',
+    '@type'               => 'WebApplication',
+    'name'                => 'AI Scent Consultation',
+    'applicationCategory' => 'LifestyleApplication',
+    'operatingSystem'     => 'All',
+    'offers'              => array(
+        '@type'         => 'Offer',
+        'price'         => '0',
+        'priceCurrency' => 'USD',
+    ),
+    'isAccessibleForFree' => true,
+);
+$ai_schema_flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
+$ai_faq_schema_json = wp_json_encode($ai_faq_schema, $ai_schema_flags);
+if (!$ai_faq_schema_json) {
+    $ai_faq_schema_json = '{}';
+}
+$ai_web_app_schema_json = wp_json_encode($ai_web_app_schema, $ai_schema_flags);
+if (!$ai_web_app_schema_json) {
+    $ai_web_app_schema_json = '{}';
+}
 ?>
 
 <div id="page-ai-synthesis">
@@ -688,6 +754,87 @@ if (!$luna_content_json) {
 
     <section id="ai-summary-section" class="px-margin-desktop container-max" style="display:none;padding-bottom:48px" aria-label="Synthesis result">
         <div id="ai-summary-card" class="ai-summary-card"></div>
+    </section>
+
+    <section class="px-margin-desktop container-max ai-synthesis-explainer" aria-labelledby="ai-synthesis-explainer-title">
+        <div class="aura-glass ai-synthesis-explainer__card">
+            <div class="ai-synthesis-explainer__block">
+                <h2 id="ai-synthesis-explainer-title" class="font-headline-md ai-synthesis-explainer__heading">What an AI scent consultation actually does</h2>
+                <p class="ai-synthesis-explainer__lead">It turns a short conversation into a scent direction you can shop — not a personality quiz.</p>
+                <p>You answer a few questions in your own words, or pick from suggestions, and one of our three guides narrows a direction: a scent family, a format, and the situations it fits. There is no account, no email required, and no charge to use any of the three guides. You can stop at any point and start over.</p>
+                <p>Every guide runs on the same principle: the questions exist to narrow scent, not to label you. Nothing here is a diagnosis, and no reading claims to predict the future.</p>
+            </div>
+
+            <div class="ai-synthesis-explainer__block">
+                <h2 class="font-headline-md ai-synthesis-explainer__heading">Three guides, three different questions</h2>
+                <p>Luná asks about your state, Echo draws cards, Sage asks about your room.</p>
+                <div class="ai-guide-table-wrap" role="region" aria-label="Comparison of the three scent guides" tabindex="0">
+                    <table class="ai-guide-table" aria-label="Comparison of the three scent guides">
+                        <caption class="sr-only">Comparison of the three scent guides</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col" aria-label="Guide attributes"></th>
+                                <th scope="col">Luná — The Healer</th>
+                                <th scope="col">Echo — The Mystic</th>
+                                <th scope="col">Sage — Scent Strategist</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row">Asks about</th>
+                                <td>Energy, timing, craving, format, sensitivity</td>
+                                <td>A theme, then one to four drawn cards</td>
+                                <td>Space, traffic, impressions, budget</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Runs</th>
+                                <td>A five-round aromatherapy intake</td>
+                                <td>A 78-card tarot ritual (22 Major Arcana with artwork)</td>
+                                <td>A short brief on your room or store</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">You get</th>
+                                <td>A scent family with a daily ritual</td>
+                                <td>A scent reflection tied to the cards</td>
+                                <td>A format and placement plan</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Best for</th>
+                                <td>Unwinding, sleep-adjacent evenings</td>
+                                <td>Perspective on a decision</td>
+                                <td>Boutiques, lobbies, workspaces</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="ai-synthesis-explainer__block">
+                <h2 class="font-headline-md ai-synthesis-explainer__heading">How we keep it honest</h2>
+                <p class="ai-synthesis-explainer__lead">The tarot draw is random on our server, and no reading claims to predict the future.</p>
+                <p>The card is selected server-side with a cryptographic random source and then interpreted — the language model never chooses which card you get. Every reading names the card you drew, its position and whether it came upright or reversed, and it stays with that card for the whole session.</p>
+                <p>On privacy: what you type is stored on our server for up to seven days so a conversation can carry across rounds, then deleted automatically. Email addresses, phone numbers and payment or ID numbers are stripped before anything is saved. To generate a reply, your message is sent to our AI model provider. Email info@allscented.com if you want a conversation deleted sooner.</p>
+                <p>What we do not do: diagnose, treat, promise sleep or health outcomes, or recommend ingesting essential oils. For pregnancy, breastfeeding, epilepsy, asthma, children under six, pets or known allergies, ask a qualified professional before use.</p>
+                <blockquote class="ai-synthesis-quote">
+                    <p>"The draw is random on the server and never predicts a fixed future."</p>
+                    <cite>— Allscented, on the Echo tarot ritual</cite>
+                </blockquote>
+            </div>
+        </div>
+    </section>
+
+    <section class="px-margin-desktop container-max ai-synthesis-faq" aria-labelledby="ai-synthesis-faq-title">
+        <div class="aura-glass ai-synthesis-faq__card">
+            <h2 id="ai-synthesis-faq-title" class="font-headline-md ai-synthesis-explainer__heading">Frequently asked questions</h2>
+            <?php foreach ($ai_faq_items as $item) : ?>
+            <details class="ai-synthesis-faq__item">
+                <summary><?php echo esc_html($item['question']); ?></summary>
+                <p><?php echo esc_html($item['answer']); ?></p>
+            </details>
+            <?php endforeach; ?>
+        </div>
+        <script type="application/ld+json"><?php echo $ai_faq_schema_json; ?></script>
+        <script type="application/ld+json"><?php echo $ai_web_app_schema_json; ?></script>
     </section>
 
     <section class="px-margin-desktop container-max" style="padding-bottom:36px">
