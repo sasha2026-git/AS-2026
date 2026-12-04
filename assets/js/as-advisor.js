@@ -1370,7 +1370,7 @@
         if (href) {
             card.href = href;
             card.target = '_blank';
-            card.rel = affiliate ? 'sponsored noopener noreferrer nofollow' : 'noopener noreferrer';
+            card.rel = 'sponsored noopener noreferrer nofollow';
         }
 
         var brand = stringValue(product.brand) || 'Partner';

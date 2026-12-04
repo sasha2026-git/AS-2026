@@ -1428,7 +1428,7 @@ var AIChatEngine = (function () {
         var link = createEl('a', 'ai-affiliate-link', 'View on Amazon →');
         link.href = safeAffiliateHref(affiliate.url) || '#';
         link.target = '_blank';
-        link.rel = 'noopener nofollow';
+        link.rel = 'sponsored noopener noreferrer nofollow';
         body.appendChild(link);
         card.appendChild(body);
         return card;
@@ -2449,7 +2449,7 @@ var EchoRitual = (function () {
             var link = createEl("a", "echo-scent-link", "View at " + retailer + " →");
             link.href = href;
             link.target = "_blank";
-            link.rel = card.sponsored ? "noopener noreferrer sponsored" : "noopener noreferrer";
+            link.rel = "sponsored noopener noreferrer nofollow";
             body.appendChild(link);
         } else {
             body.appendChild(createEl("span", "echo-scent-note", "Check this scent with " + (card.retailer || "an external retailer") + "."));

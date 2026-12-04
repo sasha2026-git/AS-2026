@@ -427,6 +427,14 @@ verify_assert($front_cjk === 0, 'rendered homepage HTML contains zero CJK charac
 
 $js_src = (string) file_get_contents(__DIR__ . '/../assets/js/allscented.js');
 $js_adv = (string) file_get_contents(__DIR__ . '/../assets/js/as-advisor.js');
+$outbound_rel = 'sponsored noopener noreferrer nofollow';
+$adv_rel_count = substr_count($js_adv, $outbound_rel);
+$echo_rel_count = substr_count($js_src, $outbound_rel);
+verify_assert($adv_rel_count >= 1 && $echo_rel_count >= 2
+    && strpos($js_adv, 'affiliate ?') === false
+    && strpos($js_src, 'card.sponsored ?') === false,
+    'outbound product links always carry sponsored/noopener/noreferrer/nofollow',
+    'as-advisor.js ' . $adv_rel_count . ', allscented.js ' . $echo_rel_count);
 verify_assert(strpos($js_src, 'Just show me scents') !== false
     && strpos($js_adv, 'Just show me scents') !== false,
     'early-reco label is the shared English copy');
@@ -699,6 +707,15 @@ if (!empty($externals)) {
         'external why_read has Why / Ritual / Caveat');
     verify_assert(isset($ext['sponsored']) && is_bool($ext['sponsored']),
         'external pick carries an explicit sponsored boolean');
+    $ext_missing_url = array();
+    foreach ($externals as $ext_item) {
+        if (empty($ext_item['url']) || !is_string($ext_item['url'])) {
+            $ext_missing_url[] = (string) ($ext_item['id'] ?? 'unknown');
+        }
+    }
+    verify_assert(count($ext_missing_url) === 0,
+        'every external closing pick carries the non-empty url needed for rel/target',
+        $ext_missing_url ? implode(', ', $ext_missing_url) : count($externals) . ' pick(s)');
 }
 
 /* ---- External catalog v2: tier coverage, persona divergence, context fit ---- */
